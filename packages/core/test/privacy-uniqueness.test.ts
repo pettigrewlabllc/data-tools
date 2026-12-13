@@ -40,6 +40,13 @@ describe('uniqueness', () => {
     const { db } = await setup({ 'ev.csv': csv('user,zip', [['a', 1], ['a', 2], ['b', 2], ['c', ''], ['d', '']]) });
     expect(await measureUniqueness(db, 'ev', ['zip'], 'user')).toMatchObject({ total: 4, unique: 0 });
   });
+  it('rows with an empty entity each count as their own entity, and do not hide the unique ones (regression: NOT IN with a NULL)', async () => {
+    // The empty-entity row shares zip 1 with a, so both are shared; b is alone on zip 2. Before the fix this said 0 of 2.
+    const { db } = await setup({ 'ev.csv': csv('user,zip', [['a', 1], ['', 1], ['b', 2]]) });
+    expect(await measureUniqueness(db, 'ev', ['zip'], 'user')).toMatchObject({ total: 3, unique: 1 });
+    const { db: db2 } = await setup({ 'ev2.csv': csv('user,zip', [['a', 1], ['', 2], ['', 3]]) });
+    expect(await measureUniqueness(db2, 'ev2', ['zip'], 'user')).toMatchObject({ total: 3, unique: 3 });
+  });
 });
 
 describe('options recompute the finding without touching the data', () => {
