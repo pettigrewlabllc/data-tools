@@ -2,6 +2,8 @@
  * Method 3, a general local LLM as a baseline: Ollama's OpenAI-compatible endpoint, JSON output, temperature 0,
  * one sentence per call with no notice context. Categories or polarities outside the lists are dropped (counted in
  * `error` when that happens). No probabilities: the model is not asked for a confidence.
+ * Prompt revised once on the adversarial dev notices (it expanded "address" into every address child and misread
+ * YES/NO table rows); frozen before the held-out run.
  * Run: npx tsx fixtures/privacydiff/heldout/run-llm.ts [--dev] [--model NAME] [--name RUN_NAME]
  *   --dev reads the adversarial notices n1-n5 instead and prints, writing nothing.
  */
@@ -29,6 +31,8 @@ For each category the sentence states something about, give one polarity:
 - collects_maybe: hedged or vague ("may collect", "such as", a broad heading like "identifiers" that only might include it).
 - not_collected: the company says it does not collect it at all.
 - not_collected_part: the company says it does not collect or keep a narrower part of it (for example "we do not store your full card number"), or deletes it right after use.
+Name only categories the sentence itself mentions, and do not expand a general word into its children: "address" is user.contact.address only (not street, city, state...), "payment card" is user.financial only, "heart rate" is user.health_and_medical.
+A table row whose last column is YES or NO: YES means collects, NO means not_collected for the categories the row names.
 A category can appear twice only if the sentence states two different polarities for it.
 Set about_collection to true when the sentence says anything about what personal information is or is not collected; false for sentences about rights, sharing or selling, retention, legal bases, contact details of the company, and the like, even if they name a category.
 Do not add categories the sentence does not mention. Reply with JSON only:
