@@ -193,7 +193,7 @@ export function App() {
     <main className={`page${hide ? ' hide-values' : ''}`}>
       <header>
         <h1>Field Map</h1>
-        <p className="lede">Paste a few responses from an API and the shape you need. Field Map says where each field should come from, shows you why, and asks when it isn't sure. You get a transform you can keep.</p>
+        <p className="lede">Paste a few responses from an API and the shape your app needs. Field Map maps one to the other for you, shows you why for each field, and asks only where the data can't tell it. You get a transform you can keep.</p>
         <p className="privacy">It runs in your browser. Your data doesn't leave it unless you turn on a model below, and then only what the payload panel shows.</p>
       </header>
 

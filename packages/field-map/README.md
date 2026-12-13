@@ -1,8 +1,17 @@
 # Field Map
 
-Paste a few responses from an API and the shape you need. Field Map says where each field should come from, shows the evidence, and asks you when it isn't sure. You approve it and take home a JSONata transform, the same mapping in Python, and a `fieldmap.yml` that records every decision. It runs in your browser. Your data doesn't leave it.
+Paste a few responses from an API and the shape your app needs. Field Map maps one to the other for you: every field in your shape gets a source, the conversion it needs, and a transform you can run anywhere.
 
-Here's the problem it's for. An order payload has `list_price`, `sale_price` and `unit_price`. Your type has `price`. Most tools pick one by name and say nothing. On the sample data here, Field Map scores all three within 10 points of each other, so it asks which one you mean and shows real values under each. It doesn't guess on cents either: `amount: 1999` could be $19.99 or $1,999, and the values can't tell you, so it asks.
+```text
+What the vendor sends                               What you get
+line_items[].unit_price_cents: 499             ->   items[].unit_price: 4.99
+customer.first_name + customer.last_name       ->   customer.name: "Radia Perlman"
+placed_at: "2025-11-14T06:06:25Z"              ->   placed_at: "2025-11-14T06:06:25.000Z"
+```
+
+On the sample orders it maps 8 of 9 fields with nothing from you, including the line items, a name split across two fields and a price stored in cents. The ninth is `price`, and the payload has three of them (list, sale and unit). It doesn't pick one by name. It shows you all three with real values and you choose. Across 95 labelled fields from five public APIs and four made-up vendor payloads, it mapped 72 on its own and none of those 72 were wrong (on a set the scorer was tuned against; see Accuracy below).
+
+You take home plain JSONata, the same mapping in Python, and a `fieldmap.yml` that records every decision. There's no service to call at runtime. It runs in your browser, and your data doesn't leave it.
 
 ## Run it
 
