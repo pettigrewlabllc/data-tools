@@ -1,0 +1,20 @@
+{
+  "input": "analysis.ipynb",
+  "origins": [
+    "cell-6"
+  ],
+  "inherited": [
+    "cell-7",
+    "cell-8",
+    "cell-9"
+  ],
+  "inconclusive": [],
+  "findings": [
+    {
+      "at": "cell 5:1",
+      "cause": "unseeded_model",
+      "status": "confirmed"
+    }
+  ],
+  "score": 55.6
+}

@@ -1,0 +1,24 @@
+{
+  "input": ".",
+  "origins": [
+    "03_panel.sql:2"
+  ],
+  "inherited": [
+    "04_joined.sql:2",
+    "05_report.sql:1"
+  ],
+  "inconclusive": [],
+  "findings": [
+    {
+      "at": "03_panel.sql:3",
+      "cause": "unseeded_sample",
+      "status": "confirmed"
+    },
+    {
+      "at": "05_report.sql:7",
+      "cause": "ties",
+      "status": "upstream"
+    }
+  ],
+  "score": 50
+}

@@ -60,12 +60,30 @@ export async function fingerprintInDuckDB(conn: DuckDBConnection, relation: stri
 
 let seq = 0;
 /** A query result, in its output order: materialised into a temp table (insertion order kept), then fingerprinted. */
-export async function fingerprintQueryInDuckDB(conn: DuckDBConnection, sql: string): Promise<Fingerprint> {
+export async function fingerprintQueryInDuckDB(
+  conn: DuckDBConnection, sql: string, keep?: { as: string; when: (fp: Fingerprint) => boolean },
+  peek = false,
+): Promise<{ fp: Fingerprint; kept: boolean; row?: Record<string, unknown> }> {
   const name = `__dp_result_${++seq}`;
   await conn.run(`CREATE TEMP TABLE ${name} AS ${sql}`);
+  let kept = false;
   try {
-    return await fingerprintInDuckDB(conn, name, true, true);
+    const fp = await fingerprintInDuckDB(conn, name, true, true);
+    const row = peek && fp.rows === 1 ? await singleRow(conn, name) : undefined;
+    // --show-changed-rows keeps this exact result (re-running a query that varies would give a different one).
+    // A failed rename only means the step isn't kept; it never makes the step an error.
+    if (keep && keep.when(fp)) {
+      try { await conn.run(`ALTER TABLE ${name} RENAME TO ${keep.as}`); kept = true; } catch { kept = false; }
+    }
+    return { fp, kept, row };
   } finally {
-    await conn.run(`DROP TABLE IF EXISTS ${name}`);
+    if (!kept) await conn.run(`DROP TABLE IF EXISTS ${name}`);
   }
+}
+
+/** --show-changed-rows only: the numbers in a one-row result, for "0.71 to 0.74 across 3 runs". */
+export async function singleRow(conn: DuckDBConnection, relation: string): Promise<Record<string, unknown>> {
+  const r = await conn.runAndReadAll(`SELECT * FROM ${relation} LIMIT 2`);
+  const rows = r.getRowObjectsJS() as Record<string, unknown>[];
+  return rows.length === 1 ? rows[0] : {};
 }

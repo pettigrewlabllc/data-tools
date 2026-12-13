@@ -1,0 +1,31 @@
+{
+  "input": ".",
+  "origins": [
+    "02_panel.sql:1",
+    "06_stamp.sql:1"
+  ],
+  "inherited": [
+    "03_joined.sql:1",
+    "04_wide.sql:1",
+    "06_stamp.sql:2"
+  ],
+  "inconclusive": [],
+  "findings": [
+    {
+      "at": "02_panel.sql:2",
+      "cause": "unseeded_sample",
+      "status": "confirmed"
+    },
+    {
+      "at": "05_latest.sql:2",
+      "cause": "ties",
+      "status": "candidate"
+    },
+    {
+      "at": "06_stamp.sql:1",
+      "cause": "timestamp",
+      "status": "confirmed"
+    }
+  ],
+  "score": 37.5
+}

@@ -1,0 +1,23 @@
+{
+  "input": ".",
+  "origins": [
+    "01.sql:1"
+  ],
+  "inherited": [
+    "01.sql:2"
+  ],
+  "inconclusive": [],
+  "findings": [
+    {
+      "at": "01.sql:1",
+      "cause": "random",
+      "status": "confirmed"
+    },
+    {
+      "at": "01.sql:2",
+      "cause": "unseeded_sample",
+      "status": "upstream"
+    }
+  ],
+  "score": 0
+}

@@ -30,7 +30,6 @@ write("nb-clean", [
     "known = orders[orders.customer != 'CANARY_7f3a']\nprint(len(known))",
     "by_region",
     "top = orders.sort_values(['amount', 'order_id'], ascending=[False, True]).iloc[:3]\ntop.to_csv('top.csv', index=False)",
-    "# This cell fails the same way every run, which is consistent.\nint('CANARY_7f3a')",
 ])
 
 write("nb-sample", [
@@ -65,5 +64,11 @@ write("nb-functions", [
     LOAD,
     "def pick(n):\n    return orders.sample(n)",
     "picked = pick(3)\nprint(picked.order_id.tolist())",
+])
+write("nb-timestamp-print", [
+    LOAD,
+    "total = orders['amount'].sum()",
+    "# A log line: the answer is the same every run, the clock isn't.\nfrom datetime import datetime\nprint(f'{datetime.now().isoformat()} INFO total={total:.2f}')",
+    "import time\nprint(f'counted {len(orders)} orders in {time.perf_counter() % 1:.6f}s')",
 ])
 print("ok")
