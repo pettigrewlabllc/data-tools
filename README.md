@@ -1,3 +1,12 @@
+# data-tools
+
+Small tools for the moment before data goes somewhere it shouldn't. Each one runs in your browser, and your files never leave it.
+
+- **[PrivacyDiff](packages/privacydiff/README.md):** your privacy notice says "approximate location," your table has GPS to the metre. It reads the notice and the data and shows you where they disagree, quoting the sentence and citing the rule.
+- **Join Receipt** (below): before you join two tables, see what the join costs: rows dropped, rows doubled, and why.
+
+---
+
 # Join Receipt
 
 Before you join two tables, see what the join costs. Join Receipt profiles your files, finds the columns that connect them, and writes a receipt for each join: how many rows matched, how many dropped and what the dropped rows have in common, and whether anything would be counted twice. You approve it, and you take the fix with you as SQL, pandas and a `mapping.yml` that records every decision. It runs in your browser. Your files don't leave it.
@@ -122,20 +131,5 @@ MIT
 
 # PrivacyDiff
 
-Check your data against your privacy notice. Paste the notice, and PrivacyDiff drafts a `policy.yml` for you to confirm. Add files or `CREATE TABLE` statements, and each column gets a proposed personal-information category. Findings come in four classes: disclosed, disclosed only vaguely, not disclosed, contradicted. Each quotes your notice sentence (or says none matched) and cites the rule it relates to. It also reports what a combination of tables brings together and where a set of columns narrows to one row. It runs in your browser.
+Checks your data against your privacy notice. The full write-up, with the sample and the accuracy numbers, is in [packages/privacydiff/README.md](packages/privacydiff/README.md).
 
-```bash
-npm run dev:privacydiff       # http://localhost:3068, click "Try the sample"
-npm run accuracy:privacydiff  # writes fixtures/privacydiff/accuracy.json
-npm run privacy:rules         # regenerate rules.data.ts after editing rules.yml
-```
-
-**Accuracy** (from `fixtures/privacydiff/accuracy.json`, fixtures written by the tool's author, so treat as a floor on effort, not a field measurement):
-- Direct-identifier recall on 354 labelled columns (137 direct): 1 with values, 0.964 from names alone (DDL mode). Target 0.9.
-- Precision of "not disclosed" on 6 synthetic notices with 81 labelled columns: 1 (20 of 20 reported). Target 0.9.
-
-**Legal stance.** It cites the rule and never gives a verdict. The wording is enforced by a test (ADR 5). The rule set in `packages/core/src/privacy/rules.yml` is a draft awaiting Joel's authoring and approval, and the CPRA, GDPR, HIPAA and COPPA citations in it and in the taxonomy need his check. Nothing here is legal advice.
-
-**Not in v1.** The CLI, GitHub Action and tracking-plan check (PRD C11 to C17), and the demo GIF.
-
-Decisions: [5 wording rule](docs/adr/0005-wording-rule.md), [6 taxonomy](docs/adr/0006-fideslang-compatible-taxonomy.md), [7 no verdict](docs/adr/0007-no-verdict-stance.md), [8 static vs data mode](docs/adr/0008-static-vs-data-mode.md). PRD: [docs/specs/2026-11-09-privacydiff-prd.md](docs/specs/2026-11-09-privacydiff-prd.md).
