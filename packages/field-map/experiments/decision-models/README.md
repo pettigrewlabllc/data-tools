@@ -45,6 +45,22 @@ where a source exists, one wrong pick) and maps more fields. Kev-4B's only answe
 wrong across all 187 were PokeAPI `height` and `weight`: right source, unknowable unit, which the scorer
 already asks about.
 
+## Kev as a reviewer of the scorer (`adversarial.py`)
+
+The same answers, scored as a review: the scorer proposes, Kev checks, agreement makes a field automatic and
+disagreement sends it to the person. Agreement has to be firm: when Kev's own probability was allowed to be
+low, the two "agreed" on three wrong answers (Kev saying "none of these" at 39 to 53%). With agreement counted
+only at Kev ≥ 0.7, and a scorer best guess that Kev firmly backs promoted to automatic:
+
+| Set | Right / automatic |
+|---|---|
+| Tuned (95) | 100% / 72.6% |
+| Trial 1 (44) | 100% / 59.1% |
+| Trial 2 (48) | 100% / 58.3% |
+
+Safer by construction (two independent checks must agree) and simpler to explain, at a few points of coverage
+below letting Kev overrule the scorer when it's sure.
+
 ## What this does and doesn't show
 
 - The 70% bar and the "agree" rule were chosen looking at these same sets. A fresh cold trial is the clean test.
