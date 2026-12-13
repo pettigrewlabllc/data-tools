@@ -1,7 +1,7 @@
 import { identity, type Fingerprint } from './fingerprint.js';
 import type { Finding, Report, StepResult, Trace, TraceStep, Verdict } from './types.js';
 
-const RANK: Record<Verdict, number> = { same: 0, skipped: 0, order: 1, float: 2, values: 3, rows: 4, error: 5 };
+const RANK: Record<Verdict, number> = { same: 0, skipped: 0, order: 1, float: 2, values: 3, rows: 4, error: 5, failed: 6 };
 export const worst = (a: Verdict, b: Verdict): Verdict => (RANK[b] > RANK[a] ? b : a);
 
 /** Verdict for one output across runs (§2 of the design spec). */
@@ -38,16 +38,17 @@ export function compareRuns(traces: Trace[], findings: Finding[]): Pick<Report, 
     const rawDisplay = changed.length > 0 && runs.some((r) => RAW in r.outputs);
     const outputOf = (r: TraceStep, name: string) => (name === 'display' && rawDisplay ? r.outputs[RAW] ?? r.outputs.display : r.outputs[name]);
     const outputNames = [...new Set(runs.flatMap((r) => Object.keys(r.outputs)))].filter((n) => n !== RAW);
-    // Failing in some runs but not others (or failing differently) is itself a difference.
-    const errs = runs.map((r) => (r.status === 'error' ? r.error ?? 'error' : ''));
-    let verdict: Verdict = errs.every((e) => e === errs[0]) ? 'same' : 'error';
+    // Failing in some runs but not others (or failing differently) is itself a difference. Failing the same
+    // way in every run is not "same": a step that never ran proves nothing, so it gets its own verdict.
+    const errs = runs.map((r) => (r.status === 'error' ? r.error ?? 'error' : r.status === 'not_run' ? 'did not run' : ''));
+    let verdict: Verdict = !errs.every((e) => e === errs[0]) ? 'error' : errs[0] ? 'failed' : 'same';
     const moved: StepResult['moved'] = [];
-    if (verdict !== 'error') {
+    if (verdict === 'same') {
       let anyHashable = outputNames.length === 0;
       for (const name of outputNames) {
         const v = outputVerdict(runs.map((r) => outputOf(r, name)));
         if (v.verdict !== 'skipped') anyHashable = true;
-        if (v.verdict !== 'same' && v.verdict !== 'skipped') moved.push({ output: name, ...v });
+        if (v.verdict !== 'same' && v.verdict !== 'skipped') moved.push({ output: name, ...v, ...(runs.every((r) => (outputOf(r, name)?.rows ?? 0) <= 1) ? { single: true } : {}) });
         verdict = worst(verdict, v.verdict);
       }
       if (!anyHashable) verdict = 'skipped';
@@ -55,7 +56,7 @@ export function compareRuns(traces: Trace[], findings: Finding[]): Pick<Report, 
 
     let attribution: StepResult['attribution'] = 'none';
     const from = new Set<string>();
-    if (verdict !== 'same' && verdict !== 'skipped' && s0.kind !== 'source') {
+    if (verdict !== 'same' && verdict !== 'skipped' && verdict !== 'failed' && s0.kind !== 'source') {
       if (changed.length === 0) attribution = 'origin';
       else {
         let fromSource = false;
@@ -89,6 +90,7 @@ export function compareRuns(traces: Trace[], findings: Finding[]): Pick<Report, 
       rows: runs.map((r) => Math.max(0, ...Object.entries(r.outputs).filter(([k, f]) => k !== RAW && !f.skipped).map(([, f]) => f.rows))),
       findings: [],
       duration_ms: runs.map((r) => r.duration_ms),
+      ...(verdict === 'failed' ? { error_kind: errs[0] } : {}),
       ...(rawDisplay ? {} : maskCounts(runs)),
     });
   }
@@ -99,6 +101,7 @@ export function compareRuns(traces: Trace[], findings: Finding[]): Pick<Report, 
     const r = results.get(f.step);
     const g = { ...f };
     if (!r) g.status = f.kind === 'candidate' ? 'candidate' : 'latent';
+    else if (r.verdict === 'failed') g.status = 'not_checked';
     else if (r.attribution === 'origin') {
       const hasDefinite = r && findings.some((x) => x.step === f.step && x.kind === 'definite');
       g.status = f.kind === 'candidate' && hasDefinite ? 'candidate' : 'confirmed';
@@ -119,7 +122,7 @@ export function compareRuns(traces: Trace[], findings: Finding[]): Pick<Report, 
   }
 
   // The same place can be reported twice (a function body and its call). Keep the strongest reading.
-  const RANKS = { confirmed: 4, upstream: 3, latent: 2, candidate: 1, pending: 0 } as const;
+  const RANKS = { confirmed: 4, upstream: 3, latent: 2, candidate: 1, not_checked: 1, pending: 0 } as const;
   const best = new Map<string, Finding>();
   for (const f of out) {
     const k = `${f.file}|${f.cell ?? ''}|${f.line}|${f.cause}`;
@@ -128,16 +131,63 @@ export function compareRuns(traces: Trace[], findings: Finding[]): Pick<Report, 
   }
   const kept = new Set(best.values());
   for (const r of results.values()) r.findings = r.findings.filter((f) => kept.has(f));
+  // Likely causes upstream. An origin whose own code has no cause often reads from a step that does but
+  // didn't move itself: an unseeded model built in one cell and fit in the next, or a dbt ephemeral model.
+  // Walk its parents, nearest first, to the first step with a definite cause that the runs didn't confirm,
+  // and name that as the likely cause instead of saying "no known cause".
+  const parentsOf = new Map(first.steps.map((s) => [s.step_id, s.parents]));
+  for (const r of results.values()) {
+    if (r.attribution !== 'origin' || r.findings.some((f) => f.status === 'confirmed')) continue;
+    const seen = new Set<string>([r.step_id]);
+    let level = [...(parentsOf.get(r.step_id) ?? [])];
+    let found: Finding[] = [];
+    while (level.length && !found.length) {
+      const next: string[] = [];
+      for (const id of level) {
+        if (seen.has(id)) continue;
+        seen.add(id);
+        const p = results.get(id);
+        if (p && p.verdict !== 'same') continue; // a parent that moved is its own story
+        found.push(...out.filter((f) => f.step === id && f.kind === 'definite' && (f.status === 'latent' || f.status === 'pending')));
+        next.push(...(parentsOf.get(id) ?? []));
+      }
+      level = next;
+    }
+    for (const f of found) {
+      f.status = 'confirmed';
+      f.likely_for = r.step_id;
+      r.findings.push(f);
+      results.get(f.step)?.findings.splice(results.get(f.step)!.findings.indexOf(f), 1);
+    }
+  }
+
+  // Minor differences. A clock-only origin: its only confirmed cause is the current time and what moved is a
+  // single value or printed output (start = time.time(), "took 1.2s"). Steps that moved only because of
+  // minor origins inherit the label.
+  for (const r of results.values()) {
+    if (r.attribution !== 'origin') continue;
+    if (r.verdict === 'order' || r.verdict === 'float') { r.minor = r.verdict; continue; }
+    const causes = r.findings.filter((f) => f.status === 'confirmed');
+    const scalarOnly = r.moved.every((m) => m.output === 'display' || m.single);
+    if (causes.length && causes.every((f) => f.cause === 'timestamp') && scalarOnly) r.minor = 'clock';
+  }
+  for (const r of results.values()) {
+    if (r.attribution !== 'inherited' || !r.from.length) continue;
+    const origins = r.from.map((id) => results.get(id));
+    if (origins.every((o) => o?.minor)) r.minor = origins.every((o) => o?.minor === 'clock') ? 'clock' : (r.verdict === 'order' || r.verdict === 'float' ? r.verdict : undefined);
+  }
   const all = [...results.values()];
   const steps = all.filter((r) => r.kind !== 'source');
   const sources = all.filter((r) => r.kind === 'source');
-  const scored = steps.filter((r) => !r.judgment && r.verdict !== 'skipped');
+  // Steps that never ran aren't scored: they're reported on their own, above everything else.
+  const scored = steps.filter((r) => !r.judgment && r.verdict !== 'skipped' && r.verdict !== 'failed');
   const same = scored.filter((r) => r.verdict === 'same').length;
   return {
     steps,
     sources,
     findings: out.filter((f) => kept.has(f)),
-    score: { same, scored: scored.length, percent: scored.length ? Math.round((1000 * same) / scored.length) / 10 : 100 },
+    // No checked steps means no score, never a reassuring 100.
+    score: { same, scored: scored.length, percent: scored.length ? Math.round((1000 * same) / scored.length) / 10 : 0 },
   };
 }
 

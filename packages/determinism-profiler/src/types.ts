@@ -14,8 +14,10 @@ export interface Finding {
   keyword: string;
   kind: 'definite' | 'candidate' | 'judgment' | 'runtime';
   step: string;
+  /** Set when this cause sits upstream of the step it explains (a model built in one cell, fit in the next). */
+  likely_for?: string;
   /** Filled in after the runs: confirmed | latent | candidate | upstream. */
-  status: 'pending' | 'confirmed' | 'latent' | 'candidate' | 'upstream';
+  status: 'pending' | 'confirmed' | 'latent' | 'candidate' | 'upstream' | 'not_checked';
 }
 
 export interface Location {
@@ -56,7 +58,8 @@ export interface Trace {
   notes: string[];
 }
 
-export type Verdict = 'same' | 'order' | 'float' | 'values' | 'rows' | 'skipped' | 'error';
+/** 'failed': the step errored (or never ran) in every run, the same way. It proves nothing, so it's never 'same'. */
+export type Verdict = 'same' | 'order' | 'float' | 'values' | 'rows' | 'skipped' | 'error' | 'failed';
 export type Attribution = 'origin' | 'inherited' | 'inconclusive' | 'none';
 
 export interface StepResult {
@@ -68,12 +71,19 @@ export interface StepResult {
   attribution: Attribution;
   judgment: boolean;
   /** Which outputs moved (variable or "display"), and which columns inside them. */
-  moved: { output: string; verdict: Verdict; columns: string[] }[];
+  moved: { output: string; verdict: Verdict; columns: string[]; single?: boolean }[];
   /** For inherited/inconclusive: the origin steps or sources it traces back to. */
   from: string[];
   /** Inputs that differed between runs. */
   changed_inputs: string[];
   rows: number[];
+  /**
+   * A difference that's real but rarely wrong: rows in a new order, decimals moving in the last digits, or a
+   * value that only follows the clock. Still reported; doesn't fail the run under the default --fail-on.
+   */
+  minor?: 'order' | 'float' | 'clock';
+  /** For a step that failed: the error's class or kind (never its message, which can quote data). */
+  error_kind?: string;
   findings: Finding[];
   duration_ms: number[];
   /** Mask name → most replacements in any one run. */

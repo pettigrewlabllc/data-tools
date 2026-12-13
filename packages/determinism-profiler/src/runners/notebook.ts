@@ -202,9 +202,9 @@ function displayFingerprint(outputs: NbOutput[], masks: Mask[]): { fp: Fingerpri
       lines.push(`error:${error}`);
     }
   }
-  const fp = new Fingerprinter(['line'], true);
+  const fp = new Fingerprinter(['line'], true, true);
   const masked: Record<string, number> = {};
-  const raw = new Fingerprinter(['line'], true);
+  const raw = new Fingerprinter(['line'], true, true);
   // The unmasked copy still masks memory addresses: they've always been noise, never an answer.
   for (const l of lines) { fp.addRow([applyMasks(l, masks, masked)]); raw.addRow([applyMasks(l, [ADDRESS_MASK], {})]); }
   const out = fp.finish();
@@ -213,7 +213,7 @@ function displayFingerprint(outputs: NbOutput[], masks: Mask[]): { fp: Fingerpri
   return { fp: out, raw: Object.keys(masked).length ? raw.finish() : undefined, error, masked };
 }
 
-interface LogRec { cell: number; phase: 'pre' | 'post'; t: number; vars: Record<string, Fingerprint>; files: Record<string, string | null> }
+interface LogRec { cell: number; phase: 'pre' | 'post'; t: number; vars: Record<string, Fingerprint>; files: Record<string, string | null>; io?: { r: Record<string, string | null>; w: Record<string, string | null> } }
 
 const fileFp = (digest: string | null): Fingerprint =>
   digest
@@ -256,14 +256,35 @@ export function runNotebookOnce(plan: NbPlan, opts: NbRunOptions): { steps: Trac
       const fp = fileFp(firstPre?.files[src] ?? null);
       steps.push({ step_id: `source:${src}`, kind: 'source', label: src, location: { file: src }, parents: [], input_hashes: {}, outputs: { file: fp }, duration_ms: 0, status: 'ok' });
     }
+    // Files the cells actually touched in this run (audit hook): who wrote each path last, and which reads
+    // had no writer (those are sources). This links a read to its writer even when the path was a variable.
+    const lastWriter = new Map<string, string>();
+    const runtimeSources = new Map<string, string | null>();
+    for (const c of plan.cells) {
+      const io = post.get(c.n)?.io;
+      for (const [p, d] of Object.entries(io?.r ?? {})) if (!lastWriter.has(p) && !plan.sources.includes(p) && !runtimeSources.has(p)) runtimeSources.set(p, d);
+      for (const p of Object.keys(io?.w ?? {})) lastWriter.set(p, c.id);
+    }
+    for (const [src, d] of runtimeSources) {
+      steps.push({ step_id: `source:${src}`, kind: 'source', label: src, location: { file: src }, parents: [], input_hashes: {}, outputs: { file: fileFp(d) }, duration_ms: 0, status: 'ok' });
+    }
+    const writerBefore = new Map<string, string>();
     for (const c of plan.cells) {
       const a = pre.get(c.n);
       const b = post.get(c.n);
       const input_hashes: Record<string, string> = {};
+      const io = b?.io;
+      const runtimeReads = new Set(Object.keys(io?.r ?? {}));
       for (const [id, what] of Object.entries(c.inputIds)) {
+        if (what.startsWith('file:') && runtimeReads.has(what.slice(5))) continue; // the runtime record below is better
         const fp = what.startsWith('var:') ? a?.vars[what.slice(4)] : a ? fileFp(a.files[what.slice(5)] ?? null) : undefined;
         if (fp) input_hashes[id] = fp.skipped ? 'skipped' : fp.order_matters ? fp.ordered : fp.unordered;
       }
+      for (const [p, d] of Object.entries(io?.r ?? {})) {
+        const w = writerBefore.get(p);
+        input_hashes[w ? `${w}#file:${p}` : `source:${p}#file`] = d ?? 'missing';
+      }
+      for (const p of Object.keys(io?.w ?? {})) writerBefore.set(p, c.id);
       const outputs: Record<string, Fingerprint> = {};
       for (const [k, v] of Object.entries(b?.vars ?? {})) {
         // A name the cell only read counts as an output only if the cell changed it (in-place mutation).
@@ -272,6 +293,7 @@ export function runNotebookOnce(plan: NbPlan, opts: NbRunOptions): { steps: Trac
         outputs[k] = v;
       }
       for (const [p, d] of Object.entries(b?.files ?? {})) outputs[`file:${p}`] = fileFp(d);
+      for (const [p, d] of Object.entries(io?.w ?? {})) outputs[`file:${p}`] = fileFp(d);
       const disp = displayFingerprint(displays.get(c.n) ?? [], opts.masks ?? [ADDRESS_MASK, ...DEFAULT_MASKS]);
       if (disp.fp.rows > 0 || disp.fp.skipped) outputs.display = disp.fp;
       if (disp.raw) outputs[RAW] = disp.raw;

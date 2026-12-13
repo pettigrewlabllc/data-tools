@@ -103,7 +103,11 @@ It writes `report.html`, `report.md` (made to paste into a PR) and `report.json`
 
 A step is blamed only when its inputs were identical in every run and its output still changed. If an input changed, the step is listed under the step that started it. If a data file itself was different between runs, nothing gets blamed, because that isn't the code's fault. The reasoning is in [ADR 0006](../../docs/adr/0006-attribution-rule.md).
 
-Notebooks need one extra trick. The cell that causes the trouble usually prints nothing (`sample = orders.sample(frac=0.5)`), so comparing cell output would blame a cell three steps later. The profiler runs a copy of your notebook with a hidden cell before and after each of yours that fingerprints the variables the cell reads and writes and the files it opens or saves. Your notebook isn't changed.
+When a step changed but its own code has no likely cause, it looks upstream. A random forest built with no `random_state` in one cell and fit in the next shows as "likely cause, upstream: cell 5", instead of sending you off to look for an API or the clock.
+
+A step that fails in every run goes under "Didn't run", and the run exits 2. A step that never ran proves nothing, so it never counts as the same.
+
+Notebooks need one extra trick. The cell that causes the trouble usually prints nothing (`sample = orders.sample(frac=0.5)`), so comparing cell output would blame a cell three steps later. The profiler runs a copy of your notebook with a hidden cell before and after each of yours that fingerprints the variables the cell reads and writes, and the files it opens or saves, even when the path is in a variable. A fitted model is fingerprinted by what it learned, not by how it prints. Your notebook isn't changed.
 
 **How it's different from nbval.** nbval reruns your notebook once against the outputs saved in it and fails on any cell that doesn't match. That's a good regression check, but every cell after the first change fails too, and the cell that caused it often printed nothing. This tool runs the whole thing several times and only blames a step when its inputs matched and its output still changed, so it points at the step that started it. The `--sanitize` format is nbval's, so a sanitize file you already have works here too.
 
@@ -120,6 +124,8 @@ It also tells apart the kinds of change, because they don't all matter the same:
 | `--show-changed-rows` | SQL and dbt: for a step that changed and has a unique key column, print up to 10 key values whose rows differ. Terminal only, never in the report or traces |
 | `--sanitize FILE` | Notebook: more patterns to ignore in printed output, in nbval's format (`[name]`, then `regex:` and `replace:` lines) |
 | `--no-default-masks` | Notebook: compare printed timestamps, durations and progress bars too |
+| `--fail-on values` | The default. Exit 1 when rows or values change. A new row order, decimals moving in the last digits, or a value that only follows the clock (`start = time.time()`) still shows on the report, marked as such, but doesn't fail the run |
+| `--fail-on any` | Exit 1 on any difference, those included |
 | `--fail-on never` | Always exit 0 |
 | `--out DIR` | Where the report goes (default `./.determinism`) |
 | `--jupyter`, `--kernel`, `--dbt`, `--duckdb-path` | Point it at your tools when they aren't on your PATH |
@@ -159,15 +165,7 @@ A finding is **confirmed** when its step was the one that started a difference. 
 
 ## How well it works
 
-Sixteen fixtures in [`fixtures/determinism-profiler`](../../fixtures/determinism-profiler), each with the answer it should give. `npm run accuracy` runs them all three times and writes [`accuracy.json`](../../fixtures/determinism-profiler/accuracy.json); CI fails if the numbers change.
-
-| | |
-|---|---|
-| Planted causes found and confirmed | 15 of 15 |
-| Fixtures where the blame landed on the right step | 16 of 16 |
-| Causes reported on the clean fixtures | 0 |
-
-Fixtures only prove it finds what I planted, so it also runs against real public data, written the way people write analyses ([`real/`](../../fixtures/determinism-profiler/real), `npm run accuracy:real`):
+It runs against real public data, written the way people write analyses ([`real/`](../../fixtures/determinism-profiler/real), `npm run accuracy:real`):
 
 - **Chinook:** a genre list built with `string_agg(DISTINCT ...)` came back in a different order every run.
 - **NYC taxi, 2.96 million rows:** an unseeded `USING SAMPLE 1%`. Three runs take about a second and a half.
@@ -176,7 +174,15 @@ Fixtures only prove it finds what I planted, so it also runs against real public
 
 Real data also showed the limit of three runs. Chinook's "best customer per country" ranks on total spent, and some countries have customers who spent exactly the same. Three runs catch that tie some of the time, not every time. Same with averages over the 3 million taxi rows, which DuckDB adds in parallel: the last digits move on some runs. That's why tie warnings stay on the report as "worth a look" even when the runs matched.
 
-A test plants made-up values in the data, in SQL and code literals, in a failing `CAST` and in a cell that raises on one, then checks that none of them shows up in anything the profiler writes.
+Then there are 26 fixtures in [`fixtures/determinism-profiler`](../../fixtures/determinism-profiler), each with the answer it should give. They include every bug two outside reviews found: a model fit a cell after it was built, a pivot, a `%%time` cell, a file handed between cells through a path in a variable, schema-named tables, and steps that crash on every run. `npm run accuracy` runs them all three times and writes [`accuracy.json`](../../fixtures/determinism-profiler/accuracy.json); CI fails if the numbers change.
+
+| | |
+|---|---|
+| Planted causes found and confirmed | 26 of 26 |
+| Fixtures where the blame landed on the right step | 26 of 26 |
+| Causes reported on the clean fixtures | 0 |
+
+A test plants made-up values in the data, in SQL and code literals, in a failing `CAST`, in a cell that raises on one and in a pivot that turns them into column names, then checks that none of them shows up in anything the profiler writes.
 
 ## Limits in this version
 

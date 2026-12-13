@@ -9,6 +9,7 @@ export const VERDICT: Record<Verdict, string> = {
   values: 'different values',
   rows: 'different row count',
   error: 'failed in some runs',
+  failed: 'failed in every run',
   skipped: 'nothing to compare',
 };
 
@@ -25,6 +26,7 @@ export const CAUSE: Record<Cause, { name: string; why: string; fix: string }> = 
 };
 
 export const SECTION = {
+  failed: { title: "Didn't run", lede: 'These failed with an error in every run, so there was nothing to compare. A step that never runs proves nothing, so fix these first.' },
   origin: { title: 'Where it starts', lede: "These steps changed even though their inputs didn't. Fix these first." },
   inherited: { title: 'Moved because of an earlier step', lede: "These changed because something upstream did. They'll settle once that's fixed." },
   inconclusive: { title: 'Inputs changed between runs', lede: "A source file or table was different between runs, so these can't be pinned on the code." },
@@ -41,10 +43,12 @@ export function latentLede(runs: number): string {
 export function headline(r: Report): string {
   if (r.static_only) return `Static check only, nothing was run. ${countFindings(r)}`;
   const { same, scored, percent } = r.score;
-  if (scored === 0) return 'There were no steps to compare.';
-  if (same === scored) return `Every step gave the same answer in all ${r.runs} runs.`;
+  const failed = r.steps.filter((s) => s.verdict === 'failed').length;
+  const didntRun = failed ? `${failed === 1 ? "1 step didn't run" : `${failed} steps didn't run`} in any of the ${r.runs} runs, so ${failed === 1 ? "it wasn't" : "they weren't"} checked. ` : '';
+  if (scored === 0) return didntRun + 'There were no steps to compare.';
+  if (same === scored) return didntRun + (failed ? `Every step that ran gave the same answer in all ${r.runs} runs.` : `Every step gave the same answer in all ${r.runs} runs.`);
   const origins = r.steps.filter((s) => s.attribution === 'origin' && !s.judgment).length;
-  return `${same} of ${scored} steps gave the same answer in all ${r.runs} runs (${percent}%). ` +
+  return didntRun + `${same} of ${scored} steps gave the same answer in all ${r.runs} runs (${percent}%). ` +
     (origins ? `${origins === 1 ? 'One step starts' : `${origins} steps start`} the differences.` : "The rest moved because their inputs did.");
 }
 
@@ -60,9 +64,13 @@ export function where(f: { file: string; line?: number; cell?: number }): string
 
 export function whatMoved(s: StepResult): string {
   const parts = s.moved.map((m) => {
-    const cols = m.output === 'display' || m.output.startsWith('file:') ? [] : m.columns.filter((c) => c !== '(index)');
-    const name = m.output === 'display' ? 'printed output' : m.output === 'result' ? 'result' : m.output;
-    return `${name}: ${VERDICT[m.verdict]}${cols.length ? ` (${cols.slice(0, 5).join(', ')}${cols.length > 5 ? ', …' : ''})` : ''}`;
+    const cols = m.output === 'display' || m.output.startsWith('file:') ? [] : m.columns.filter((c) => c !== '(index)' && !(c === 'value' && m.columns.length <= 2));
+    const name = m.output === 'display' ? 'printed output' : m.output === 'result' ? 'result' : m.output.startsWith('file:') ? `${m.output.slice(5)} (the file it wrote)` : m.output;
+    // Columns named by a hash came from data (see safe-names.ts): count them, never name them.
+    const named = cols.filter((c) => !c.startsWith('#'));
+    const hidden = cols.length - named.length;
+    const list = [...named.slice(0, 5), ...(named.length > 5 ? ['…'] : []), ...(hidden ? [`${hidden} column${hidden === 1 ? '' : 's'} named by the data`] : [])];
+    return `${name}: ${VERDICT[m.verdict]}${list.length ? ` (${list.join(', ')})` : ''}`;
   });
   return parts.join('; ') || VERDICT[s.verdict];
 }
@@ -82,7 +90,7 @@ export function causeText(f: Finding): string {
 }
 
 export function findingLine(f: Finding): string {
-  return `${where(f)}  ${causeText(f)}`;
+  return `${f.likely_for ? 'likely cause, upstream: ' : ''}${where(f)}  ${causeText(f)}`;
 }
 
 const MASK_PLURAL: Record<string, string> = { timestamp: 'timestamps', duration: 'durations', 'progress bar': 'progress bars', 'memory address': 'memory addresses' };
@@ -95,6 +103,13 @@ export function maskLine(masked: Record<string, number> | undefined): string {
 }
 
 export const MASK_NOTE = 'Printed output is compared with timestamps, durations and progress bars masked out. Each step says what it masked. Turn this off with --no-default-masks.';
+
+/** Shown on a minor difference: it's reported, and it doesn't fail the run under the default --fail-on. */
+export const MINOR: Record<'order' | 'float' | 'clock', string> = {
+  clock: "Only the clock moved here, so this doesn't fail the run. Add --fail-on any to count it.",
+  float: "Only the last few digits moved, so this doesn't fail the run. Add --fail-on any to count it.",
+  order: "Only the row order moved, so this doesn't fail the run. Add --fail-on any to count it.",
+};
 
 export const NO_CAUSE = "No known cause found in the code. Check what it reads that isn't a file or a table (an API, the clock, a global setting).";
 

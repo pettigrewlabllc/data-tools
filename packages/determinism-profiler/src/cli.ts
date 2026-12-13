@@ -4,6 +4,7 @@ import { relative, resolve } from 'node:path';
 import { EnvError, profile, writeOutputs } from './profile.js';
 import { renderChangedRows, renderTerminal } from './report/terminal.js';
 import { VERSION } from './version.js';
+import { exitCode, type FailOn } from './exit-code.js';
 
 const HELP = `determinism-profiler ${VERSION}
 
@@ -21,7 +22,10 @@ Options:
   --show-changed-rows SQL and dbt: for a changed step with a unique key, print up to 10
                      key values that differ (here only, never in the report or traces)
   --out DIR          where to write the report and traces (default ./.determinism)
-  --fail-on WHEN     differs (default) or never: when to exit 1
+  --fail-on WHEN     values (default): exit 1 when rows or values change
+                     any: also when only the order, the last digits or the clock moved
+                     never: always exit 0
+                     A step that fails in every run always exits 2 (except with never).
   --jupyter PATH     the jupyter to use (default: the one on your PATH)
   --kernel NAME      the notebook kernel to use (default: the notebook's own)
   --sanitize FILE    notebook: more patterns to ignore in printed output (nbval's format:
@@ -56,8 +60,9 @@ async function main(): Promise<number> {
   if (v.help || args.positionals.length !== 1) { process.stdout.write(HELP); return v.help ? 0 : 2; }
   const runs = v.runs === undefined ? 3 : Number(v.runs);
   if (!Number.isInteger(runs) || runs < 2) { process.stderr.write('--runs needs a whole number, 2 or more.\n'); return 2; }
-  const failOn = v['fail-on'] ?? 'differs';
-  if (!['differs', 'never'].includes(failOn)) { process.stderr.write('--fail-on takes differs or never.\n'); return 2; }
+  const failOnArg = v['fail-on'] ?? 'values';
+  const failOn = (failOnArg === 'differs' ? 'any' : failOnArg) as FailOn;
+  if (!['values', 'any', 'never'].includes(failOn)) { process.stderr.write('--fail-on takes values, any or never.\n'); return 2; }
   const select = v.select?.flatMap((s) => s.split(',')).map((s) => s.trim()).filter(Boolean);
   const tty = process.stderr.isTTY;
   try {
@@ -71,10 +76,11 @@ async function main(): Promise<number> {
     if (!v.quiet) {
       process.stdout.write(renderTerminal(report, process.stdout.isTTY));
       if (changedRows) process.stdout.write(renderChangedRows(changedRows, process.stdout.isTTY));
-      process.stdout.write(`Report: ${relative(process.cwd(), out) || '.'}/report.html (also report.md and report.json)\n`);
+      const rel = relative(process.cwd(), out);
+      const shown = !rel ? '.' : rel.startsWith('..') ? out : rel; // a path that climbs out reads better absolute
+      process.stdout.write(`Report: ${shown}/report.html (also report.md and report.json)\n`);
     }
-    const differs = report.steps.some((s) => !s.judgment && s.verdict !== 'same' && s.verdict !== 'skipped');
-    return failOn === 'differs' && differs ? 1 : 0;
+    return exitCode(report, failOn);
   } catch (e) {
     if (tty) process.stderr.write('\r\u001b[K');
     if (e instanceof EnvError) { process.stderr.write(e.message + '\n'); return 2; }

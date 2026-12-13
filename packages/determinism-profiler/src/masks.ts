@@ -24,9 +24,9 @@ export const DEFAULT_MASKS: Mask[] = [
   { name: 'progress bar', re: /\[\d+:\d{2}(?::\d{2})?<[^\]]*(?:it\/s|s\/it)[^\]]*\]/, replace: 'PROGRESS', builtin: true, wholeLine: true },
   // 2026-11-14T09:30:00, 2026-11-14 09:30:00.123456+00:00, ...Z
   { name: 'timestamp', re: /\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?\b/g, replace: 'TIMESTAMP', builtin: true },
-  // 1.23s, 0.5 s, 450ms, 12 seconds, 3 µs. A bare "s" or "us" needs a decimal point, so "the 1990s",
+  // 1.23s, 0.5 s, 450ms, 12 seconds, 3 µs (and IPython's 3 μs, a Greek mu that looks the same). A bare "s" or "us" needs a decimal point, so "the 1990s",
   // "12 us stores" and "4.5 s.d." stay as they are.
-  { name: 'duration', re: /\b(?:\d+\.\d+\s?(?:s|us)|\d+(?:\.\d+)?\s?(?:ns|µs|ms|sec|secs|seconds))(?![\w.]\w|\w)/g, replace: 'DURATION', builtin: true },
+  { name: 'duration', re: /\b(?:\d+\.\d+\s?(?:s|us)|\d+(?:\.\d+)?\s?(?:ns|µs|μs|ms|sec|secs|seconds|min))(?![\w.]\w|\w)/g, replace: 'DURATION', builtin: true },
 ];
 
 /**

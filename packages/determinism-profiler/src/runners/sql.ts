@@ -48,7 +48,9 @@ export function planSql(path: string): SqlPlan {
   const files = listSql(abs);
   if (!files.length) throw new Error(`No .sql files found in ${path}`);
   const steps: SqlStepPlan[] = [];
-  const producer = new Map<string, string>(); // table name → step id that last wrote it
+  const producer = new Map<string, string>(); // table name (schema kept, lower case) → step id that last wrote it
+  // "main.orders" and "orders" are the same table; "staging.orders" is not.
+  const lookup = (name: string) => producer.get(name.toLowerCase()) ?? (name.includes('.') ? producer.get(name.toLowerCase().split('.').pop()!) : undefined);
   const sources = new Set<string>();
   const findings: Finding[] = [];
   const state = { seeded: false };
@@ -62,12 +64,12 @@ export function planSql(path: string): SqlPlan {
       const refs = referencesOf(st);
       const parents = new Set<string>();
       for (const t of refs.tables) {
-        const p = producer.get(t.toLowerCase());
+        const p = lookup(t);
         if (p && t.toLowerCase() !== shape.target?.toLowerCase()) parents.add(p);
         else if (p && shape.kind === 'mutation') parents.add(p);
       }
       if (shape.kind === 'mutation' && shape.target) {
-        const p = producer.get(shape.target.toLowerCase());
+        const p = lookup(shape.target);
         if (p) parents.add(p);
       }
       const srcFiles = refs.files.filter((x) => x !== shape.copyTo).map((x) => relative(root, resolve(root, x)));
@@ -162,7 +164,7 @@ export async function runSqlOnce(plan: SqlPlan, include: Set<string> | null, kee
         } else {
           await conn.run(s.statement.text);
           if ((s.shape.kind === 'relation' || s.shape.kind === 'mutation') && s.shape.target) {
-            step.outputs[s.shape.target] = await fingerprintInDuckDB(conn, q(s.shape.target), false);
+            step.outputs[s.shape.target] = await fingerprintInDuckDB(conn, s.shape.targetSql!, false);
           } else if (s.shape.kind === 'copy' && s.shape.copyTo) {
             const p = resolve(plan.root, s.shape.copyTo);
             step.outputs[s.shape.copyTo] = existsSync(p) ? bytesFingerprint(readFileSync(p)) : { ...bytesFingerprint(new Uint8Array()), skipped: 'no file written' };
@@ -180,7 +182,7 @@ export async function runSqlOnce(plan: SqlPlan, include: Set<string> | null, kee
         if (s.shape.view) kept.views.add(s.id);
         else if (keep(s.id, step.outputs)) {
           const t = `__dp_keep_${++keepN}`;
-          try { await conn.run(`CREATE TEMP TABLE ${t} AS SELECT * FROM ${q(s.shape.target)}`); kept.tables.set(s.id, t); } catch { /* not kept */ }
+          try { await conn.run(`CREATE TEMP TABLE ${t} AS SELECT * FROM ${s.shape.targetSql!}`); kept.tables.set(s.id, t); } catch { /* not kept */ }
         }
       }
       if (s.isStep) {

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { compareRuns } from './compare.js';
 import { renderHtml } from './report/html.js';
@@ -10,6 +10,7 @@ import type { Finding, InputKind, Report, Trace, TraceStep } from './types.js';
 import { VERSION } from './version.js';
 import { ADDRESS_MASK, DEFAULT_MASKS, loadSanitize, type Mask } from './masks.js';
 import { MASK_NOTE } from './report/words.js';
+import { allowedNames, dataFilesUnder, scrubColumns } from './safe-names.js';
 import { changedRows, type ChangedRowsResult, type KeepPolicy, type KeptRun } from './changed-rows.js';
 import { identity, type Fingerprint } from './fingerprint.js';
 
@@ -75,6 +76,7 @@ export async function profile(path: string, opts: ProfileOptions = {}): Promise<
     }
     : undefined;
   const params: Record<string, string | number | boolean> = { runs };
+  let allowed = new Set<string>();
 
   if (kind === 'sql') {
     const plan = planSql(path);
@@ -86,6 +88,7 @@ export async function profile(path: string, opts: ProfileOptions = {}): Promise<
       params.select = true;
     }
     runOnce = async () => ({ ...(await runSqlOnce(plan, include, keep)), notes: [] });
+    allowed = allowedNames(plan.steps.map((s) => s.statement.text), dataFilesUnder(plan.root));
   } else if (kind === 'notebook') {
     const env = opts.staticOnly ? { jupyter: '', python: findJupyterPython(opts.jupyter) } : findJupyter(opts.jupyter);
     const plan = planNotebook(path, env.python, opts.cells);
@@ -98,12 +101,14 @@ export async function profile(path: string, opts: ProfileOptions = {}): Promise<
     if (opts.defaultMasks === false) params.default_masks = false;
     if (opts.sanitize) params.sanitize = true;
     runOnce = async () => runNotebookOnce(plan, { jupyter: env.jupyter, kernel: opts.kernel, masks });
+    allowed = allowedNames(plan.cells.map((c) => c.source), dataFilesUnder(plan.dir));
   } else {
     const plan = planDbt(path, { dbt: opts.dbt, duckdbPath: opts.duckdbPath, select: opts.select, staticOnly: opts.staticOnly });
     findings = plan.findings;
     params.full_refresh = true;
     if (opts.select?.length) params.select = true;
     runOnce = (i) => runDbtOnce(plan, i, keep);
+    allowed = allowedNames(modelTexts(plan.dir), dataFilesUnder(plan.dir));
   }
 
   if (keep) params.show_changed_rows = true;
@@ -118,7 +123,10 @@ export async function profile(path: string, opts: ProfileOptions = {}): Promise<
       traces.push({ schema: 'determinism-profiler/trace@1', tool_version: VERSION, input: { kind, name }, run: i, started_at, params, steps: r.steps, notes: r.notes });
     }
 
-    const compared = runs
+    // Column names that came from data (a pivot) never reach a file. See safe-names.ts.
+  scrubColumns(traces, allowed);
+
+  const compared = runs
       ? compareRuns(traces, findings)
       : { steps: [], sources: [], findings: findings.map((f) => ({ ...f, status: f.kind === 'candidate' ? 'candidate' as const : 'latent' as const })), score: { same: 0, scored: 0, percent: 0 } };
     if (kind === 'notebook' && opts.defaultMasks !== false && compared.steps.some((s) => s.masked)) notes.push(MASK_NOTE);
@@ -166,4 +174,19 @@ export function writeOutputs(outDir: string, report: Report, traces: Trace[]): s
   ];
   for (const [f, body] of files) writeFileSync(join(outDir, f), body);
   return files.map(([f]) => join(outDir, f));
+}
+
+/** Every .sql file under a dbt project's folders, for the names a model's columns may carry. */
+function modelTexts(dir: string): string[] {
+  const out: string[] = [];
+  const walk = (d: string) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (e.name.startsWith('.') || ['target', 'logs', 'dbt_packages', 'node_modules'].includes(e.name)) continue;
+      const p = join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.(sql|yml|yaml)$/.test(e.name)) out.push(readFileSync(p, 'utf8'));
+    }
+  };
+  walk(dir);
+  return out;
 }

@@ -30,7 +30,6 @@ write("nb-clean", [
     "known = orders[orders.customer != 'CANARY_7f3a']\nprint(len(known))",
     "by_region",
     "top = orders.sort_values(['amount', 'order_id'], ascending=[False, True]).iloc[:3]\ntop.to_csv('top.csv', index=False)",
-    "# This cell fails the same way every run, which is consistent.\nint('CANARY_7f3a')",
 ])
 
 write("nb-sample", [

@@ -1,0 +1,18 @@
+{
+  "input": ".",
+  "origins": [
+    "model.shop.fct_panel_orders"
+  ],
+  "inherited": [
+    "model.shop.rpt_region"
+  ],
+  "inconclusive": [],
+  "findings": [
+    {
+      "at": "models/staging/int_panel.sql:3",
+      "cause": "unseeded_sample",
+      "status": "confirmed"
+    }
+  ],
+  "score": 71.4
+}

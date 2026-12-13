@@ -1,5 +1,5 @@
 import type { Report, StepResult } from '../types.js';
-import { causeText, maskLine, NO_CAUSE, SECTION, VERDICT, findingLine, headline, latentLede, rowsNote, whatMoved, where } from './words.js';
+import { causeText, maskLine, MINOR, NO_CAUSE, SECTION, VERDICT, findingLine, headline, latentLede, rowsNote, whatMoved, where } from './words.js';
 
 export interface Item { head: string; lines: string[] }
 export interface Section { key: string; title: string; lede: string; items: Item[] }
@@ -12,19 +12,20 @@ export function sections(r: Report): { headline: string; sections: Section[] } {
   const add = (key: keyof typeof SECTION, items: Item[], lede?: string) => {
     if (items.length) out.push({ key, title: SECTION[key].title, lede: lede ?? SECTION[key].lede, items });
   };
-  const scored = r.steps.filter((s) => !s.judgment);
+  add('failed', r.steps.filter((s) => s.verdict === 'failed').map((s) => ({ head: head(s), lines: [`error: ${s.error_kind ?? 'error'}`, ...s.findings.filter((f) => f.status === 'not_checked' && f.kind === 'definite').map((f) => `also here: ${findingLine(f)}`)] })));
+  const scored = r.steps.filter((s) => !s.judgment && s.verdict !== 'failed');
 
   add('origin', scored.filter((s) => s.attribution === 'origin').map((s) => {
     const causes = s.findings.filter((f) => f.status === 'confirmed');
     return {
       head: head(s),
-      lines: [whatMoved(s), rowsNote(s), ...(causes.length ? causes.map(findingLine) : [NO_CAUSE]), maskLine(s.masked)].filter(Boolean),
+      lines: [whatMoved(s), rowsNote(s), ...(causes.length ? causes.map(findingLine) : [NO_CAUSE]), maskLine(s.masked), s.minor ? MINOR[s.minor] : ''].filter(Boolean),
     };
   }));
   add('inherited', scored.filter((s) => s.attribution === 'inherited').map((s) => ({
     head: head(s),
     lines: [`from ${s.from.map((x) => label.get(x) ?? x).join(', ') || 'an earlier step'}`, whatMoved(s),
-      ...s.findings.filter((f) => f.status === 'upstream' && f.kind === 'definite').map((f) => `also check: ${findingLine(f)}`), maskLine(s.masked)].filter(Boolean),
+      ...s.findings.filter((f) => f.status === 'upstream' && f.kind === 'definite').map((f) => `also check: ${findingLine(f)}`), maskLine(s.masked), s.minor ? MINOR[s.minor] : ''].filter(Boolean),
   })));
   add('inconclusive', scored.filter((s) => s.attribution === 'inconclusive').map((s) => ({
     head: head(s),

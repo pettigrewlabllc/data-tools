@@ -30,14 +30,29 @@ async function runAndScan(input: string, opts = {}) {
 }
 
 describe('traces and reports hold no data values (D1)', () => {
-  it('SQL, including a failing CAST of a canary value', async () => {
+  it('SQL, clean', async () => {
     const { report, hits } = await runAndScan(join(FIX, 'sql-clean'));
     expect(report.score.percent).toBe(100);
     expect(hits).toEqual([]);
   });
-  it.skipIf(!JUPYTER)('notebook, including a cell that errors on a canary value', async () => {
+  it('SQL, a failing CAST of a canary value: reported as failed, the value never written', async () => {
+    const { report, hits } = await runAndScan(join(FIX, 'sql-failed'));
+    expect(report.steps.filter((s) => s.verdict === 'failed').length).toBeGreaterThan(0);
+    expect(hits).toEqual([]);
+  });
+  it.skipIf(!JUPYTER)('notebook, clean', async () => {
     const { report, hits } = await runAndScan(join(FIX, 'nb-clean/analysis.ipynb'));
     expect(report.score.percent).toBe(100);
+    expect(hits).toEqual([]);
+  });
+  it.skipIf(!JUPYTER)('notebook, a cell that errors on a canary value', async () => {
+    const { report, hits } = await runAndScan(join(FIX, 'nb-failed/analysis.ipynb'));
+    expect(report.steps.every((s) => s.verdict === 'failed')).toBe(true);
+    expect(hits).toEqual([]);
+  });
+  it.skipIf(!JUPYTER)('notebook, a pivot that turns canary values into column names', async () => {
+    const { report, hits } = await runAndScan(join(FIX, 'nb-pivot/analysis.ipynb'));
+    expect(report.steps.find((s) => s.step_id === 'cell-3')?.attribution).toBe('inherited');
     expect(hits).toEqual([]);
   });
   it.skipIf(!DBT)('dbt project with a canary in a seed', async () => {
@@ -139,6 +154,16 @@ describe('CLI', () => {
     expect(cli(join(FIX, 'sql-clean')).status).toBe(0);
     expect(cli(join(FIX, 'sql-sample')).status).toBe(1);
     expect(cli(join(FIX, 'sql-sample'), '--fail-on', 'never').status).toBe(0);
+  });
+  it('exits 2 when a step fails in every run: a step that never ran is not a pass', () => {
+    const r = cli(join(FIX, 'sql-failed'));
+    expect(r.status).toBe(2);
+    expect(cli(join(FIX, 'sql-failed'), '--fail-on', 'never').status).toBe(0);
+  });
+  it('--fail-on values ignores a new row order and last-digit noise; --fail-on any does not', () => {
+    // sql-agg-order has a real set-order change (counts) and a float-only one (minor).
+    expect(cli(join(FIX, 'sql-agg-order')).status).toBe(1);
+    expect(cli(join(FIX, 'sql-limit'), '--fail-on', 'any').status).toBe(0);
   });
   it('exits 2 with a clear message for bad input or a missing tool', () => {
     const a = cli(join(FIX, 'does-not-exist'));

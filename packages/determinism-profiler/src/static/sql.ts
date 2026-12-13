@@ -164,7 +164,8 @@ export function checkStatement(st: Statement, file: string, step: string, state:
 /** What a statement does, for the step model. */
 export interface StatementShape {
   kind: 'relation' | 'mutation' | 'result' | 'copy' | 'other';
-  target?: string; // table/view name for relation and mutation
+  target?: string; // table/view name for relation and mutation, schema kept: "staging.orders"
+  targetSql?: string; // the same, quoted for use in SQL: "staging"."orders"
   view?: boolean;
   query?: string; // the query part, for parent detection
   copyTo?: string;
@@ -173,12 +174,13 @@ export interface StatementShape {
 export function shapeOf(st: Statement): StatementShape {
   const t = st.tokens;
   const w = (k: number) => t[k]?.text;
-  const nameAt = (k: number): [string, number] => {
-    // name or schema.name, possibly quoted
-    let name = t[k]?.text ?? '';
+  const nameAt = (k: number): [string, number, string] => {
+    // name or schema.name (or db.schema.name), possibly quoted. Keep every part: dropping the schema
+    // made `create table staging.x` unreadable afterwards, and the step silently never got checked.
+    const parts = [t[k]?.text ?? ''];
     let j = k + 1;
-    while (w(j) === '.' && t[j + 1]) { name = t[j + 1].text; j += 2; }
-    return [name, j];
+    while (w(j) === '.' && t[j + 1]) { parts.push(t[j + 1].text); j += 2; }
+    return [parts.join('.'), j, parts.map(quoteIdent).join('.')];
   };
   const queryFrom = (k: number) => {
     const tok = t[k];
@@ -198,22 +200,22 @@ export function shapeOf(st: Statement): StatementShape {
     if (w(k) === 'table' || isView) {
       k++;
       if (w(k) === 'if' && w(k + 1) === 'not' && w(k + 2) === 'exists') k += 3;
-      const [name, j] = nameAt(k);
+      const [name, j, targetSql] = nameAt(k);
       let as = j;
       while (as < t.length && !(w(as) === 'as' && t[as].depth === 0)) as++;
-      if (as < t.length) return { kind: 'relation', target: name, view: isView, query: queryFrom(as + 1) };
+      if (as < t.length) return { kind: 'relation', target: name, targetSql, view: isView, query: queryFrom(as + 1) };
       return { kind: 'other' };
     }
     return { kind: 'other' };
   }
   if (w(0) === 'insert' && w(1) === 'into') {
-    const [name, j] = nameAt(2);
+    const [name, j, targetSql] = nameAt(2);
     let q = j;
     while (q < t.length && !['select', 'with', 'values', 'from'].includes(w(q) ?? '')) q++;
-    return { kind: 'mutation', target: name, query: queryFrom(q) };
+    return { kind: 'mutation', target: name, targetSql, query: queryFrom(q) };
   }
-  if (w(0) === 'update') return { kind: 'mutation', target: nameAt(1)[0] };
-  if (w(0) === 'delete' && w(1) === 'from') return { kind: 'mutation', target: nameAt(2)[0] };
+  if (w(0) === 'update') { const [target, , targetSql] = nameAt(1); return { kind: 'mutation', target, targetSql }; }
+  if (w(0) === 'delete' && w(1) === 'from') { const [target, , targetSql] = nameAt(2); return { kind: 'mutation', target, targetSql }; }
   if (['select', 'with', 'from', 'values', 'table', 'pivot', 'unpivot', 'summarize', 'describe'].includes(w(0) ?? '') || w(0) === '(') {
     return { kind: 'result', query: st.text };
   }
@@ -232,22 +234,42 @@ export function referencesOf(st: Statement): { tables: string[]; files: string[]
   const t = st.tokens;
   const tables = new Set<string>();
   const files = new Set<string>();
+  const STOP = new Set(['where', 'group', 'order', 'limit', 'having', 'qualify', 'window', 'union', 'except', 'intersect', 'on', 'using',
+    'join', 'left', 'right', 'inner', 'full', 'cross', 'natural', 'positional', 'asof', 'anti', 'semi', 'returning', 'select', 'pivot', 'unpivot', 'sample', 'tablesample']);
+  const isName = (x?: Token) => !!x && (x.kind === 'word' || x.kind === 'ident');
   for (let k = 0; k < t.length; k++) {
     const x = t[k];
     if (x.kind === 'string' && /\.(csv|tsv|parquet|json|jsonl|ndjson|txt|xlsx)(\.gz)?$/i.test(x.text)) files.add(x.text);
-    if ((x.text === 'from' || x.text === 'join') && t[k + 1]) {
-      let j = k + 1;
-      if (t[j].kind === 'word' || t[j].kind === 'ident') {
-        let name = t[j].text;
-        while (t[j + 1]?.text === '.' && t[j + 2]) { name = t[j + 2].text; j += 2; }
-        if (t[j + 1]?.text !== '(' && !['select', 'lateral', 'unnest'].includes(name)) tables.add(name);
+    if (x.text !== 'from' && x.text !== 'join') continue;
+    // FROM a, b c, schema.d AS e: every table in the list, not just the first (old-style comma joins).
+    let j = k + 1;
+    for (;;) {
+      if (isName(t[j]) && !(t[j].kind === 'word' && STOP.has(t[j].text))) {
+        const parts = [t[j].text];
+        while (t[j + 1]?.text === '.' && t[j + 2]) { parts.push(t[j + 2].text); j += 2; }
+        j++;
+        if (t[j]?.text === '(') j = closeParen(t, j) + 1; // a table function, e.g. read_csv(...)
+        else if (!['lateral', 'unnest'].includes(parts[0])) tables.add(parts.join('.'));
+      } else if (t[j]?.text === '(') j = closeParen(t, j) + 1; // a subquery
+      else break;
+      if (t[j]?.text === 'as') j++;
+      if (isName(t[j]) && !(t[j].kind === 'word' && STOP.has(t[j].text)) && t[j + 1]?.text !== '.') {
+        j++; // alias
+        if (t[j]?.text === '(') j = closeParen(t, j) + 1; // alias column list
       }
+      if (x.text === 'from' && t[j]?.text === ',' && t[j].depth === x.depth) { j++; continue; }
+      break;
     }
   }
   // Names defined by WITH name AS (...) in this statement aren't tables from earlier steps.
   for (let k = 1; k + 2 < t.length; k++) {
     if ((t[k].kind === 'word' || t[k].kind === 'ident') && t[k + 1].text === 'as' && t[k + 2].text === '(' &&
-        ['with', ',', 'recursive'].includes(t[k - 1].text)) tables.delete(t[k].text);
+        ['with', ',', 'recursive'].includes(t[k - 1].text)) { tables.delete(t[k].text); tables.delete(t[k].text.toLowerCase()); }
   }
   return { tables: [...tables], files: [...files] };
+}
+
+/** Quote one identifier for DuckDB. */
+export function quoteIdent(part: string): string {
+  return '"' + part.replaceAll('"', '""') + '"';
 }

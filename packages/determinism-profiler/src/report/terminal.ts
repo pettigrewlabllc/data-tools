@@ -3,7 +3,7 @@ import { CHANGED_ROWS as W } from './words.js';
 import type { Report } from '../types.js';
 import { sections } from './sections.js';
 
-const TONE: Record<string, string> = { origin: '31', inherited: '33', inconclusive: '33', latent: '36', candidate: '2', judgment: '35', same: '32', notes: '2', static: '31' };
+const TONE: Record<string, string> = { failed: '31', origin: '31', inherited: '33', inconclusive: '33', latent: '36', candidate: '2', judgment: '35', same: '32', notes: '2', static: '31' };
 
 export function renderTerminal(r: Report, color = false): string {
   const c = (code: string, s: string) => (color ? `\u001b[${code}m${s}\u001b[0m` : s);

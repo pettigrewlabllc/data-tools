@@ -1,0 +1,14 @@
+{
+  "input": "analysis.ipynb",
+  "origins": [],
+  "inherited": [],
+  "inconclusive": [],
+  "findings": [
+    {
+      "at": "cell 2:1",
+      "cause": "unseeded_sample",
+      "status": "not_checked"
+    }
+  ],
+  "score": 0
+}

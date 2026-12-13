@@ -63,7 +63,8 @@ export class Fingerprinter {
   private unordered = 0n;
   private rounded = 0n;
   private cols: bigint[];
-  constructor(private columnNames: string[], private orderMatters: boolean) {
+  /** textNumbers: round numbers inside text too (printed output, where "MAE 0.7123456789012" is a line). */
+  constructor(private columnNames: string[], private orderMatters: boolean, private textNumbers = false) {
     this.cols = columnNames.map(() => 0n);
     this.ordered.update('cols:' + JSON.stringify(columnNames) + '\n');
   }
@@ -73,7 +74,7 @@ export class Fingerprinter {
     const d = sha(line);
     this.ordered.update(d);
     this.unordered = (this.unordered + big(d, 16)) & MOD128;
-    const r = values.map((v) => encodeValue(v, true)).join('\u001f');
+    const r = values.map((v) => (this.textNumbers && typeof v === 'string' ? roundInText(v) : encodeValue(v, true))).join('\u001f');
     this.rounded = (this.rounded + big(sha(r), 16)) & MOD128;
     for (let i = 0; i < enc.length; i++) this.cols[i] = (this.cols[i] + big(sha(enc[i]), 8)) & MOD64;
     this.rows++;
@@ -92,6 +93,11 @@ export class Fingerprinter {
       order_matters: this.orderMatters,
     };
   }
+}
+
+/** Every decimal number inside a line of text, cut to 10 significant digits (for the rounded digest only). */
+export function roundInText(s: string): string {
+  return 's:' + s.replace(/-?\d+\.\d+(?:e[-+]?\d+)?/gi, (m) => Number(Number(m).toPrecision(10)).toString());
 }
 
 /** Fingerprint of raw bytes (a source file, a COPY TO output). */
