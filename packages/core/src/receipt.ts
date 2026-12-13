@@ -6,8 +6,16 @@ import { keyExpr, transformSql } from './sql/emit';
 import { formatFamily } from './formats';
 import { joinParts, withCtes, type Plan } from './joinsql';
 import { describeTransforms } from './score';
+import { US_STATES } from './sql/crosswalks';
+import type { ColumnProfile } from './profile';
 
-export interface Pattern { column: string; value: string; unmatchedCount: number; unmatchedTotal: number; overallShare: number; lift: number }
+export interface Pattern {
+  column: string; value: string; unmatchedCount: number; unmatchedTotal: number; overallShare: number; lift: number;
+  /** What a known code stands for: "Puerto Rico" for state FIPS 72, "a state total, not a county" for county 000. */
+  label?: CodeLabel;
+}
+/** `is` completes "COUNTY = 000, which is …"; `noun` names the rows: "Alaska rows", "state total rows". */
+export interface CodeLabel { is: string; noun: string }
 export interface TransformSample { side: 'left' | 'right'; raw: string; transformed: string | null }
 /** Rows whose key value a cast step couldn't convert (TRY_CAST gave NULL), so they can't match. */
 export interface CastFailure { side: 'left' | 'right'; table: string; column: string; to: 'integer' | 'date'; rows: number; example: string }
@@ -32,8 +40,7 @@ export interface Receipt {
 
 export const LIFT_MIN = 3;
 export const PATTERN_MIN_COUNT = 3;
-// The PRD (A5) excludes columns with fewer than 3 distinct values. On real Census data that hides SUMLEV,
-// the flag that marks state total rows, which is why 51 of 60 rows are left over there. Joel's call to change.
+// Fewer distinct values than this and a column needs PATTERN_FLAG_COVERAGE to count (see below).
 export const PATTERN_MIN_DISTINCT = 3;
 // High enough for a state column once territories are in (57 values), which is what explains most real drops.
 export const PATTERN_MAX_DISTINCT = 100;
@@ -47,6 +54,10 @@ export const PATTERN_MAX_CHANCE = 0.05;
 // A column with more values than PATTERN_MAX_DISTINCT is still worth one look: a single value covering nearly every
 // unmatched row (COUNTY = 000 on the Census state total rows) is the clearest explanation there is.
 export const PATTERN_DOMINANT_COVERAGE = 0.8;
+// The PRD (A5) kept columns with fewer than 3 values out of the explanations, which hid SUMLEV (the Census flag for
+// state total rows) and active = N. A two-value column now counts when one value covers 90% of the unmatched rows and
+// passes the chance test; anything less stays out, so a yes/no column can't turn noise into a pattern.
+export const PATTERN_FLAG_COVERAGE = 0.9;
 
 /** Upper bound on P(X >= k) for X ~ Binomial(n, p), k/n > p: exp(-n * KL(k/n || p)). */
 export function binomialTailBound(k: number, n: number, p: number): number {
@@ -171,7 +182,8 @@ async function patterns(
   const prof = profiles.find((x) => x.table === table);
   if (!prof) return [];
   // Measures (rates, counts) are never the explanation for a drop, even when a value happens to repeat.
-  const cols = prof.columns.filter((c) => !keyCols.includes(c.name) && formatFamily(c.format) !== 'measure' && c.distinct >= PATTERN_MIN_DISTINCT);
+  // Two-value columns (SUMLEV, active = Y/N) are looked at too, but only count when one value explains nearly every drop.
+  const cols = prof.columns.filter((c) => !keyCols.includes(c.name) && formatFamily(c.format) !== 'measure' && c.distinct >= 2);
   const total = prof.rows;
   const found: Pattern[] = [];
   const scanned: { col: typeof cols[number]; rows: Record<string, unknown>[] }[] = [];
@@ -188,9 +200,11 @@ async function patterns(
       if (u < PATTERN_MIN_COUNT || r.v == null) continue;
       const coverage = u / unmatchedTotal, share = cnt / total;
       if (col.distinct > PATTERN_MAX_DISTINCT && coverage < PATTERN_DOMINANT_COVERAGE) continue;
+      if (col.distinct < PATTERN_MIN_DISTINCT && coverage < PATTERN_FLAG_COVERAGE) continue;
       if (tested * binomialTailBound(u, unmatchedTotal, share) > PATTERN_MAX_CHANCE) continue;
       const lift = coverage / share;
-      if (lift >= LIFT_MIN) found.push({ column: col.name, value: String(r.v), unmatchedCount: u, unmatchedTotal, overallShare: share, lift });
+      const label = codeLabel(col, String(r.v));
+      if (lift >= LIFT_MIN) found.push({ column: col.name, value: String(r.v), unmatchedCount: u, unmatchedTotal, overallShare: share, lift, ...(label ? { label } : {}) });
     }
   }
   found.sort((a, b) => b.lift - a.lift || b.unmatchedCount - a.unmatchedCount || a.column.localeCompare(b.column));
@@ -199,12 +213,31 @@ async function patterns(
   return found.slice(0, 2);
 }
 
+// Census summary levels, as they appear in the SUMLEV column of Census population files.
+const SUMLEV: Record<string, string> = { '010': 'the nation', '020': 'regions', '030': 'divisions', '040': 'states', '050': 'counties' };
+
+/** Name a code the reader may not know, from data the tool already carries. Never guesses past that. */
+export function codeLabel(col: Pick<ColumnProfile, 'name' | 'format'>, value: string): CodeLabel | undefined {
+  const v = value.trim();
+  if (col.format === 'us_state_fips' || (/state/i.test(col.name) && /fips/i.test(col.name))) {
+    const st = /^\d{1,2}$/.test(v) ? US_STATES.find((s) => s.fips === v.padStart(2, '0')) : undefined;
+    if (st) return { is: st.name, noun: `${st.name} rows` };
+  }
+  if (col.format === 'us_state_abbr') {
+    const st = US_STATES.find((s) => s.abbr === v.toUpperCase());
+    if (st) return { is: st.name, noun: `${st.name} rows` };
+  }
+  if (/county/i.test(col.name) && /^0+$/.test(v)) return { is: 'the code for a state total, not a county', noun: 'state total rows' };
+  if (/^sumlev$/i.test(col.name) && SUMLEV[v]) return { is: `the Census code for rows about ${SUMLEV[v]}`, noun: `rows about ${SUMLEV[v]}` };
+  return undefined;
+}
+
 const pct = (x: number) => (x < 0.01 && x > 0 ? '<1%' : `${Math.round(x * 100)}%`);
 
 /** "All 34 unmatched rows have state = AK (AK is 1% of the file)." States the pattern, never a cause. */
 export function describePattern(pt: Pattern): string {
   const who = pt.unmatchedCount === pt.unmatchedTotal ? `All ${pt.unmatchedTotal} unmatched rows` : `${pt.unmatchedCount} of ${pt.unmatchedTotal} unmatched rows`;
-  return `${who} have ${pt.column} = ${pt.value} (${pt.value} is ${pct(pt.overallShare)} of the file).`;
+  return `${who} have ${pt.column} = ${pt.value}${pt.label ? `, which is ${pt.label.is}` : ''} (${pt.value} is ${pct(pt.overallShare)} of the file).`;
 }
 
 /**
@@ -230,17 +263,32 @@ export function describeHeadline(r: Receipt, keyColumn: string, file: string, ri
     const most = r.patternsLeft[0];
     const other = 'The other';
     if (r.emptyKeysLeft >= u / 2) parts.push(r.emptyKeysLeft >= u ? `${other} ${f(u)} have no ${keyColumn} at all.` : `${f(r.emptyKeysLeft)} of the other ${f(u)} have no ${keyColumn} at all.`);
-    else if (all) parts.push(`${other} ${f(u)} all have ${all.column} = ${all.value}.`);
-    else if (most) parts.push(`${f(most.unmatchedCount)} of the ${f(u)} that don't match have ${most.column} = ${most.value}.`);
+    else if (all) parts.push(all.label ? `${other} ${f(u)} are all ${all.label.noun} (${all.column} = ${all.value}).` : `${other} ${f(u)} all have ${all.column} = ${all.value}.`);
+    else if (most) parts.push(most.label ? `${f(most.unmatchedCount)} of the ${f(u)} that don't match are ${most.label.noun} (${most.column} = ${most.value}).` : `${f(most.unmatchedCount)} of the ${f(u)} that don't match have ${most.column} = ${most.value}.`);
   }
   // The other file's leftovers, when one value explains most of them (Puerto Rico in a file the other side lacks).
   const ru = r.unmatchedRight, rp = r.patternsRight[0];
   if (rightFile && ru > 0 && rp && rp.unmatchedCount * 2 >= ru) {
-    parts.push(rp.unmatchedCount === ru
-      ? `All ${f(ru)} ${rightFile} rows left over have ${rp.column} = ${rp.value}.`
-      : `${f(rp.unmatchedCount)} of the ${f(ru)} ${rightFile} rows left over have ${rp.column} = ${rp.value}.`);
+    const what = rp.label ? `are ${rp.label.noun} (${rp.column} = ${rp.value})` : `have ${rp.column} = ${rp.value}`;
+    parts.push(rp.unmatchedCount === ru ? `All ${f(ru)} ${rightFile} rows left over ${what}.` : `${f(rp.unmatchedCount)} of the ${f(ru)} ${rightFile} rows left over ${what}.`);
   }
   return parts.join(' ');
+}
+
+/**
+ * What to do about rows a pattern explains, when one value covers most of them. Plain, and only from the receipt:
+ * "After a left join, these 8 rows keep empty unemployment.csv columns. If you don't need the Alaska rows, filter them out first."
+ */
+export function describeNextStep(r: Receipt, side: 'left' | 'right', how: 'left' | 'inner', lfile: string, rfile: string): string | null {
+  const u = side === 'left' ? r.unmatchedLeft : r.unmatchedRight;
+  const p = (side === 'left' ? r.patternsLeft : r.patternsRight)[0];
+  if (!u || !p || p.unmatchedCount < 0.8 * u) return null;
+  const which = p.label ? `the ${p.label.noun}` : `the rows with ${p.column} = ${p.value}`;
+  if (side === 'right') return `They won't be in the joined data. That's fine if you don't need ${which} from ${rfile}.`;
+  const n = u === 1 ? 'this row' : `these ${u.toLocaleString('en-US')} rows`;
+  return how === 'left'
+    ? `After a left join, ${n} ${u === 1 ? 'keeps' : 'keep'} empty ${rfile} columns. If you don't need ${which}, filter them out of ${lfile} first.`
+    : `An inner join drops ${n}. That's fine if you don't need ${which}.`;
 }
 
 /** "All 100 have no customer_id at all, so they had nothing to match on." Follows the unmatched count. */

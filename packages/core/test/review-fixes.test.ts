@@ -39,7 +39,7 @@ describe('found in the 2026-12-13 adversarial review', () => {
     const plan: Plan = { join: { op: 'join_on', how: 'left', left: { table: 'left', column: 'STATE', transforms: [] }, right: { table: 'right', column: 'state_fips', transforms: [] }, also: [{ left: { table: 'left', column: 'COUNTY', transforms: [] }, right: { table: 'right', column: 'county_fips', transforms: [] } }] } };
     const r = await buildReceipt(db, profiles, plan);
     expect(r.unmatchedLeft).toBe(20);
-    expect(r.patternsLeft.map(describePattern)).toContain('All 20 unmatched rows have COUNTY = 0000 (0000 is 5% of the file).');
+    expect(r.patternsLeft.map(describePattern)).toContain('All 20 unmatched rows have COUNTY = 0000, which is the code for a state total, not a county (0000 is 5% of the file).');
   });
 
   it('says when unmatched rows have an empty key', async () => {
@@ -76,5 +76,62 @@ describe('the receipt headline', () => {
     expect(describeHeadline(both, 'COUNTY', 'pop.csv', 'jobs.xlsx')).toBe("3,143 of 3,195 pop.csv rows match. 51 of the 52 that don't match have COUNTY = 000. All 78 jobs.xlsx rows left over have State FIPS Code = 72.");
     expect(describeHeadline({ ...(both as object), patternsRight: [{ ...pr, unmatchedCount: 50 }] } as never, 'COUNTY', 'pop.csv', 'jobs.xlsx')).toContain('50 of the 78 jobs.xlsx rows left over have State FIPS Code = 72.');
     expect(describeHeadline({ ...(both as object), patternsRight: [{ ...pr, unmatchedCount: 20 }] } as never, 'COUNTY', 'pop.csv', 'jobs.xlsx')).not.toContain('left over');
+  });
+});
+
+describe('two-value flags', () => {
+  it('names a flag when one value explains every drop', async () => {
+    const left = 'emp_id,active,dept\n' + lines(400, (i) => `E${2000 + i},${i < 80 ? 'N' : 'Y'},d${i % 7}`);
+    const right = 'emp_id,salary\n' + lines(320, (i) => `E${2080 + i},${i}`);
+    const { db, profiles } = await setup({ 'left.csv': left, 'right.csv': right });
+    const r = await buildReceipt(db, profiles, { join: { op: 'join_on', how: 'left', left: { table: 'left', column: 'emp_id', transforms: [] }, right: { table: 'right', column: 'emp_id', transforms: [] } } });
+    expect(r.patternsLeft.map(describePattern)).toEqual(['All 80 unmatched rows have active = N (N is 20% of the file).']);
+  });
+  it("stays quiet when a flag only leans one way", async () => {
+    const left = 'emp_id,active\n' + lines(400, (i) => `E${2000 + i},${i % 3 === 0 ? 'N' : 'Y'}`);
+    const right = 'emp_id,salary\n' + lines(320, (i) => `E${2080 + i},${i}`);
+    const { db, profiles } = await setup({ 'left.csv': left, 'right.csv': right });
+    const r = await buildReceipt(db, profiles, { join: { op: 'join_on', how: 'left', left: { table: 'left', column: 'emp_id', transforms: [] }, right: { table: 'right', column: 'emp_id', transforms: [] } } });
+    expect(r.patternsLeft).toEqual([]);
+  });
+});
+
+describe('named codes and the next step', () => {
+  it('names state codes, county 000 and Census summary levels, and nothing it cannot know', async () => {
+    const { codeLabel } = await import('../src');
+    expect(codeLabel({ name: 'State FIPS Code', format: 'us_state_fips' } as never, '72')?.is).toBe('Puerto Rico');
+    expect(codeLabel({ name: 'st', format: 'us_state_abbr' } as never, 'ak')?.noun).toBe('Alaska rows');
+    expect(codeLabel({ name: 'COUNTY', format: 'integer_id' } as never, '000')?.noun).toBe('state total rows');
+    expect(codeLabel({ name: 'SUMLEV', format: 'categorical' } as never, '040')?.is).toBe('the Census code for rows about states');
+    expect(codeLabel({ name: 'STATE', format: 'us_state_abbr' } as never, 'GU')).toBeUndefined();
+    expect(codeLabel({ name: 'store', format: 'categorical' } as never, '000')).toBeUndefined();
+  });
+
+  const pr = { column: 'state', value: 'AK', unmatchedCount: 8, unmatchedTotal: 8, overallShare: 0.04, lift: 25, label: { is: 'Alaska', noun: 'Alaska rows' } };
+  const r = { leftRows: 216, matchedLeft: 208, unmatchedLeft: 8, matchRateBefore: 177 / 216, normalisations: 'zero-padding to 5', emptyKeysLeft: 0, unmatchedRight: 0, patternsRight: [], patternsLeft: [pr] } as never;
+
+  it('uses the name in the headline', async () => {
+    const { describeHeadline } = await import('../src');
+    expect(describeHeadline(r, 'fips', 'counties.csv')).toBe('Without cleanup, 177 of 216 counties.csv rows match. After zero-padding to 5, 208 do. The other 8 are all Alaska rows (state = AK).');
+  });
+
+  it('suggests a next step at every shape, and only when one value explains most of the rows', async () => {
+    const { describeNextStep } = await import('../src');
+    expect(describeNextStep(r, 'left', 'left', 'counties.csv', 'jobs.csv')).toBe("After a left join, these 8 rows keep empty jobs.csv columns. If you don't need the Alaska rows, filter them out of counties.csv first.");
+    expect(describeNextStep({ ...(r as object), unmatchedLeft: 1, patternsLeft: [{ ...pr, unmatchedCount: 1 }] } as never, 'left', 'left', 'a.csv', 'b.csv')).toBe("After a left join, this row keeps empty b.csv columns. If you don't need the Alaska rows, filter them out of a.csv first.");
+    expect(describeNextStep(r, 'left', 'inner', 'counties.csv', 'jobs.csv')).toBe("An inner join drops these 8 rows. That's fine if you don't need the Alaska rows.");
+    const right = { ...(r as object), unmatchedRight: 78, patternsRight: [{ column: 'State FIPS Code', value: '72', unmatchedCount: 78, unmatchedTotal: 78, overallShare: 0.02, lift: 40, label: { is: 'Puerto Rico', noun: 'Puerto Rico rows' } }] } as never;
+    expect(describeNextStep(right, 'right', 'left', 'pop.csv', 'jobs.xlsx')).toBe("They won't be in the joined data. That's fine if you don't need the Puerto Rico rows from jobs.xlsx.");
+    expect(describeNextStep({ ...(r as object), patternsLeft: [{ ...pr, label: undefined }] } as never, 'left', 'left', 'a.csv', 'b.csv')).toContain("If you don't need the rows with state = AK,");
+    expect(describeNextStep({ ...(r as object), patternsLeft: [{ ...pr, unmatchedCount: 5 }] } as never, 'left', 'left', 'a.csv', 'b.csv')).toBeNull();
+  });
+});
+
+describe('whole-number floats', () => {
+  it('count as an ID only when every row has a different value, so a sparse float column stays a number', async () => {
+    const { classifyColumn } = await import('../src');
+    const samples = ['5000.0', '5007.0', '5014.0', '5021.0'];
+    expect(classifyColumn({ name: 'id', type: 'DOUBLE', samples, distinct: 300, rows: 300, maxLen: 6, minLen: 6 })).toBe('integer_id');
+    expect(classifyColumn({ name: 'cell_id', type: 'DOUBLE', samples: ['3.0', '7.0', '12.0'], distinct: 40, rows: 7500, maxLen: 4, minLen: 3 })).not.toBe('integer_id');
   });
 });

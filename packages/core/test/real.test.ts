@@ -35,7 +35,7 @@ describe('real public files', () => {
     const plan: Plan = { join: { op: 'join_on', how: 'left', left: top.left, right: top.right, ...(top.also ? { also: top.also } : {}) } };
     const r = await buildReceipt(db, profiles, plan);
     expect(r.unmatchedLeft).toBe(78);
-    expect(r.patternsLeft.map(describePattern)).toContain('All 78 unmatched rows have State FIPS Code = 72 (72 is 2% of the file).');
+    expect(r.patternsLeft.map(describePattern)).toContain('All 78 unmatched rows have State FIPS Code = 72, which is Puerto Rico (72 is 2% of the file).');
     expect(r.fanoutWarning).toBe(false);
 
     const j: MappingJoin = {

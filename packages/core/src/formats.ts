@@ -52,8 +52,10 @@ export function classifyColumn(c: ClassifyInput): FormatClass {
   const share = (pred: (v: string) => boolean) => (s.length ? s.filter(pred).length / s.length : 0);
   const most = (pred: (v: string) => boolean) => share(pred) >= 0.9;
   const hint = (...words: string[]) => words.some((w) => name.includes(w));
-  // Whole numbers stored as floats (5000.0) are how integer IDs come back from a pandas round trip. Treat them as integers.
-  const isInt = INT_TYPES.test(c.type) || most((v) => /^-?\d+$/.test(v)) || (NUMERIC_TYPES.test(c.type) && most((v) => /^-?\d+\.0+$/.test(v)));
+  // Whole numbers stored as floats (5000.0) are how integer IDs come back from a pandas round trip. Treat them as integers,
+  // but only when they look like an ID column (a value on every row, all different): a sparse float column such as
+  // ChEMBL's cell_id would otherwise pass as a key and beat the real one (Valentine 76 -> 68 when this was looser).
+  const isInt = INT_TYPES.test(c.type) || most((v) => /^-?\d+$/.test(v)) || (NUMERIC_TYPES.test(c.type) && c.distinct === c.rows && most((v) => /^-?\d+\.0+$/.test(v)));
   const isNum = NUMERIC_TYPES.test(c.type);
   if (s.length === 0) return 'unknown';
 

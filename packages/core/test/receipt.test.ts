@@ -18,11 +18,11 @@ describe('receipt', () => {
     expect(r.unmatchedLeft).toBe(4);
     expect(r.patternsLeft[0]).toMatchObject({ column: 'state', value: 'AK', unmatchedCount: 4 });
     expect(r.patternsLeft[0].lift).toBeCloseTo(10, 1);
-    expect(describePattern(r.patternsLeft[0])).toBe('All 4 unmatched rows have state = AK (AK is 10% of the file).');
+    expect(describePattern(r.patternsLeft[0])).toBe('All 4 unmatched rows have state = AK, which is Alaska (AK is 10% of the file).');
     expect(r.patternsLeft).toHaveLength(1);
   });
 
-  it('never reports a column with fewer than 3 distinct values', async () => {
+  it('never reports a two-value flag that could be chance', async () => {
     const left = Array.from({ length: 10 }, (_, i) => [`k${i}`, i < 7 ? 'yes' : 'no']);
     const { db, profiles } = await setup({ 'l.csv': csv('id,flag', left), 'r.csv': csv('id', left.slice(0, 7).map(([k]) => [k])) });
     const r = await buildReceipt(db, profiles, { join: { op: 'join_on', how: 'left', left: key('l', 'id'), right: key('r', 'id') } });

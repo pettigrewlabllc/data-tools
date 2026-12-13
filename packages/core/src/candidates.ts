@@ -20,7 +20,11 @@ const textish = (c: ColumnProfile) => !/INT|DOUBLE|DECIMAL|FLOAT|DATE|TIME|BOOL/
 
 /** The normalisation chains worth trying for a column pair, cheapest first. Always includes no change. */
 export function normalisationChains(l: ColumnProfile, r: ColumnProfile): { left: Transform[]; right: Transform[] }[] {
-  const out: { left: Transform[]; right: Transform[] }[] = [{ left: [], right: [] }];
+  // Two date columns can be written differently in the files (2024-01-01 and 01/01/2024). DuckDB reads both as dates
+  // and matches them, but pandas reads text, so the export would match nothing. Say "read as a date" on both sides so
+  // every output normalises the same way (2026-12-13 review: the receipt said 60 of 60, pandas got 0).
+  const dated = l.type === 'DATE' && r.type === 'DATE';
+  const out: { left: Transform[]; right: Transform[] }[] = [dated ? { left: [{ op: 'cast', to: 'date' }], right: [{ op: 'cast', to: 'date' }] } : { left: [], right: [] }];
   if (digitish(l) && digitish(r)) {
     const w = Math.max(l.maxLen, r.maxLen);
     const padL = l.minLen < w, padR = r.minLen < w;
@@ -48,7 +52,7 @@ export function normalisationChains(l: ColumnProfile, r: ColumnProfile): { left:
 
 /** A float column whose values are all whole numbers, like IDs that went through pandas (5000.0). */
 export function wholeFloat(c: ColumnProfile): boolean {
-  return /^(DOUBLE|FLOAT|REAL|DECIMAL)/.test(c.type) && c.samples.length > 0 && c.samples.every((v) => /^-?\d+(\.0+)?$/.test(v));
+  return /^(DOUBLE|FLOAT|REAL|DECIMAL)/.test(c.type) && c.nulls === 0 && c.samples.length > 0 && c.samples.every((v) => /^-?\d+(\.0+)?$/.test(v));
 }
 
 /** Cheap filter before any query: is this column pair worth testing at all? */
