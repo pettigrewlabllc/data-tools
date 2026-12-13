@@ -61,7 +61,7 @@ export const STATUS_LABEL = { disclosed: 'Disclosed', vague: 'Vague', not_collec
 export const CLASS_LABEL: Record<FindingClass, string> = {
   disclosed: 'Disclosed',
   vague: 'Disclosed only vaguely',
-  conflicting: 'Notice says both, check it',
+  conflicting: 'Notice says both',
   not_disclosed: 'Not disclosed',
   contradicted: 'Contradicted',
 };
@@ -69,7 +69,7 @@ export const CLASS_ORDER: FindingClass[] = ['contradicted', 'conflicting', 'not_
 export const CLASS_HELP: Record<FindingClass, string> = {
   disclosed: 'The notice names it.',
   vague: 'The notice only covers it through a broader or hedged line.',
-  conflicting: 'One sentence says the notice collects it and another says it does not.',
+  conflicting: "One sentence says it's collected. Another says it isn't.",
   not_disclosed: 'No sentence in the notice covers it.',
   contradicted: "The notice says it doesn't collect it, or lists only a weaker version.",
 };
@@ -122,12 +122,12 @@ export const M = {
   vagueParent: (label: string, parent: string, quote: string) => `Your notice lists ${parent}, which is broader than ${label}: "${quote}"`,
   vagueChild: (label: string, child: string, quote: string) => `Your notice lists only ${child}, which is narrower than ${label}: "${quote}"`,
   disclosedCovered: (label: string, whole: string, quote: string) => `Your notice lists ${whole}, which includes ${label}: "${quote}"`,
-  conflicting: (label: string, quote: string, against: string) => `Your notice says both. It lists ${label}: "${quote}" It also says it does not collect it: "${against}"`,
+  conflicting: (label: string, quote: string, against: string) => `Your notice goes both ways on ${label}. It says: "${quote}" It also says: "${against}"`,
   notDisclosed: (label: string) => `No sentence in your notice mentions ${label}.`,
   contradictedSaid: (label: string, quote: string) => `Your notice says it does not collect ${label}: "${quote}"`,
   contradictedParent: (label: string, parent: string, quote: string) => `Your notice says it does not collect ${parent}, which includes ${label}: "${quote}"`,
-  contradictedScoped: (label: string, quote: string) => `Your notice says it does not collect this kind of ${label}, and this column looks like it: "${quote}"`,
-  contradictedReveals: (label: string, weaker: string, quote: string) => `Your notice says it does not collect ${weaker}, and ${label} gives it away: "${quote}"`,
+  contradictedScoped: (label: string, quote: string) => `Your notice says it doesn't collect this kind of ${label}: "${quote}" This column looks like it.`,
+  contradictedReveals: (label: string, weaker: string, quote: string) => `Your notice says it doesn't collect ${weaker}: "${quote}" This column has ${label}, which gives it away.`,
   contradictedWeaker: (label: string, weaker: string, quote: string) => `Your notice lists only ${weaker}: "${quote}" This column looks like ${label}.`,
   related: (cites: string) => `Related rule: ${cites}.`,
   provisionalNote: 'Not counted until you confirm the column.',
@@ -137,7 +137,7 @@ export const M = {
   restrictedNote: 'Access is restricted. The data itself is unchanged.',
   optionDone: (label: string) => `Applied: ${label}`,
   removedFromData: (label: string) => `${label} is no longer in the data.`,
-  becomes: (from: string, to: string) => `${from} becomes ${to}.`,
+  becomes: (from: string, to: string) => `${from.charAt(0).toUpperCase()}${from.slice(1)} becomes ${to}.`,
   noticeWillList: (label: string) => `Add a sentence to the notice that names ${label}.`,
 
   // combination
