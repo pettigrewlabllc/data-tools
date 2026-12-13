@@ -1,14 +1,14 @@
 import type { DraftResult } from '../engine/ai/drafts';
 import type { Payload } from '../engine/ai/payload';
 import type { FieldMapping, Path } from '../engine/grammar';
-import type { Json, LoadError } from '../engine/json';
+import type { Json, LoadError, RootCandidate } from '../engine/json';
 import type { SourceProfile } from '../engine/profile';
 import type { Candidate, FieldRec } from '../engine/recommend';
 import type { Loosen, Target, TargetKind } from '../engine/target';
 import type { Validation } from '../engine/validate';
 
 export type Req =
-  | { type: 'load'; files: { name: string; text: string }[] }
+  | { type: 'load'; files: { name: string; text: string }[]; recordRoot?: string[] | null }
   | { type: 'infer'; text: string; loosen: Loosen }
   | { type: 'recommend'; kind: TargetKind; text: string; loosen: Loosen }
   | { type: 'score'; field: string; mapping: FieldMapping; sourceContext: Path | null }
@@ -17,7 +17,7 @@ export type Req =
   | { type: 'drafts'; answer: unknown; arrays: Record<string, Path> };
 
 export type Res =
-  | { type: 'loaded'; files: { name: string; records: number; recordRoot: string[] | null }[]; errors: LoadError[]; records: number; bigIntPaths: string[]; paths: number; thin: boolean }
+  | { type: 'loaded'; files: { name: string; records: number; recordRoot: string[] | null; rootCandidates: RootCandidate[] }[]; errors: LoadError[]; records: number; bigIntPaths: string[]; paths: number; thin: boolean }
   | { type: 'inferred'; schema: string }
   | { type: 'recommended'; target: Target; recs: FieldRec[]; records: number; thin: boolean; scoreWithoutRules: boolean; profile: SourceProfile }
   | { type: 'scored'; field: string; candidate: Candidate }

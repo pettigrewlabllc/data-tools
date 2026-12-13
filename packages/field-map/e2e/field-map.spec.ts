@@ -12,8 +12,8 @@ test('sample flow: a question, an answer, a passing transform, downloads', async
   const off = guardNetwork(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Try the vendor orders' }).click();
-  await expect(page.getByText('9 fields. 8 confident, 1 question for you')).toBeVisible();
-  await page.getByRole('button', { name: /Approve the 8 confident fields/ }).click();
+  await expect(page.locator('.overview-head')).toHaveText('8 of 9 fields mapped on their own.');
+  await page.getByRole('button', { name: 'Approve the 8 mapped fields' }).click();
   await page.getByRole('radio', { name: /^sale_price/ }).check();
   await page.locator('li', { hasText: 'Which one is price?' }).getByRole('button', { name: 'Approve', exact: true }).click();
   await expect(page.getByText('24 of 24 mapped records pass the target schema.')).toBeVisible();
@@ -39,7 +39,7 @@ test('keyboard only: load a sample, answer a question, approve', async ({ page, 
   await page.goto('/');
   await page.getByRole('button', { name: 'Try the vendor orders' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByText(/9 fields/)).toBeVisible();
+  await expect(page.locator('.overview-head')).toBeVisible();
   await page.getByRole('radio', { name: /^list_price/ }).focus();
   await page.keyboard.press('Space');
   await expect(page.getByRole('radio', { name: /^list_price/ })).toBeChecked();
@@ -56,7 +56,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
       await page.getByRole('button', { name: 'Try the vendor orders' }).click();
-      await expect(page.getByText(/9 fields/)).toBeVisible();
+      await expect(page.locator('.overview-head')).toBeVisible();
       const r = await new AxeBuilder({ page }).analyze();
       expect(r.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -65,3 +65,29 @@ for (const scheme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test('review flow: show only what needs you, answer it, and the list empties', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try the vendor orders' }).click();
+  await page.getByRole('button', { name: 'Approve the 8 mapped fields' }).click();
+  await page.getByRole('button', { name: 'Show only the 1 left for you' }).click();
+  await expect(page.locator('.fields > li')).toHaveCount(1);
+  await expect(page.locator('.fields > li')).toContainText('Your call: two close matches');
+  await page.getByRole('radio', { name: /^sale_price/ }).check();
+  await page.locator('.fields > li').getByRole('button', { name: 'Approve', exact: true }).click();
+  await expect(page.getByText("That's all of them.")).toBeVisible();
+  await expect(page.getByText('24 of 24 mapped records pass the target schema.')).toBeVisible();
+});
+
+test('a TypeScript type works as the target, and one record gets best guesses', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#paste').fill('{"id": 7, "state": "open", "user": {"login": "ada"}, "title": "Crash on save"}');
+  await page.getByRole('button', { name: 'Use the pasted text' }).click();
+  await page.getByRole('radio', { name: 'A TypeScript type' }).check();
+  await page.locator('#target').fill("interface Issue {\n  id: number;\n  title: string;\n  state: 'open' | 'closed';\n}");
+  await page.getByRole('button', { name: 'Recommend a mapping' }).click();
+  await expect(page.locator('.overview-head')).toHaveText('0 of 3 fields mapped on their own.');
+  await expect(page.getByRole('button', { name: 'Use the best guess' })).toHaveCount(3);
+  await page.getByRole('button', { name: 'Use the best guess' }).first().click();
+  await expect(page.getByRole('button', { name: 'Use the best guess' })).toHaveCount(2);
+});

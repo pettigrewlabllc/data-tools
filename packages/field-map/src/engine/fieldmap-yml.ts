@@ -42,7 +42,7 @@ export async function sha256(text: string): Promise<string> {
 export const hashRecords = (records: Json[]) => sha256(records.map((r) => JSON.stringify(r)).join('\n'));
 
 export function writeFieldMap(f: FieldMapFile): string {
-  return '# Field Map decisions. Edit by hand if you like; the transform is regenerated from this file.\n' + stringify(f, { lineWidth: 0, sortMapEntries: false });
+  return '# Field Map decisions. The transform is generated from this file: the same file and versions always give the same transform text.\n' + stringify(f, { lineWidth: 0, sortMapEntries: false });
 }
 
 export function readFieldMap(text: string): FieldMapFile {

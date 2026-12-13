@@ -27,7 +27,7 @@ The PRD's open question said the build waits for Join Receipt's PR stack, becaus
 
 ## Web (`packages/field-map/src/web/`)
 
-Vite + React, engine in a worker. Port 3089 dev, 3090 preview (e2e). One screen: samples in, target in, a row per target field (grouped under its parent array), questions inline, approve/edit/reject, hide-values toggle, exports. Keyboard-only flow; axe scan in light and dark at 1280px and 390px. No network with AI off (e2e asserts it).
+Vite + React, engine in a worker. Port 3096 dev, 3097 preview (e2e); moved from 3089/3090 on 2026-12-13, when 3089 went to another prototype. One screen: samples in, target in, a row per target field (grouped under its parent array), questions inline, approve/edit/reject, hide-values toggle, exports. Keyboard-only flow; axe scan in light and dark at 1280px and 390px. No network with AI off (e2e asserts it).
 
 ## Fixtures (`packages/field-map/fixtures/`)
 

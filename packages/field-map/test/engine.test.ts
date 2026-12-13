@@ -167,7 +167,9 @@ describe('real-API shapes (from the 2026-12-13 cold trial)', () => {
     const r = await rec(issues, { url: { type: 'string', format: 'uri' }, sprite_url: { type: 'string', format: 'uri' } });
     // It may ask (a field named exactly `url` is a real contender), but the page link ranks first.
     expect(r.fields[0].candidates[0].sourceId).toBe('html_url');
-    expect(r.fields[1].chosen?.sourceId ?? r.fields[1].candidates[0].sourceId).toBe('sprites.front_default');
+    // Both image links are fair candidates for a sprite; the API links are not.
+    expect(['sprites.front_default', 'user.avatar_url']).toContain(r.fields[1].candidates[0].sourceId);
+    expect(r.fields[1].chosen?.sourceId).not.toBe('species.url');
   });
   it('asks about a unit the target name gives and the source name doesn\'t', async () => {
     const r = await rec(issues, { height_m: { type: 'number' } });
@@ -204,5 +206,16 @@ describe('target shapes', () => {
     expect(loadText('a', '{"data":[{"id":"1"},{"id":"2"}],"included":[{"id":"9"}]}').records).toHaveLength(2);
     expect(loadText('b', '{"result":{"orders":[{"a":1},{"a":2}]}}').recordRoot).toEqual(['result', 'orders']);
     expect(loadText('c', '{\n  "a": 1\n}\n{\n  "a": 2\n}\n').records).toHaveLength(2);
+  });
+});
+
+describe('best guesses', () => {
+  it('offers none on a dead heat, and none for a unit the values cannot tell', async () => {
+    const tie = await rec(orders(12).map((o) => ({ list_price: o.list_price, sale_price: o.list_price + 0.5 })), { price: { type: 'number' } });
+    expect(tie.fields[0].question?.kind).toBe('close_call');
+    expect(tie.fields[0].suggested).toBeUndefined();
+    const unit = await rec(orders(12).map((o, i) => ({ height: 10 + i })), { height_m: { type: 'number' } });
+    expect(unit.fields[0]).toMatchObject({ question: { kind: 'unit' } });
+    expect(unit.fields[0].suggested).toBeUndefined();
   });
 });

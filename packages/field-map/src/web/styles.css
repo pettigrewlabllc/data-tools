@@ -164,3 +164,20 @@ footer { margin-top: 48px; border-top: 1px dashed var(--line); padding-top: 12px
 @media (max-width: 600px) { .field.nested { margin-left: 10px; } .card-head { flex-direction: column; } }
 .question legend { float: left; width: 100%; padding: 0; margin-bottom: 6px; }
 .question legend + * { clear: both; }
+.overview { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 8px 0 16px; }
+.overview-head { font-size: 1.1rem; margin-bottom: 10px; }
+.overview-head .big { font: 700 1.9rem/1 var(--mono); margin-right: 6px; }
+.meter { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--line); margin-bottom: 10px; }
+.meter .seg { display: block; height: 100%; }
+.seg.ok, .dot.ok { background: var(--ok); }
+.seg.ask, .dot.ask { background: var(--ink); }
+.seg.none, .dot.none { background: repeating-linear-gradient(45deg, var(--bad) 0 3px, transparent 3px 6px); }
+.legend { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.dot.none { border: 1px solid var(--bad); }
+h3 .chip { margin-left: 6px; font-family: var(--mono); font-weight: 500; vertical-align: 1px; }
+.chip.ok { color: var(--ok); background: transparent; border: 1px solid currentColor; }
+.chip.ask { color: var(--ink); background: transparent; border: 1px solid currentColor; }
+.chip.none { color: var(--bad); background: transparent; border: 1px dashed currentColor; }
+.guess { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 4px 0 8px; }
+.root select { margin-left: 6px; }

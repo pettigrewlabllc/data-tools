@@ -18,10 +18,10 @@ You take home plain JSONata, the same mapping in Python, and a `fieldmap.yml` th
 ```bash
 cd packages/field-map
 npm install
-npm run dev          # http://localhost:3089, then "Try the vendor orders"
+npm run dev          # http://localhost:3096, then "Try the vendor orders"
 npm test             # engine, emitters, every fixture
 npm run accuracy     # scores the labelled tasks, writes fixtures/accuracy.json
-npm run e2e          # browser tests against the production build (port 3090)
+npm run e2e          # browser tests against the production build (port 3097)
 ```
 
 To also check the Python output against the JSONata output on every fixture, point `FM_PYTHON` at a Python that has pandas: `FM_PYTHON=/path/to/python npm test`. CI does.

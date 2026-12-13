@@ -15,13 +15,14 @@ import { SAMPLES } from './samples';
 
 type Decision = { candidate: Candidate | null; by: 'rule' | 'user' | 'llm'; answer?: string; approved: boolean; rejected: boolean };
 
-interface Loaded { files: { name: string; records: number; recordRoot: string[] | null }[]; errors: { name: string; reason: string }[]; records: number; bigIntPaths: string[]; thin: boolean }
+interface Loaded { files: { name: string; records: number; recordRoot: string[] | null; rootCandidates: { path: string[]; items: number }[] }[]; errors: { name: string; reason: string }[]; records: number; bigIntPaths: string[]; thin: boolean }
 
-const KIND_LABEL: Record<TargetKind, string> = { schema: 'JSON Schema', example: 'An example record', columns: 'Column names' };
+const KIND_LABEL: Record<TargetKind, string> = { schema: 'JSON Schema', typescript: 'A TypeScript type', example: 'An example record', columns: 'Column names' };
 const KIND_HINT: Record<TargetKind, string> = {
   schema: 'Draft 2020-12 or 07. Only local $ref is read; nothing is fetched.',
   example: "One record in the shape you want. You'll see the schema it implies before anything is scored.",
   columns: 'One per line. Dots nest (customer.email), and items[].sku means a field inside a list of items.',
+  typescript: "The interface or type you already have. Strings, numbers, booleans, arrays, optional fields, string unions and nested objects are read; anything else comes through untyped.",
 };
 
 const download = (name: string, text: string, type = 'text/plain') => {
@@ -75,12 +76,13 @@ export function App() {
   const [hide, setHide] = useState(false);
   const [sampleNote, setSampleNote] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [onlyOpen, setOnlyOpen] = useState(false);
 
   // ---------- samples
-  const load = useCallback(async (list: { name: string; text: string }[]) => {
+  const load = useCallback(async (list: { name: string; text: string }[], recordRoot?: string[] | null) => {
     setError(null); setBusy('Reading the samples…'); setRecs([]); setTarget(null); setValidation(null);
     try {
-      const r = await call<'loaded'>({ type: 'load', files: list });
+      const r = await call<'loaded'>({ type: 'load', files: list, recordRoot });
       setLoaded(r);
       setFiles(list);
     } catch (e) { setError((e as Error).message); } finally { setBusy(null); }
@@ -182,6 +184,8 @@ export function App() {
     download('fieldmap.yml', text, 'text/yaml');
   };
 
+  const openRecs = useMemo(() => recs.filter((r) => r.status !== 'confident' && !decisions.get(r.field.id)?.approved && !decisions.get(r.field.id)?.rejected), [recs, decisions]);
+
   const counts = useMemo(() => ({
     confident: recs.filter((r) => r.status === 'confident').length,
     question: recs.filter((r) => r.status === 'question').length,
@@ -211,8 +215,15 @@ export function App() {
           {loaded && (
             <div role="status" className="loaded">
               <p className="status">{loaded.records} {loaded.records === 1 ? 'record' : 'records'} from {loaded.files.length} {loaded.files.length === 1 ? 'file' : 'files'}.</p>
-              {loaded.files.filter((f) => f.recordRoot).map((f) => <p key={f.name} className="small muted">{f.name}: records read from <code>{f.recordRoot!.join('.')}</code>.</p>)}
-              {loaded.thin && <p className="warn small">Fewer than 3 distinct records, so nothing can be confirmed from them. You'll get questions instead of proposals.</p>}
+              {loaded.files.length === 1 && loaded.files[0].rootCandidates.length > 0 ? (
+                <label className="small root">Records are in{' '}
+                  <select value={loaded.files[0].recordRoot?.join('.') ?? ''} onChange={(e) => void load(files, e.target.value ? e.target.value.split('.') : null)}>
+                    <option value="">the whole response (one record)</option>
+                    {loaded.files[0].rootCandidates.map((c) => <option key={c.path.join('.')} value={c.path.join('.')}>{c.path.join('.')} ({c.items} {c.items === 1 ? 'item' : 'items'})</option>)}
+                  </select>
+                </label>
+              ) : loaded.files.filter((f) => f.recordRoot).map((f) => <p key={f.name} className="small muted">{f.name}: records read from <code>{f.recordRoot!.join('.')}</code>.</p>)}
+              {loaded.thin && <p className="warn small">Fewer than 3 distinct records, so nothing can be confirmed from the values. You'll get a best guess for each field to check, rather than proposals. A few more responses fix that.</p>}
               {loaded.bigIntPaths.length > 0 && <p className="small">Some numbers are too big for JavaScript to keep exactly, so they're read as text: <code>{loaded.bigIntPaths.slice(0, 4).join(', ')}</code>.</p>}
               {sampleNote && <p className="small muted">{sampleNote}</p>}
             </div>
@@ -252,17 +263,15 @@ export function App() {
       {target && recs.length > 0 && meta && (
         <section aria-labelledby="h-map">
           <h2 id="h-map">3. Where each field comes from</h2>
-          <p className="summary">
-            {recs.length} fields. {counts.confident} confident, {counts.question} {counts.question === 1 ? 'question' : 'questions'} for you, {counts.none} with nothing in the samples that fits.
-            {meta.scoreWithoutRules && ' A column list has no types or rules, so scores here come from names and what the values look like.'}
-          </p>
-          <p className="small muted">Scores are a heuristic out of 100, not a probability. Under {T}, or within {G} points of the runner-up, it asks instead of picking.</p>
+          <Overview recs={recs} decisions={decisions} onlyOpen={onlyOpen} setOnlyOpen={setOnlyOpen} approveConfident={approveConfident} />
+          {meta.scoreWithoutRules && <p className="small">A column list has no types or rules, so scores here come from names and what the values look like.</p>}
+          {target.skipped && target.skipped.length > 0 && <p className="small">Left out: {target.skipped.map((x) => <span key={x.id}><code>{x.id}</code> ({x.reason}) </span>)}</p>}
           <div className="toolbar">
-            <button type="button" onClick={approveConfident} disabled={counts.confident === 0}>Approve the {counts.confident} confident fields</button>
             <label className="toggle"><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} /> Hide values (for screen-sharing)</label>
           </div>
+          {onlyOpen && openRecs.length === 0 && <p className="status">That's all of them. Everything left is approved or set aside.</p>}
           <ol className="fields">
-            {recs.map((r) => (
+            {(onlyOpen ? openRecs : recs).map((r) => (
               <FieldRow key={r.field.id} rec={r} decision={decisions.get(r.field.id)!} parentApproved={!r.field.context || !!decisions.get(recs.find((p) => p.field.kind === 'object_array' && p.field.path.join('.') === r.field.context!.join('.'))?.field.id ?? '')?.approved}
                 onDecide={(patch) => setDecision(r.field.id, patch)}
                 onEdit={async (m) => {
@@ -276,7 +285,7 @@ export function App() {
       )}
 
       {validation && target && (
-        <ValidationPanel v={validation.v} target={target} approved={counts.approved} />
+        <ValidationPanel v={validation.v} target={target} approved={counts.approved} mapped={new Set(mappings.map((m) => m.target.join('.')))} />
       )}
 
       {validation && target && (
@@ -284,7 +293,7 @@ export function App() {
           <h2 id="h-out">5. Take it with you</h2>
           {mappings.length === 0 ? <p className="hint">Approve at least one field and the downloads fill in.</p> : (
             <>
-              <p>The transform is plain JSONata {JSONATA_VERSION}: it runs anywhere JavaScript runs, without this tool. The Python version gives the same output (it's tested against the JSONata on every fixture). <code>fieldmap.yml</code> records every decision and regenerates the same transform.</p>
+              <p>The transform is plain JSONata {JSONATA_VERSION}: it runs anywhere JavaScript runs, without this tool. The Python version gives the same output (it's tested against the JSONata on every fixture). <code>fieldmap.yml</code> records every decision, and the same file always gives the same transform.</p>
               <div className="drop-actions">
                 <button type="button" className="primary" onClick={() => void exportYml()}>fieldmap.yml</button>
                 <button type="button" onClick={() => download('transform.jsonata', validation.jsonata)}>transform.jsonata</button>
@@ -334,6 +343,45 @@ function Chips({ c }: { c: Candidate }) {
   return <p className="chips">{ts.map((t, i) => <span key={i} className="chip">{transformLabel(t)}</span>)}{c.flags.filter((f) => !f.startsWith('read as')).map((f) => <span key={f} className="chip flag">{f}</span>)}</p>;
 }
 
+const ASK_LABEL: Record<string, string> = {
+  close_call: 'two close matches', low_score: 'weak match', unit: 'unit unclear', epoch: 'time unit unclear', big_integer: 'number too big',
+  thin: 'too few samples', weak: 'name only partly matches', empty: 'gives no values', rules: 'values break the rules', date_order: 'day or month first',
+};
+
+function StatusChip({ rec }: { rec: FieldRec }) {
+  if (rec.status === 'confident') return <span className="chip ok">Mapped</span>;
+  if (rec.status === 'no_source') return <span className="chip none">Nothing fits</span>;
+  return <span className="chip ask">Your call: {ASK_LABEL[rec.question?.kind ?? ''] ?? 'check it'}</span>;
+}
+
+function Overview({ recs, decisions, onlyOpen, setOnlyOpen, approveConfident }: { recs: FieldRec[]; decisions: Map<string, Decision>; onlyOpen: boolean; setOnlyOpen: (v: boolean) => void; approveConfident: () => void }) {
+  const total = recs.length;
+  const mapped = recs.filter((r) => r.status === 'confident').length;
+  const ask = recs.filter((r) => r.status === 'question').length;
+  const none = recs.filter((r) => r.status === 'no_source').length;
+  const open = recs.filter((r) => r.status !== 'confident' && !decisions.get(r.field.id)?.approved && !decisions.get(r.field.id)?.rejected).length;
+  const pct = (n: number) => `${(100 * n) / Math.max(1, total)}%`;
+  const unapproved = recs.filter((r) => r.status === 'confident' && !decisions.get(r.field.id)?.approved && !decisions.get(r.field.id)?.rejected).length;
+  return (
+    <div className="overview">
+      <p className="overview-head"><span className="big">{mapped} of {total}</span> fields mapped on their own.</p>
+      <div className="meter" role="img" aria-label={`${mapped} mapped, ${ask} need a look, ${none} with nothing that fits`}>
+        <span className="seg ok" style={{ width: pct(mapped) }} /><span className="seg ask" style={{ width: pct(ask) }} /><span className="seg none" style={{ width: pct(none) }} />
+      </div>
+      <ul className="legend small">
+        <li><span className="dot ok" /> {mapped} mapped. Each has a score out of 100; open it to see why.</li>
+        {ask > 0 && <li><span className="dot ask" /> {ask} {ask === 1 ? 'needs' : 'need'} a quick look. Each shows a best guess and why it isn't sure.</li>}
+        {none > 0 && <li><span className="dot none" /> {none} {none === 1 ? 'has' : 'have'} nothing in the samples that fits. That's a real answer too: you'll see the closest misses.</li>}
+      </ul>
+      <p className="small muted">Mapped means it scored at least {T}, beat the runner-up by {G} or more, and its values pass your rules. Anything less, it asks.</p>
+      <div className="drop-actions">
+        <button type="button" className="primary" onClick={approveConfident} disabled={unapproved === 0}>{unapproved === 0 && mapped > 0 ? 'Mapped fields approved' : `Approve the ${unapproved} mapped ${unapproved === 1 ? 'field' : 'fields'}`}</button>
+        {ask + none > 0 && <button type="button" aria-pressed={onlyOpen} onClick={() => setOnlyOpen(!onlyOpen)}>{onlyOpen ? 'Show every field' : `Show only the ${open} left for you`}</button>}
+      </div>
+    </div>
+  );
+}
+
 function FieldRow({ rec, decision, parentApproved, onDecide, onEdit }: { rec: FieldRec; decision: Decision; parentApproved: boolean; onDecide: (p: Partial<Decision>) => void; onEdit: (m: FieldMapping) => Promise<void> }) {
   const [editing, setEditing] = useState(false);
   const [pathText, setPathText] = useState('');
@@ -357,7 +405,7 @@ function FieldRow({ rec, decision, parentApproved, onDecide, onEdit }: { rec: Fi
     <li className={cls}>
       <div className="card-head">
         <div>
-          <h3><code>{f.id}</code>{f.required && <span className="tag">required</span>}</h3>
+          <h3><code>{f.id}</code>{f.required && <span className="tag">required</span>} <StatusChip rec={rec} /></h3>
           <p className="on">
             {decision.rejected ? 'Rejected. It stays out of the transform.' :
               c ? <>from <code>{c.sourceId}</code>{decision.by === 'user' ? ' (your choice)' : decision.by === 'llm' ? ' (model draft, checked)' : ''}</> :
@@ -373,10 +421,15 @@ function FieldRow({ rec, decision, parentApproved, onDecide, onEdit }: { rec: Fi
       {rec.status === 'question' && rec.question && !decision.approved && (
         <fieldset className="question">
           <legend>{rec.question.text}</legend>
+          {rec.suggested && !c && (
+            <p className="guess">Best guess: <code>{rec.suggested.sourceId}</code>{rec.suggested.examples[0] ? <span className="values small"> ({rec.suggested.examples[0].before} becomes {rec.suggested.examples[0].after})</span> : null}{' '}
+              <button type="button" className="primary" onClick={() => onDecide({ candidate: rec.suggested!, by: 'user', approved: true, rejected: false, answer: `${rec.question!.text} → best guess ${rec.suggested!.sourceId}` })}>Use the best guess</button>
+            </p>
+          )}
           {rec.question.options.map((o, i) => (
             <label key={i} className="option">
               <input type="radio" name={`q-${f.id}`} checked={decision.candidate === o.candidate} onChange={() => onDecide({ candidate: o.candidate, by: 'user', answer: `${rec.question!.text} → ${o.label}` })} />
-              <span><strong>{o.label}</strong> <span className="muted small">({o.candidate.score})</span><span className="values small"> {o.samples.map((s) => <code key={s}>{s}</code>)}</span></span>
+              <span><strong>{o.label}</strong>{rec.suggested && o.candidate.sourceId === rec.suggested.sourceId && JSON.stringify(o.candidate.mapping) === JSON.stringify(rec.suggested.mapping) && <span className="tag">best guess</span>} <span className="muted small">({o.candidate.score})</span><span className="values small"> {o.samples.map((s) => <code key={s}>{s}</code>)}</span></span>
             </label>
           ))}
         </fieldset>
@@ -420,8 +473,9 @@ function FieldRow({ rec, decision, parentApproved, onDecide, onEdit }: { rec: Fi
   );
 }
 
-function ValidationPanel({ v, target, approved }: { v: Validation; target: Target; approved: number }) {
+function ValidationPanel({ v, target, approved, mapped }: { v: Validation; target: Target; approved: number; mapped: Set<string> }) {
   const failing = v.fields.filter((f) => f.pass < f.of);
+  const empties = v.fields.filter((f) => mapped.has(f.field) && f.filled === 0 && f.of > 0);
   return (
     <section aria-labelledby="h-check">
       <h2 id="h-check">4. Checked against the target</h2>
@@ -439,6 +493,7 @@ function ValidationPanel({ v, target, approved }: { v: Validation; target: Targe
             </div>
           )}
           {failing.length > 0 && <p className="small muted">Unmapped required fields fail every record until you map them or loosen the target.</p>}
+          {empties.length > 0 && <p className="warn small">Approved but never filled on your samples: {empties.map((f) => <code key={f.field}>{f.field}</code>)}. They pass because they're optional, not because they work.</p>}
         </>
       )}
     </section>

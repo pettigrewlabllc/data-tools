@@ -8,7 +8,7 @@ import type { FieldMapping } from '../engine/grammar';
 import { loadFiles, type Json } from '../engine/json';
 import { profileRecords, type SourceProfile } from '../engine/profile';
 import { recommend, scoreProposal, type FieldRec } from '../engine/recommend';
-import { inferSchema, targetFromColumns, targetFromExample, targetFromSchema, type Loosen, type Target, type TargetKind } from '../engine/target';
+import { inferSchema, looksLikeTypeScript, targetFromColumns, targetFromExample, targetFromSchema, targetFromTypeScript, type Loosen, type Target, type TargetKind } from '../engine/target';
 import { validateMapping } from '../engine/validate';
 import { parseJson } from '../engine/json';
 import type { Req, Res } from './protocol';
@@ -19,6 +19,8 @@ let target: Target | null = null;
 let recs: FieldRec[] = [];
 
 function buildTarget(kind: TargetKind, text: string, loosen: Loosen): Target {
+  // People paste the type they already have, whichever box is ticked.
+  if (kind === 'typescript' || looksLikeTypeScript(text)) return targetFromTypeScript(text);
   if (kind === 'schema') return targetFromSchema(text);
   if (kind === 'example') return targetFromExample(text, loosen);
   return targetFromColumns(text);
@@ -27,10 +29,10 @@ function buildTarget(kind: TargetKind, text: string, loosen: Loosen): Target {
 async function handle(req: Req): Promise<Res> {
   switch (req.type) {
     case 'load': {
-      const r = loadFiles(req.files);
+      const r = loadFiles(req.files, req.recordRoot);
       records = r.records;
       profile = records.length ? profileRecords(records, r.bigIntPaths) : null;
-      return { type: 'loaded', files: r.files.map((f) => ({ name: f.name, records: f.records.length, recordRoot: f.recordRoot })), errors: r.errors, records: records.length, bigIntPaths: r.bigIntPaths, paths: profile?.paths.length ?? 0, thin: profile?.thin ?? false };
+      return { type: 'loaded', files: r.files.map((f) => ({ name: f.name, records: f.records.length, recordRoot: f.recordRoot, rootCandidates: f.rootCandidates })), errors: r.errors, records: records.length, bigIntPaths: r.bigIntPaths, paths: profile?.paths.length ?? 0, thin: profile?.thin ?? false };
     }
     case 'infer': {
       const { value } = parseJson(req.text.trim());

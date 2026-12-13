@@ -417,8 +417,9 @@ function questionFor(f: TargetField, cands: Candidate[], profile: SourceProfile,
   let top = cands[0];
   if (!top || top.score < NO_SOURCE) return { status: 'no_source', chosen: null, note: `Nothing in the samples fits ${f.id}.` };
   const p = profile.paths.find((x) => x.id === top.sourceId);
-  const ask = (kind: QuestionKind, text: string, options = optionsFrom(cands), suggested: Candidate | undefined = top) =>
-    ({ status: 'question' as Status, chosen: null, suggested, question: { kind, text, options } });
+  // `null` means no best guess on purpose; leaving the argument out means the top candidate.
+  const ask = (kind: QuestionKind, text: string, options = optionsFrom(cands), suggested: Candidate | null = top) =>
+    ({ status: 'question' as Status, chosen: null, suggested: suggested ?? undefined, question: { kind, text, options } });
 
   // Thin samples (F9): fewer than 3 distinct records, or every value the same. The best guess is offered, not taken.
   const second0 = cands[1];
@@ -443,7 +444,9 @@ function questionFor(f: TargetField, cands: Candidate[], profile: SourceProfile,
     const text = close
       ? `Which one is ${f.id}? ${names.length > 2 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names.join(' and ')} score within ${G} points of each other.`
       : `The best match for ${f.id} scores ${top.score}, under ${T}. Is it one of these?`;
-    return ask(close ? 'close_call' : 'low_score', text, opts);
+    // A dead heat has no best guess; ranking by name order would only look like one.
+    const tied = close && second && top.score - second.score < 3;
+    return ask(close ? 'close_call' : 'low_score', tied ? text.replace(/score within \d+ points of each other\./, 'are tied, and the values don\'t settle it.') : text, opts, tied ? null : top);
   }
   // A mapping that produces nothing, or values that fail the target's own rules, isn't confident whatever it scores.
   if (top.filled && top.filled.present === 0) return ask('empty', `${top.sourceId} gives nothing on your samples, so ${f.id} can't be checked. Use it anyway, or pick another?`);
@@ -465,7 +468,7 @@ function questionFor(f: TargetField, cands: Candidate[], profile: SourceProfile,
   }
   // Other units the target's name gives (`height_m`, `weight_kg`, `duration_ms`).
   const u = unitCheck(f, top, p);
-  if (u.question) return ask('unit', u.question.text, u.question.options, undefined);
+  if (u.question) return ask('unit', u.question.text, u.question.options, null);
   if (u.auto) top = u.auto;
   // Dates written with slashes where the day and month can't be told apart.
   if (top.flags.includes('day or month first?')) {
@@ -474,7 +477,7 @@ function questionFor(f: TargetField, cands: Candidate[], profile: SourceProfile,
     return ask('date_order', `Are the dates in ${top.sourceId} month first (US) or day first? Every value would read either way.`, [
       { label: 'Month first (4/1/2026 is April 1)', candidate: alt('us_date'), samples: vals },
       { label: 'Day first (4/1/2026 is 4 January)', candidate: alt('dmy_date'), samples: vals },
-    ], undefined);
+    ], null);
   }
   // Epochs: a reading outside 1990–2040, or a number read as a time from its size alone.
   const pd = top.mapping.transforms.find((t) => t.op === 'parse_date');
@@ -488,7 +491,7 @@ function questionFor(f: TargetField, cands: Candidate[], profile: SourceProfile,
       const text = guessed
         ? `Is ${p.id} a time? Its name doesn't say so, but its values read as ${unit === 's' ? 'seconds' : unit} since 1970 (${new Date(epochSeconds(p.values[0], unit) * 1000).toISOString().slice(0, 10)} for the first one).`
         : `Is ${p.id} in seconds or milliseconds? Some readings land before 1990 or after 2040, which usually means the unit is wrong.`;
-      return ask('epoch', text, opts, opts.find((o) => o.candidate.mapping.transforms.some((t) => t.op === 'parse_date' && t.from === pd.from))?.candidate);
+      return ask('epoch', text, opts, opts.find((o) => o.candidate.mapping.transforms.some((t) => t.op === 'parse_date' && t.from === pd.from))?.candidate ?? null);
     }
   }
   void items;
