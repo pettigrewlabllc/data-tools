@@ -1,6 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
+import Ajv2019 from 'ajv/dist/2019.js';
+import { parse as parseYaml } from 'yaml';
 
 const XLSX = readFileSync(new URL('../packages/core/test/data/laus_style.xlsx', import.meta.url));
 
@@ -79,11 +81,12 @@ test('bad files fail with a reason and the rest still load', async ({ page }) =>
     { name: 'ok.csv', mimeType: 'text/csv', buffer: Buffer.from('id,w\n1,9\n2,8\n3,7\n') },
   ]);
   const errors = page.getByRole('alert').filter({ hasText: "didn't load" });
-  await expect(errors).toContainText('empty.csv');
+  // Four files load one after another; on a busy CI runner that takes longer than the default 5 seconds.
+  await expect(errors).toContainText('empty.csv', { timeout: 30_000 });
   await expect(errors).toContainText('the file is empty');
   await expect(errors).toContainText('ragged.csv');
   await expect(errors).toContainText('but the header has 2');
-  await expect(page.locator('.file', { hasText: 'short.csv' }).getByRole('note')).toContainText('Line 3 has 1 field');
+  await expect(page.locator('.file', { hasText: 'short.csv' }).getByRole('note')).toContainText('Line 3 has 1 field', { timeout: 30_000 });
   await settled(page, 1);
 });
 
@@ -187,4 +190,44 @@ test('the score opens into its parts, and they add up to it', async ({ page }) =
   const nums = (await parts.locator('.sp-n').allTextContents()).map((t) => Number(t.replace('−', '-')));
   expect(nums.reduce((a, b) => a + b, 0)).toBe(91);
   await expect(parts.locator('.sp-total')).toHaveText(/Total\s*91/);
+});
+
+test('contract.yml downloads beside mapping.yml, as ODCS 3.2.0 with the join as a relationship', async ({ page }) => {
+  await page.goto('/?sample=1');
+  await settled(page, 3);
+  const ak = card(page, 'counties.csv.fips = unemployment_2024.csv.county_fips');
+  await ak.getByRole('button', { name: 'Approve' }).click();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download contract.yml' }).click()]);
+  expect(dl.suggestedFilename()).toBe('contract.yml');
+  const text = readFileSync(await dl.path(), 'utf8');
+  expect(text).toContain('apiVersion: v3.2.0');
+  expect(text).toContain('type: foreignKey');
+  expect(text).toContain('from: schema/counties/properties/fips');
+  expect(text).toContain('mustBeGreaterOrEqualTo: 96.2');
+  const schema = JSON.parse(readFileSync(new URL('../packages/core/src/odcs/odcs-3.2.0.schema.json', import.meta.url), 'utf8'));
+  const validate = new Ajv2019({ strict: false, allErrors: true }).compile(schema);
+  expect(validate(parseYaml(text)), JSON.stringify(validate.errors)).toBe(true);
+  await page.getByRole('tab', { name: 'contract.yml' }).click();
+  await expect(page.locator('.code pre')).toContainText('kind: DataContract');
+});
+
+test('each receipt opens with the story in one line, and float IDs join to integer IDs', async ({ page }) => {
+  await page.goto('/?sample=1');
+  await settled(page, 3);
+  const ak = card(page, 'counties.csv.fips = unemployment_2024.csv.county_fips');
+  await expect(ak.locator('.headline')).toHaveText('Without cleanup, 177 of 216 counties.csv rows match. After zero-padding to 5, 208 do. The other 8 are all Alaska rows (state = AK).');
+  await expect(page.locator('.card.receipt').first()).toContainText('counties.csv.fips = unemployment_2024.csv.county_fips');
+  await expect(ak.locator('.next-step')).toHaveText("After a left join, these 8 rows keep empty unemployment_2024.csv columns. If you don't need the Alaska rows, filter them out of counties.csv first.");
+
+  await page.goto('/');
+  const left = 'id,amount\n' + Array.from({ length: 60 }, (_, i) => `${5000 + i * 7}.0,${i}`).join('\n') + '\n';
+  const right = 'cust_id,name\n' + Array.from({ length: 50 }, (_, i) => `${5000 + i * 7},n${i}`).join('\n') + '\n';
+  await page.locator('input[type=file]').setInputFiles([
+    { name: 'payments.csv', mimeType: 'text/csv', buffer: Buffer.from(left) },
+    { name: 'customers.csv', mimeType: 'text/csv', buffer: Buffer.from(right) },
+  ]);
+  const c = page.locator('.card.receipt').first();
+  await expect(c.locator('.headline')).toHaveText('Without cleanup, 0 of 60 payments.csv rows match. After reading as integer, 50 do.', { timeout: 60_000 });
+  // The page moves to the receipts once they're drawn, so a phone user isn't left looking at the buttons.
+  await expect(page.locator('#joins-h')).toBeFocused();
 });

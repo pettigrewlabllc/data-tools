@@ -219,3 +219,13 @@ code.colname { overflow-wrap: normal; word-break: keep-all; }
 .minus .sp-n { color: var(--bad); }
 .sp-n { text-align: right; font-variant-numeric: tabular-nums; }
 .sp-total { display: flex; justify-content: space-between; border-top: 2px dashed var(--ink); margin: 6px 0 0; padding-top: 4px; font-weight: 700; }
+/* The receipt in one or two sentences, read before the numbers. */
+.paper .headline { font-family: var(--sans); font-size: 1.15rem; font-weight: 700; line-height: 1.4; margin: 0 0 12px; overflow-wrap: anywhere; }
+.next-step { font-family: var(--sans); margin: 6px 0 0; }
+.files-fold > summary { cursor: pointer; list-style: none; }
+.files-fold > summary::-webkit-details-marker { display: none; }
+.files-fold > summary h2 { display: inline-block; }
+.files-fold > summary h2::after { content: ' +'; color: var(--muted); }
+.files-fold[open] > summary h2::after { content: ' −'; }
+/* Headings the page moves focus to (after a load) don't need a focus ring; nothing there is interactive. */
+h2[tabindex="-1"]:focus { outline: none; }

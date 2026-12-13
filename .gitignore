@@ -6,5 +6,7 @@ fixtures/join-receipt/heldout-*/
 
 test-results/
 playwright-report/
+.vercel
+.env*
 .jev/
 .vercel-stage/

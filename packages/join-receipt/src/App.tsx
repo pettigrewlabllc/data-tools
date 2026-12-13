@@ -80,7 +80,12 @@ export function App() {
       setProfiles(profs);
       setStatus('Looking for the columns that connect them…');
       const { pairs } = profs.length >= 2 ? await findCandidates(d, profs) : { pairs: [] as PairResult[] };
-      const next: Card[] = pairs.map((pair) => {
+      // Reliable before not, then joins that don't multiply rows before ones that do (the second file has several
+      // rows per key), then by score. The engine's order stays the order within each group.
+      const multiplies = (p: PairResult) => !!p.best[0] && !p.best[0].features.rightUnique;
+      const ordered = pairs.map((p, i) => ({ p, i })).sort((a, b) =>
+        Number(b.p.reliable) - Number(a.p.reliable) || Number(multiplies(a.p)) - Number(multiplies(b.p)) || a.i - b.i).map((x) => x.p);
+      const next: Card[] = ordered.map((pair) => {
         const top = pair.best[0];
         const plan: Plan | null = top ? { join: { op: 'join_on', left: top.left, right: top.right, how: 'left', ...(top.also ? { also: top.also } : {}) } } : null;
         return { id: `${pair.left}__${pair.right}`, pair, choice: 0, plan, status: 'proposed', proposedBy: 'rule', busy: !!plan, llm: null, drafts: [] };
@@ -88,12 +93,8 @@ export function App() {
       setCards(next);
       setPhase('ready');
       setStatus('');
-      // Bring the result into view: on a phone it lands well below the buttons, and nothing else says it arrived.
-      requestAnimationFrame(() => {
-        const h = document.getElementById(next.length ? 'joins-h' : 'files-h');
-        h?.focus({ preventScroll: true });
-        h?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
+      // Bring the result into view once it has rendered: on a phone it lands well below the buttons.
+      scrollToResult.current = true;
       for (const c of next) if (c.plan && c.pair.reliable) await recompute(c, c.plan, {}, profs);
       for (const c of next) if (c.plan && !c.pair.reliable) await recompute(c, c.plan, {}, profs);
     } catch (e) {
@@ -115,6 +116,16 @@ export function App() {
 
   // ?sample=1 loads the sample data straight away, for screenshots and the look picker.
   const autoloaded = useRef(false);
+  // Set when a load finishes; the effect below scrolls once React has drawn the receipts (a frame callback can run first).
+  const scrollToResult = useRef(false);
+  useEffect(() => {
+    if (!scrollToResult.current) return;
+    const h = document.getElementById(cards.length ? 'joins-h' : 'files-h');
+    if (!h) return;
+    scrollToResult.current = false;
+    h.focus({ preventScroll: true });
+    h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [cards.length, profiles.length]);
   useEffect(() => {
     if (autoloaded.current || new URLSearchParams(location.search).get('sample') !== '1') return;
     autoloaded.current = true;
@@ -187,14 +198,6 @@ export function App() {
         </section>
       )}
 
-      {profiles.length > 0 && (
-        <section aria-labelledby="files-h">
-          <h2 id="files-h" tabIndex={-1}>What's in your files</h2>
-          <div className="files">{profiles.map((p) => <FileCard key={p.table} profile={p} grain={grainLabel(p)} />)}</div>
-          {profiles.length === 1 && <p className="hint">Add at least one more file to look for joins.</p>}
-        </section>
-      )}
-
       {cards.length > 0 && (
         <section aria-labelledby="joins-h">
           <h2 id="joins-h" tabIndex={-1}>Proposed joins</h2>
@@ -210,6 +213,18 @@ export function App() {
               />
             ))}
           </div>
+        </section>
+      )}
+
+      {profiles.length > 0 && (
+        <section aria-labelledby="files-h" className="files-section">
+          {/* The receipts come first; the column tables fold away under them once there's a join to read,
+              and stay open while a file has a warning, or while there's only one file. */}
+          <details className="files-fold" open={cards.length === 0 || profiles.some((p) => p.warning)}>
+            <summary><h2 id="files-h" tabIndex={-1}>What's in your files</h2></summary>
+            <div className="files">{profiles.map((p) => <FileCard key={p.table} profile={p} grain={grainLabel(p)} />)}</div>
+          </details>
+          {profiles.length === 1 && <p className="hint">Add at least one more file to look for joins.</p>}
         </section>
       )}
 
