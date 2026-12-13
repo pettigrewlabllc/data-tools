@@ -219,3 +219,14 @@ describe('best guesses', () => {
     expect(unit.fields[0].suggested).toBeUndefined();
   });
 });
+
+describe('cold trial 2 fixes', () => {
+  it('reads past a type prefix, keeps search scores away from ratings, and wants images for a poster', async () => {
+    const recs = Array.from({ length: 12 }, (_, i) => ({ strMeal: `Meal ${i}`, strArea: ['Thai', 'Greek', 'Irish'][i % 3], score: 0.5 + i / 100,
+      show: { url: `https://example.com/shows/${i}`, rating: { average: 6 + (i % 4) }, image: { medium: `https://img.example.com/${i}.jpg` } } }));
+    const r = await rec(recs, { meal: { type: 'string' }, rating: { type: 'number' }, posterUrl: { type: 'string', format: 'uri' } });
+    expect(r.fields[0].candidates[0].sourceId).toBe('strMeal');
+    expect(r.fields[1].chosen?.sourceId).not.toBe('score');
+    expect(r.fields[2].chosen?.sourceId).not.toBe('show.url');
+  });
+});

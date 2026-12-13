@@ -38,7 +38,7 @@ const SYNONYMS: string[][] = [
   ['percent', 'pct', 'percentage'],
   ['precipitation', 'rain', 'rainfall'],
   ['citations', 'cited', 'citation'],
-  ['score', 'points', 'votes', 'karma', 'rating'],
+  ['score', 'points', 'votes', 'karma'],
   ['likes', 'thumbsup', 'thumbs', 'upvotes', 'plusone', 'hearts'],
 ];
 
@@ -48,8 +48,11 @@ const UNITS = new Set(['cents', 'minor', 'pct', 'percent', 'ms', 'usd', 'eur', '
 /** Leaves that only say "the value of the parent": localized text (`category.en`) and `x.value`. */
 export const GENERIC_LEAF = new Set(['en', 'de', 'fr', 'es', 'se', 'no', 'it', 'nl', 'pt', 'ja', 'zh', 'value', 'val', 'text', 'raw', 'content', 'v']);
 
+const TYPE_PREFIX = /^(str|int|dbl|flt|bool|arr|obj|num|dt)(?=[A-Z])/;
+
 export function tokens(s: string): string[] {
   return s
+    .replace(TYPE_PREFIX, '')
     .replace(/\+1/g, ' plusone ')
     .replace(/-1/g, ' minusone ')
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')

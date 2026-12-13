@@ -9,7 +9,15 @@ customer.first_name + customer.last_name       ->   customer.name: "Radia Perlma
 placed_at: "2025-11-14T06:06:25Z"              ->   placed_at: "2025-11-14T06:06:25.000Z"
 ```
 
-On the sample orders it maps 8 of 9 fields with nothing from you, including the line items, a name split across two fields and a price stored in cents. The ninth is `price`, and the payload has three of them (list, sale and unit). It doesn't pick one by name. It shows you all three with real values and you choose. Across 95 labelled fields from five public APIs and four made-up vendor payloads, it mapped 72 on its own and none of those 72 were wrong (on a set the scorer was tuned against; see Accuracy below).
+On the sample orders it maps 8 of 9 fields with nothing from you, including the line items, a name split across two fields and a price stored in cents. The ninth is `price`, and the payload has three of them (list, sale and unit). It doesn't pick one by name. It shows you all three with real values and you choose.
+
+On an API it has never seen, expect it to map about half the fields on its own and hand you the rest. That's the design, not a shortfall. Every field comes back in one of three states, and the page says which:
+
+- **Mapped**: it's sure. It scored at least 60, beat the runner-up by 10 points or more, and its values pass your rules. Open the score to see why.
+- **Your call**: it isn't sure, and it says why in a few words ("two close matches", "unit unclear", "too few samples"). Most come with a best guess you can take in one click. In a cold trial on four APIs it had never seen, the best guess was right 9 times out of 10.
+- **Nothing fits**: no source in your samples, with the closest misses and why each one fails.
+
+So the work left is reviewing a short list, not mapping from scratch. "Show only the ones left for you" gives you exactly that list.
 
 You take home plain JSONata, the same mapping in Python, and a `fieldmap.yml` that records every decision. There's no service to call at runtime. It runs in your browser, and your data doesn't leave it.
 
@@ -41,15 +49,21 @@ Every candidate, including a model's draft and your own edit, is compiled to JSO
 
 ## Accuracy
 
-17 labelled tasks, 95 target fields, each run three ways: with a JSON Schema target, an example record, and a list of column names. Five of the sample sets are real public API responses (USGS earthquakes, the Nobel Prize API, OpenAlex, the National Weather Service, the FEC); four are synthetic vendor payloads for cases real APIs don't show cleanly (three prices, cents, fields that come and go, IDs past 2^53). Sources and licences are in `fixtures/samples/SOURCES.json`.
+The number that matters is how it does on APIs nobody tuned it on, so there are three sets, reported separately.
 
-| Target | Confident precision | Coverage | Questions per field | Right source ranked first |
-|---|---|---|---|---|
-| JSON Schema | 100% (72 of 72) | 75.8% | 0.24 | 95.8% |
-| Example record | 100% (71 of 71) | 74.7% | 0.25 | 94.7% |
-| Column names | 100% (70 of 70) | 73.7% | 0.24 | 90.5% |
+**Cold trial 2 (the clean number).** Four public APIs it had never seen (TheMealDB, the Art Institute of Chicago, TVMaze, CoinGecko), 48 fields, with the expected answer for every field written before the tool ran. JSON Schema targets:
 
-Read those with two caveats. The first run, before any fixes, was 95.8% / 74.7% for JSON Schema targets (three confident wrong answers), and it's kept in `fixtures/accuracy-first-run.json`. The scorer was then fixed on the same set, so the table above isn't a test on unseen data. A held-out set, scored only with the thresholds frozen, is still to be built. Confident precision is the promise and coverage keeps it honest: a tool can be 100% precise by asking about everything.
+| Confident precision | Coverage (mapped, or correctly "nothing fits") | Questions per field | Best guess right, when offered |
+|---|---|---|---|
+| 92% (23 of 25) | 48% | 0.33 | 9 of 10 |
+
+Both confident mistakes were on TVMaze: a search-relevance `score` taken for the show's `rating`, and a web-page link taken for a poster image. Both causes are fixed (the second one was a synonym added in the round before), which means this set has now been seen too. The records are in `docs/reviews/field-map-cold-trials/`.
+
+**Cold trial 1, kept as a regression set** (`fixtures/tasks-unseen.ts`). GitHub issues, Hacker News, Open Library and PokeAPI, 44 fields. Its first run was 87% precision and 52% coverage (`fixtures/accuracy-unseen-first-run.json`). The scorer was then fixed with those results in view, and it now scores 100% and 66% (`fixtures/accuracy-unseen.json`), so treat that as a regression check, not a measurement.
+
+**The tuned set** (`fixtures/tasks.ts`). 17 tasks, 95 fields, five public APIs and four made-up vendor payloads. The scorer was developed against it: 100% confident precision, 82% coverage with JSON Schema targets. The untuned first run was 95.8% and 74.7% (`fixtures/accuracy-first-run.json`).
+
+Confident precision is the promise and coverage keeps it honest: a tool can be 100% precise by asking about everything. A fresh cold trial, on APIs none of the above used, is the only number worth quoting next.
 
 ## What's in the grammar
 
@@ -61,7 +75,9 @@ Off by default. Use your own key or a local model through an OpenAI-compatible e
 
 ## Limits
 
-- One level of nesting. Items inside items wait for real demand.
+- One level of nesting. A list inside a list is left out with a note, not an error.
+- Numbered columns (`strIngredient1` to `strIngredient20`) can't be turned into a list yet.
+- A timestamp with no time zone is read as UTC, and the field says so.
 - No drift check, CLI or OpenAPI input yet (v1.1).
 - No `each` (one row per array item) for tabular targets yet.
 - Built standalone for now. A few helpers (the state and country crosswalks, the model provider) are copied from Join Receipt's core library in `src/shared/`, each with the commit it came from, until that library is on `main`.

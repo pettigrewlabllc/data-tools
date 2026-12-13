@@ -105,7 +105,11 @@ function proposeTransforms(f: TargetField, p: PathProfile): { transforms: Transf
         const dayFirst = parts.some(([a]) => a > 12), monthFirst = parts.some(([, b]) => b > 12);
         ts.push({ op: 'parse_date', from: dayFirst && !monthFirst ? 'dmy_date' : 'us_date', out });
         if (!dayFirst && !monthFirst) flags.push('day or month first?');
-      } else ts.push({ op: 'parse_date', from: 'iso', out });
+      } else {
+        ts.push({ op: 'parse_date', from: 'iso', out });
+        const naive = p.values.filter((v): v is string => typeof v === 'string' && /\d{2}:\d{2}/.test(v) && !/(Z|[+-]\d{2}:?\d{2})$/.test(v));
+        if (naive.length) flags.push('no time zone in the source: read as UTC');
+      }
     } else if (dateTarget(f) && p.allInt) {
       // A number whose size reads as a time since 1970, with nothing in its name saying so. It gets asked about.
       const units = p.values.map(epochUnit);
@@ -170,7 +174,7 @@ function typePart(f: TargetField, p: PathProfile | undefined, ts: Transform[], s
   return { name: 'type', points: Math.round(20 * s), of: 20, why };
 }
 
-const IMAGE_WORDS = ['image', 'img', 'sprite', 'avatar', 'photo', 'picture', 'thumbnail', 'thumb', 'icon', 'logo', 'cover', 'banner'];
+const IMAGE_WORDS = ['image', 'img', 'sprite', 'avatar', 'photo', 'picture', 'thumbnail', 'thumb', 'icon', 'logo', 'cover', 'banner', 'poster', 'artwork'];
 const IMAGE_URL = /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)|avatar|\/images?\//i;
 const API_URL = /\/\/api\.|\/api\/|\/v\d+(\.\d+)?\/|\.json(\?|$)/i;
 const HEX_COLOUR = /^#?[0-9a-f]{6}$/i;
@@ -355,7 +359,7 @@ async function evaluate(f: TargetField, drafts: Draft[], items: Json[], withRule
     const examples: Candidate['examples'] = [];
     for (let j = 0; j < items.length && examples.length < 5; j++) {
       const before = d.source.op === 'path' ? getPath(items[j], d.source.path) : d.source.op === 'values' || d.source.op === 'count' || d.source.op === 'pick' ? getPath(items[j], d.source.array) : undefined;
-      if (vals[j] === undefined && before === undefined) continue;
+      if (vals[j] === undefined && (before === undefined || before === null)) continue;
       examples.push({ before: d.source.op === 'concat' || d.source.op === 'coalesce' ? d.source.paths.map((p) => show(getPath(items[j], p))).join(' | ') : show(before), after: show(vals[j]) });
     }
     const reason = parts.slice().sort((a, b) => b.points / b.of - a.points / a.of)[0].why;
