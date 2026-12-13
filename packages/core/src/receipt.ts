@@ -1,0 +1,213 @@
+import type { Db } from './db';
+import { sideRefs, type Aggregate, type AggFn, type JoinOn } from './grammar';
+import type { TableProfile } from './profile';
+import { ident } from './sql/quote';
+import { keyExpr, transformSql } from './sql/emit';
+import { formatFamily } from './formats';
+import { joinParts, withCtes, type Plan } from './joinsql';
+import { describeTransforms } from './score';
+
+export interface Pattern { column: string; value: string; unmatchedCount: number; unmatchedTotal: number; overallShare: number; lift: number }
+export interface TransformSample { side: 'left' | 'right'; raw: string; transformed: string | null }
+/** Rows whose key value a cast step couldn't convert (TRY_CAST gave NULL), so they can't match. */
+export interface CastFailure { side: 'left' | 'right'; table: string; column: string; to: 'integer' | 'date'; rows: number; example: string }
+/** Distinct raw key values that a case or space cleanup turned into the same key, on one side. */
+export interface Collision { side: 'left' | 'right'; table: string; column: string; keys: number; values: number; example: [string, string]; becomes: string }
+
+export interface Receipt {
+  leftRows: number; rightRows: number; joinedRows: number; innerRows: number;
+  matchedLeft: number; unmatchedLeft: number; matchedRight: number; unmatchedRight: number;
+  matchRateBefore: number | null; matchRateAfter: number;
+  fanout: number; maxPerKeyLeft: number; maxPerKeyRight: number; fanoutWarning: boolean;
+  patternsLeft: Pattern[]; patternsRight: Pattern[];
+  samples: TransformSample[];
+  collisions: Collision[];
+  castFailures: CastFailure[];
+  normalisations: string;
+  proposedAggregate: Aggregate | null;
+  sql: string;
+}
+
+export const LIFT_MIN = 3;
+export const PATTERN_MIN_COUNT = 3;
+// The PRD (A5) excludes columns with fewer than 3 distinct values. On real Census data that hides SUMLEV,
+// the flag that marks state total rows, which is why 51 of 60 rows are left over there. Joel's call to change.
+export const PATTERN_MIN_DISTINCT = 3;
+// High enough for a state column once territories are in (57 values), which is what explains most real drops.
+export const PATTERN_MAX_DISTINCT = 100;
+export const FANOUT_WARN = 1.05;
+
+const n = (v: unknown) => Number(v ?? 0);
+
+export async function buildReceipt(db: Db, profiles: TableProfile[], plan: Plan): Promise<Receipt> {
+  const p = joinParts(plan, profiles);
+  const ctes = [
+    ...p.ctes,
+    `LK AS (SELECT DISTINCT ${p.lk} AS k FROM L AS l WHERE ${p.lk} IS NOT NULL)`,
+    `RK AS (SELECT DISTINCT ${p.rk} AS k FROM R AS r WHERE ${p.rk} IS NOT NULL)`,
+  ];
+  const q = (body: string) => db.query(withCtes(ctes, body));
+  const [c] = await q(`SELECT
+    (SELECT count(*) FROM L) AS left_rows,
+    (SELECT count(*) FROM R) AS right_rows,
+    (SELECT count(*) FROM L AS l WHERE ${p.lk} IN (SELECT k FROM RK)) AS matched_left,
+    (SELECT count(*) FROM R AS r WHERE ${p.rk} IN (SELECT k FROM LK)) AS matched_right,
+    (SELECT count(*) FROM L AS l JOIN R AS r ON ${p.lk} = ${p.rk}) AS inner_rows,
+    (SELECT coalesce(max(m), 0) FROM (SELECT count(*) AS m FROM L AS l WHERE ${p.lk} IS NOT NULL GROUP BY ${p.lk})) AS max_left,
+    (SELECT coalesce(max(m), 0) FROM (SELECT count(*) AS m FROM R AS r WHERE ${p.rk} IS NOT NULL GROUP BY ${p.rk})) AS max_right`);
+  const leftRows = n(c.left_rows), rightRows = n(c.right_rows), matchedLeft = n(c.matched_left), innerRows = n(c.inner_rows);
+  const joinedRows = plan.join.how === 'left' ? innerRows + (leftRows - matchedLeft) : innerRows;
+  const fanout = matchedLeft ? innerRows / matchedLeft : 1;
+  const maxPerKeyRight = n(c.max_right);
+
+  const allRefs = [...sideRefs(plan.join, 'left'), ...sideRefs(plan.join, 'right')];
+  const transformed = allRefs.some((k) => k.transforms.length > 0);
+  let matchRateBefore: number | null = null;
+  if (transformed) {
+    const raw = joinParts({ ...plan, join: stripTransforms(plan.join) }, profiles);
+    const [b] = await db.query(withCtes([...raw.ctes, `RK AS (SELECT DISTINCT ${raw.rk} AS k FROM R AS r)`], `SELECT count(*) AS m FROM L AS l WHERE ${raw.lk} IN (SELECT k FROM RK)`));
+    matchRateBefore = leftRows ? n(b.m) / leftRows : 0;
+  }
+
+  const samples: TransformSample[] = [];
+  for (const side of ['left', 'right'] as const) for (const ref of sideRefs(plan.join, side)) {
+    if (!ref.transforms.length) continue;
+    const alias = side === 'left' ? 'l' : 'r', src = side === 'left' ? 'L' : 'R', key = keyExpr(ref, alias);
+    const rows = await q(`SELECT raw, k FROM (SELECT DISTINCT CAST(${alias}.${ident(ref.column)} AS VARCHAR) AS raw, ${key} AS k FROM ${src} AS ${alias} WHERE ${alias}.${ident(ref.column)} IS NOT NULL) ORDER BY (raw = k) NULLS FIRST, hash(raw), raw LIMIT 5`);
+    for (const r of rows) samples.push({ side, raw: String(r.raw), transformed: r.k == null ? null : String(r.k) });
+  }
+
+  // Case and space cleanups can merge keys that were different on purpose ("ABC" and "abc" as two products).
+  const collisions: Collision[] = [];
+  for (const side of ['left', 'right'] as const) for (const ref of sideRefs(plan.join, side)) {
+    if (!ref.transforms.some((t) => t.op === 'trim' || t.op === 'lower' || t.op === 'upper')) continue;
+    const alias = side === 'left' ? 'l' : 'r', src = side === 'left' ? 'L' : 'R', key = keyExpr(ref, alias);
+    const raw = `CAST(${alias}.${ident(ref.column)} AS VARCHAR)`;
+    const [g] = await q(`SELECT count(*) AS keys, coalesce(sum(n), 0) AS vals, min_by(ex[1], k) AS a, min_by(ex[2], k) AS b, min(k) AS k FROM (
+      SELECT k, count(*) AS n, list_sort(list(raw))[1:2] AS ex FROM (SELECT DISTINCT ${raw} AS raw, ${key} AS k FROM ${src} AS ${alias} WHERE ${raw} IS NOT NULL AND ${key} IS NOT NULL)
+      GROUP BY k HAVING count(*) > 1)`);
+    if (n(g.keys) > 0) {
+      // Two plain columns, not a list: DuckDB-Wasm hands lists back as Arrow vectors, not arrays.
+      collisions.push({ side, table: ref.table, column: ref.column, keys: n(g.keys), values: n(g.vals), example: [String(g.a), String(g.b)], becomes: String(g.k) });
+    }
+  }
+
+  // A cast step uses TRY_CAST, so a value it can't convert becomes NULL instead of stopping the join. Count them.
+  const castFailures: CastFailure[] = [];
+  for (const side of ['left', 'right'] as const) for (const ref of sideRefs(plan.join, side)) {
+    const alias = side === 'left' ? 'l' : 'r', src = side === 'left' ? 'L' : 'R';
+    let x = `${alias}.${ident(ref.column)}`;
+    for (const t of ref.transforms) {
+      const before = x;
+      x = transformSql(x, t);
+      if (t.op !== 'cast' || t.to === 'varchar') continue;
+      const [f] = await q(`SELECT count(*) AS rows, min(CAST(${before} AS VARCHAR)) AS ex FROM ${src} AS ${alias} WHERE ${before} IS NOT NULL AND ${x} IS NULL`);
+      if (n(f.rows) > 0) castFailures.push({ side, table: ref.table, column: ref.column, to: t.to, rows: n(f.rows), example: String(f.ex) });
+    }
+  }
+
+  const keyCols = (side: 'left' | 'right') => sideRefs(plan.join, side).map((k) => k.column);
+  // With a one-column key, the key can't explain its own drops. With several, the other parts can (State FIPS = 72).
+  const patternSkip = (side: 'left' | 'right') => (plan.join.also?.length ? [] : keyCols(side));
+  const patternsLeft = plan.aggregateLeft ? [] : await patterns(db, ctes, profiles, plan.join.left.table, patternSkip('left'), 'l', 'L', p.lk, 'RK', leftRows - matchedLeft);
+  const unmatchedRight = rightRows - n(c.matched_right);
+  const patternsRight = plan.aggregateRight ? [] : await patterns(db, ctes, profiles, plan.join.right.table, patternSkip('right'), 'r', 'R', p.rk, 'LK', unmatchedRight);
+
+  const fanoutWarning = fanout > FANOUT_WARN || maxPerKeyRight > 1;
+  const rp = profiles.find((x) => x.table === plan.join.right.table);
+  const proposedAggregate = fanoutWarning && !plan.aggregateRight && rp ? proposeAggregate(rp, keyCols('right')) : null;
+
+  return {
+    leftRows, rightRows, joinedRows, innerRows,
+    matchedLeft, unmatchedLeft: leftRows - matchedLeft, matchedRight: n(c.matched_right), unmatchedRight,
+    matchRateBefore, matchRateAfter: leftRows ? matchedLeft / leftRows : 0,
+    fanout, maxPerKeyLeft: n(c.max_left), maxPerKeyRight, fanoutWarning,
+    patternsLeft, patternsRight, samples, collisions, castFailures,
+    normalisations: describeTransforms(allRefs.flatMap((k) => k.transforms)),
+    proposedAggregate,
+    sql: withCtes(p.ctes, p.select),
+  };
+}
+
+function stripTransforms(j: JoinOn): JoinOn {
+  const bare = <T extends { transforms: unknown[] }>(k: T): T => ({ ...k, transforms: [] });
+  return { ...j, left: bare(j.left), right: bare(j.right), ...(j.also ? { also: j.also.map((x) => ({ left: bare(x.left), right: bare(x.right) })) } : {}) };
+}
+
+/** Columns whose values are over-represented among the unmatched rows (lift = unmatched share ÷ overall share). */
+async function patterns(
+  db: Db, ctes: string[], profiles: TableProfile[], table: string, keyCols: string[],
+  alias: string, src: string, key: string, otherKeys: string, unmatchedTotal: number,
+): Promise<Pattern[]> {
+  if (unmatchedTotal < PATTERN_MIN_COUNT) return [];
+  const prof = profiles.find((x) => x.table === table);
+  if (!prof) return [];
+  // Measures (rates, counts) are never the explanation for a drop, even when a value happens to repeat.
+  const cols = prof.columns.filter((c) => !keyCols.includes(c.name) && formatFamily(c.format) !== 'measure' && c.distinct >= PATTERN_MIN_DISTINCT && c.distinct <= PATTERN_MAX_DISTINCT);
+  const total = prof.rows;
+  const found: Pattern[] = [];
+  for (const col of cols) {
+    const v = `CAST(${alias}.${ident(col.name)} AS VARCHAR)`;
+    const rows = await db.query(withCtes(ctes, `SELECT ${v} AS v, count(*) FILTER (WHERE coalesce(${key} IN (SELECT k FROM ${otherKeys}), false) = false) AS u, count(*) AS c FROM ${src} AS ${alias} GROUP BY 1`));
+    for (const r of rows) {
+      const u = n(r.u), cnt = n(r.c);
+      if (u < PATTERN_MIN_COUNT || r.v == null) continue;
+      const lift = (u / unmatchedTotal) / (cnt / total);
+      if (lift >= LIFT_MIN) found.push({ column: col.name, value: String(r.v), unmatchedCount: u, unmatchedTotal, overallShare: cnt / total, lift });
+    }
+  }
+  found.sort((a, b) => b.lift - a.lift || b.unmatchedCount - a.unmatchedCount || a.column.localeCompare(b.column));
+  // When one pattern already covers every unmatched row, a second one is noise.
+  if (found[0] && found[0].unmatchedCount === unmatchedTotal) return found.slice(0, 1);
+  return found.slice(0, 2);
+}
+
+const pct = (x: number) => (x < 0.01 && x > 0 ? '<1%' : `${Math.round(x * 100)}%`);
+
+/** "All 34 unmatched rows have state = AK (AK is 1% of the file)." States the pattern, never a cause. */
+export function describePattern(pt: Pattern): string {
+  const who = pt.unmatchedCount === pt.unmatchedTotal ? `All ${pt.unmatchedTotal} unmatched rows` : `${pt.unmatchedCount} of ${pt.unmatchedTotal} unmatched rows`;
+  return `${who} have ${pt.column} = ${pt.value} (${pt.value} is ${pct(pt.overallShare)} of the file).`;
+}
+
+/** "2 l.csv zip values didn't convert to a whole number, like "n/a". Those rows have no key, so they can't match." */
+export function describeCastFailure(c: CastFailure, file: string): string {
+  const what = c.to === 'integer' ? 'a whole number' : 'a date';
+  return `${c.rows} ${file} ${c.column} ${c.rows === 1 ? "value didn't" : "values didn't"} convert to ${what}, like "${c.example}". Those rows have no key, so they can't match.`;
+}
+
+/** "The cleanup turned 4 different l.csv code values into 2 keys, so rows that were distinct now join as one. ..." */
+export function describeCollision(c: Collision, file: string): string {
+  return `The cleanup turned ${c.values} different ${file} ${c.column} values into ${c.keys} ${c.keys === 1 ? 'key' : 'keys'}, so rows that were distinct now join as one. For example, "${c.example[0]}" and "${c.example[1]}" both became "${c.becomes}".`;
+}
+
+const NUMERIC = /INT|DOUBLE|DECIMAL|FLOAT|REAL/;
+
+/** Roll the many side up to one row per key: sum numbers, keep the first (smallest) value of everything else. */
+export function proposeAggregate(profile: TableProfile, keyColumns: string | string[]): Aggregate {
+  const by = typeof keyColumns === 'string' ? [keyColumns] : keyColumns;
+  const measures = profile.columns
+    .filter((c) => !by.includes(c.name))
+    .map((c) => ({ column: c.name, fn: (NUMERIC.test(c.type) && c.format !== 'integer_id' && c.format !== 'year' ? 'sum' : 'first') as AggFn }));
+  return { op: 'aggregate', table: profile.table, by, measures };
+}
+
+/** A few raw key values from each side that found no match, for the AI payload and the card. */
+export async function unmatchedExamples(db: Db, profiles: TableProfile[], plan: Plan, limit = 8): Promise<{ left: string[]; right: string[] }> {
+  const p = joinParts(plan, profiles);
+  const ctes = [
+    ...p.ctes,
+    `LK AS (SELECT DISTINCT ${p.lk} AS k FROM L AS l WHERE ${p.lk} IS NOT NULL)`,
+    `RK AS (SELECT DISTINCT ${p.rk} AS k FROM R AS r WHERE ${p.rk} IS NOT NULL)`,
+  ];
+  const side = async (alias: string, src: string, cols: string[], key: string, other: string) => {
+    const raw = cols.length === 1 ? `CAST(${alias}.${ident(cols[0])} AS VARCHAR)` : `concat_ws(' · ', ${cols.map((c) => `CAST(${alias}.${ident(c)} AS VARCHAR)`).join(', ')})`;
+    const present = cols.map((c) => `${alias}.${ident(c)} IS NOT NULL`).join(' AND ');
+    const rows = await db.query(withCtes(ctes, `SELECT v FROM (SELECT DISTINCT ${raw} AS v FROM ${src} AS ${alias} WHERE ${present} AND coalesce(${key} IN (SELECT k FROM ${other}), false) = false) ORDER BY hash(v), v LIMIT ${limit}`));
+    return rows.map((r) => String(r.v));
+  };
+  return {
+    left: await side('l', 'L', sideRefs(plan.join, 'left').map((k) => k.column), p.lk, 'RK'),
+    right: await side('r', 'R', sideRefs(plan.join, 'right').map((k) => k.column), p.rk, 'LK'),
+  };
+}

@@ -1,0 +1,13 @@
+Privacy Policy - Ledgerly, Inc.
+
+Ledgerly ("we", "us") provides invoicing software to small businesses. This policy describes how we handle personal data.
+
+Data we process. We process personal data about our customers' employees and contractors, which may include names, business email addresses, job titles, mailing addresses, bank account details for payouts, and tax identification numbers (for example, an SSN or EIN) needed to issue year-end forms. From time to time we may also receive information about you from identity verification providers, such as a copy of your government-issued ID and a selfie.
+
+We collect information about how you use Ledgerly, including log data (e.g. IP address, browser type and the pages you visit) and data from cookies.
+
+How we use data. We use personal data to provide and maintain the service, to comply with applicable law including tax and anti-money-laundering rules, to detect fraud, and to send you service announcements.
+
+International transfers. Your data may be transferred to and stored in a country other than the one in which you live, including the United States.
+
+We do not sell personal data. We do not use personal data for advertising. We do not knowingly collect data from anyone under the age of 16.

@@ -1,0 +1,651 @@
+{
+  "model": "qwen3:30b-a3b-instruct-2507-q4_K_M",
+  "run": "2026-12-13T14:31:57.606Z",
+  "n1": {
+    "ms": 5502,
+    "added": [
+      {
+        "category": "user.contact.address",
+        "status": "disclosed",
+        "quote": "Identifiers, such as your name, email address, telephone number, billing address, shipping address, and account username."
+      }
+    ],
+    "suggestions": [],
+    "rejected": [
+      {
+        "category": "user.name",
+        "status": "collects",
+        "quote": "your name",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.contact.email",
+        "status": "collects",
+        "quote": "email address",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.contact.phone_number",
+        "status": "collects",
+        "quote": "telephone number",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.contact.url",
+        "status": "collects",
+        "quote": "account username",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.financial.bank_account",
+        "status": "may",
+        "quote": "last four digits of your payment card",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.demographic.date_of_birth",
+        "status": "collects",
+        "quote": "date of birth",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.demographic.gender",
+        "status": "collects",
+        "quote": "gender",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.device.ip_address",
+        "status": "collects",
+        "quote": "IP address",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.device.device_id",
+        "status": "collects",
+        "quote": "device identifiers",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.location.imprecise",
+        "status": "collects",
+        "quote": "approximate location derived from your IP address",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.behavior",
+        "status": "collects",
+        "quote": "pages you view",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.behavior",
+        "status": "collects",
+        "quote": "internet activity information",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.content.message",
+        "status": "collects",
+        "quote": "order history",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.unique_id",
+        "status": "may",
+        "quote": "identifiers",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.government_id.national_identification_number",
+        "status": "not_collected",
+        "quote": "Social Security numbers",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.biometric",
+        "status": "not_collected",
+        "quote": "biometric information",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.location.precise",
+        "status": "not_collected",
+        "quote": "precise geolocation",
+        "reason": "rules_already_cover"
+      }
+    ]
+  },
+  "n2": {
+    "ms": 9947,
+    "added": [],
+    "suggestions": [],
+    "rejected": [
+      {
+        "category": "user.name",
+        "status": "collects",
+        "quote": "a real name",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.contact.email",
+        "status": "collects",
+        "quote": "email address",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.contact.phone_number",
+        "status": "collects",
+        "quote": "telephone number",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.contact.address",
+        "status": "collects",
+        "quote": "postal address",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.contact.address.street",
+        "status": "collects",
+        "quote": "postal address",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.contact.address.city",
+        "status": "collects",
+        "quote": "postal address",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.contact.address.state",
+        "status": "collects",
+        "quote": "postal address",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.contact.address.postal_code",
+        "status": "collects",
+        "quote": "postal address",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.contact.address.country",
+        "status": "collects",
+        "quote": "postal address",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.device.ip_address",
+        "status": "collects",
+        "quote": "Internet Protocol address",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.device.device_id",
+        "status": "collects",
+        "quote": "unique personal identifier",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.device.cookie_id",
+        "status": "collects",
+        "quote": "online identifier",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.unique_id",
+        "status": "collects",
+        "quote": "unique personal identifier",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.government_id.national_identification_number",
+        "status": "collects",
+        "quote": "Social Security number",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.government_id.drivers_license_number",
+        "status": "collects",
+        "quote": "driver's license number",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.government_id.passport_number",
+        "status": "collects",
+        "quote": "passport number",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.financial.bank_account",
+        "status": "collects",
+        "quote": "bank account number",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.financial.credit_card_number",
+        "status": "collects",
+        "quote": "credit card number",
+        "reason": "unknown_category"
+      },
+      {
+        "category": "user.financial.debit_card_number",
+        "status": "collects",
+        "quote": "debit card number",
+        "reason": "unknown_category"
+      },
+      {
+        "category": "user.demographic.date_of_birth",
+        "status": "collects",
+        "quote": "age (40 years or older)",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.demographic.gender",
+        "status": "collects",
+        "quote": "sex (including gender, gender identity, gender expression, pregnancy or childbirth and related medical conditions)",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.demographic.race_ethnicity",
+        "status": "collects",
+        "quote": "race, color, ancestry, national origin, citizenship",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.sexual_orientation",
+        "status": "collects",
+        "quote": "sexual orientation",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.religious_belief",
+        "status": "collects",
+        "quote": "religion or creed",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.political_opinion",
+        "status": "collects",
+        "quote": "veteran or military status",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.health_and_medical.insurance_id",
+        "status": "collects",
+        "quote": "health insurance information",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.health_and_medical.record_number",
+        "status": "collects",
+        "quote": "medical information",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.biometric",
+        "status": "not_collected",
+        "quote": "biometric information",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.genetic",
+        "status": "not_collected",
+        "quote": "genetic information",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.image",
+        "status": "not_collected",
+        "quote": "visual",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.childrens",
+        "status": "not_collected",
+        "quote": "consumers under 16 years of age",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.workplace",
+        "status": "not_collected",
+        "quote": "professional or employment-related information",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.behavior",
+        "status": "collects",
+        "quote": "browsing history, search history",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.content.message",
+        "status": "collects",
+        "quote": "interaction with a website, application, or advertisement",
+        "reason": "quote_lacks_category_words"
+      }
+    ]
+  },
+  "n3": {
+    "ms": 5159,
+    "added": [],
+    "suggestions": [],
+    "rejected": [
+      {
+        "category": "user.name",
+        "status": "collects",
+        "quote": "first name",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.contact.email",
+        "status": "collects",
+        "quote": "email address",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.credentials",
+        "status": "collects",
+        "quote": "password",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.content.message",
+        "status": "not_collected",
+        "quote": "content of your messages",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.location.precise",
+        "status": "may",
+        "quote": "GPS coordinates",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.location.imprecise",
+        "status": "may",
+        "quote": "general location (city or region)",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.device.ip_address",
+        "status": "collects",
+        "quote": "IP address",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.device.device_id",
+        "status": "collects",
+        "quote": "device model",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.device.cookie_id",
+        "status": "collects",
+        "quote": "advertising identifier (IDFA or AAID)",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.behavior",
+        "status": "collects",
+        "quote": "how you use the app",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.health_and_medical.record_number",
+        "status": "collects",
+        "quote": "workouts",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.health_and_medical.record_number",
+        "status": "collects",
+        "quote": "heart rate",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.health_and_medical.record_number",
+        "status": "collects",
+        "quote": "step counts",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.demographic.date_of_birth",
+        "status": "collects",
+        "quote": "year of birth",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.demographic.age_range",
+        "status": "collects",
+        "quote": "year of birth",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.demographic.height",
+        "status": "collects",
+        "quote": "height",
+        "reason": "unknown_category"
+      },
+      {
+        "category": "user.demographic.weight",
+        "status": "collects",
+        "quote": "weight",
+        "reason": "unknown_category"
+      },
+      {
+        "category": "user.image",
+        "status": "collects",
+        "quote": "profile photo",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.unique_id",
+        "status": "collects",
+        "quote": "advertising identifier (IDFA or AAID)",
+        "reason": "rules_already_cover"
+      }
+    ]
+  },
+  "n4": {
+    "ms": 6316,
+    "added": [
+      {
+        "category": "user.contact.address",
+        "status": "disclosed",
+        "quote": "To schedule appointments and bill your insurer, we collect contact information (your name, home address, phone number and email), your date of birth, your insurance information (carrier, member ID and group number), and, where your insurer requires it, your Social Security number."
+      }
+    ],
+    "suggestions": [],
+    "rejected": [
+      {
+        "category": "user.contact.name",
+        "status": "collects",
+        "quote": "your name",
+        "reason": "unknown_category"
+      },
+      {
+        "category": "user.contact.phone_number",
+        "status": "collects",
+        "quote": "phone number",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.contact.email",
+        "status": "collects",
+        "quote": "email",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.demographic.date_of_birth",
+        "status": "collects",
+        "quote": "date of birth",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.financial.insurance_id",
+        "status": "collects",
+        "quote": "member ID",
+        "reason": "unknown_category"
+      },
+      {
+        "category": "user.financial.insurance_id",
+        "status": "collects",
+        "quote": "group number",
+        "reason": "unknown_category"
+      },
+      {
+        "category": "user.government_id.national_identification_number",
+        "status": "collects",
+        "quote": "Social Security number",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.health_and_medical.record_number",
+        "status": "collects",
+        "quote": "dental and medical history",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.health_and_medical.record_number",
+        "status": "collects",
+        "quote": "x-rays and images",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.health_and_medical.record_number",
+        "status": "collects",
+        "quote": "treatment plans",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.health_and_medical.record_number",
+        "status": "collects",
+        "quote": "prescriptions",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.health_and_medical.record_number",
+        "status": "collects",
+        "quote": "clinical notes",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.financial.bank_account",
+        "status": "collects",
+        "quote": "cardholder name",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.financial.bank_account",
+        "status": "collects",
+        "quote": "card type",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.financial.bank_account",
+        "status": "collects",
+        "quote": "last four digits",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.childrens",
+        "status": "collects",
+        "quote": "patients under 18",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.contact",
+        "status": "collects",
+        "quote": "name and contact details",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.location.imprecise",
+        "status": "may",
+        "quote": "cookies",
+        "reason": "quote_lacks_category_words"
+      },
+      {
+        "category": "user.device.cookie_id",
+        "status": "may",
+        "quote": "cookies",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.religious_belief",
+        "status": "not_collected",
+        "quote": "religion",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.sexual_orientation",
+        "status": "not_collected",
+        "quote": "sexual orientation",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.demographic.race_ethnicity",
+        "status": "not_collected",
+        "quote": "race",
+        "reason": "rules_already_cover"
+      }
+    ]
+  },
+  "n5": {
+    "ms": 2543,
+    "added": [
+      {
+        "category": "user.contact.address",
+        "status": "disclosed",
+        "quote": "We process personal data about our customers' employees and contractors, which may include names, business email addresses, job titles, mailing addresses, bank account details for payouts, and tax identification numbers (for example, an SSN or EIN) needed to issue year-end forms."
+      }
+    ],
+    "suggestions": [],
+    "rejected": [
+      {
+        "category": "user.name",
+        "status": "collects",
+        "quote": "names",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.contact.email",
+        "status": "collects",
+        "quote": "business email addresses",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.financial.bank_account",
+        "status": "collects",
+        "quote": "bank account details for payouts",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.government_id.national_identification_number",
+        "status": "collects",
+        "quote": "tax identification numbers (for example, an SSN or EIN)",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.device.ip_address",
+        "status": "collects",
+        "quote": "IP address",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.device.cookie_id",
+        "status": "collects",
+        "quote": "data from cookies",
+        "reason": "rules_already_cover"
+      },
+      {
+        "category": "user.location.precise",
+        "status": "may",
+        "quote": "log data (e.g. IP address, browser type and the pages you visit)",
+        "reason": "quote_lacks_category_words"
+      }
+    ]
+  }
+}
