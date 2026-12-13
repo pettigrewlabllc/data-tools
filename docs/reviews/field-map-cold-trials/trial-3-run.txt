@@ -1,0 +1,200 @@
+Field Map trial3 raw run. Thresholds T=60 G=10. "want" is the expected source written before the run.
+
+===== trial3-launches: 15 records
+--- schema
+launchId                 confident id (89)  want: id
+launchName               question  [close_call] opts: pad.name(79), status.name(79), mission.orbit.name(77) | suggested: -  want: name
+launchTime               question  [close_call] opts: last_updated(60), net(60), window_end(60) | suggested: -  want: ?net
+outcome                  question  [maybe_none] opts: status.abbrev(30), failreason(24), holdreason(24) | suggested: -  want: status.abbrev
+provider                 question  [maybe_none] opts: agency_launch_attempt_count(30), agency_launch_attempt_count_year(30), failreason(30) | suggested: -  want: launch_service_provider.name
+rocketName               question  [close_call] opts: rocket.configuration.name(81), pad.name(79), status.name(79) | suggested: -  want: rocket.configuration.name or rocket.configuration.full_name
+orbit                    question  [close_call] opts: mission.orbit.abbrev(61), mission.orbit.name(61), orbital_launch_attempt_count(60) | suggested: -  want: mission.orbit.abbrev or mission.orbit.name
+padLatitude              confident pad.latitude (80)  want: pad.latitude
+countryCode              question  [close_call] opts: pad.country_code(97), pad.location.country_code(95) | suggested: -  want: pad.country_code or pad.location.country_code
+imageUrl                 confident image (89)  want: image
+agencies[]               confident mission.agencies[] (90)  want: mission.agencies[]
+agencies[].name          confident mission.agencies[].name (87)  want: mission.agencies[].name
+agencies[].abbrev        confident mission.agencies[].abbrev (90)  want: mission.agencies[].abbrev
+agencies[].countryCode   confident mission.agencies[].country_code (100)  want: mission.agencies[].country_code
+payloadMassKg            question  [maybe_none] opts: agency_launch_attempt_count(30), agency_launch_attempt_count_year(30), launch_service_provider.id(30) | suggested: -  want: none
+--- example
+launchId                 question  [close_call] opts: id(89), launch_service_provider.id(87), mission.id(87) | suggested: -  want: id
+launchName               question  [close_call] opts: pad.name(79), status.name(79), mission.orbit.name(77) | suggested: -  want: name
+launchTime               question  [close_call] opts: last_updated(60), net(60), window_end(60) | suggested: -  want: ?net
+outcome                  question  [maybe_none] opts: agency_launch_attempt_count(30), agency_launch_attempt_count_year(30), failreason(30) | suggested: -  want: status.abbrev
+provider                 question  [maybe_none] opts: agency_launch_attempt_count(30), agency_launch_attempt_count_year(30), failreason(30) | suggested: -  want: launch_service_provider.name
+rocketName               question  [close_call] opts: rocket.configuration.name(81), pad.name(79), status.name(79) | suggested: -  want: rocket.configuration.name or rocket.configuration.full_name
+orbit                    question  [close_call] opts: mission.orbit.abbrev(61), mission.orbit.name(61), orbital_launch_attempt_count(60) | suggested: -  want: mission.orbit.abbrev or mission.orbit.name
+padLatitude              confident pad.latitude (80)  want: pad.latitude
+countryCode              question  [close_call] opts: pad.country_code(97), pad.location.country_code(95) | suggested: -  want: pad.country_code or pad.location.country_code
+imageUrl                 confident image (89)  want: image
+agencies[]               confident mission.agencies[] (90)  want: mission.agencies[]
+agencies[].name          confident mission.agencies[].name (87)  want: mission.agencies[].name
+agencies[].abbrev        confident mission.agencies[].abbrev (90)  want: mission.agencies[].abbrev
+agencies[].countryCode   confident mission.agencies[].country_code (100)  want: mission.agencies[].country_code
+payloadMassKg            question  [maybe_none] opts: agency_launch_attempt_count(30), agency_launch_attempt_count_year(30), launch_service_provider.id(30) | suggested: -  want: none
+--- columns
+launchId                 question  [close_call] opts: id(82), launch_service_provider.id(82), mission.id(82) | suggested: -  want: id
+launchName               question  [close_call] opts: pad.name(65), status.name(65), mission.orbit.name(62) | suggested: -  want: name
+launchTime               question  [close_call] opts: pad.total_launch_count(38), pad.location.timezone_name(37), pad.location.total_launch_count(37) | suggested: -  want: ?net
+outcome                  no_source closest: agency_launch_attempt_count(17), agency_launch_attempt_count_year(17), failreason(17)  want: status.abbrev
+   note: Nothing in the samples fits outcome.
+provider                 question  [maybe_none] opts: launch_service_provider.id(30), launch_service_provider.type(30), launch_service_provider.name(27) | suggested: -  want: launch_service_provider.name
+rocketName               question  [close_call] opts: rocket.configuration.name(68), pad.name(65), status.name(65) | suggested: rocket.configuration.name  want: rocket.configuration.name or rocket.configuration.full_name
+orbit                    question  [close_call] opts: orbital_launch_attempt_count(55), orbital_launch_attempt_count_year(53), pad.orbital_launch_attempt_count(53) | suggested: -  want: mission.orbit.abbrev or mission.orbit.name
+padLatitude              confident pad.latitude (73)  want: pad.latitude
+countryCode              question  [close_call] opts: pad.country_code(95), pad.location.country_code(92) | suggested: pad.country_code  want: pad.country_code or pad.location.country_code
+imageUrl                 confident image (82)  want: image
+agencies[]               question  [close_call] opts: mission.agencies[].abbrev(35), mission.agencies[].featured(35), mission.agencies[].id(35) | suggested: -  want: mission.agencies[]
+agencies[]               confident mission.agencies[] (87)  want: mission.agencies[]
+agencies[].name          confident mission.agencies[].name (78)  want: mission.agencies[].name
+agencies[].abbrev        confident mission.agencies[].abbrev (83)  want: mission.agencies[].abbrev
+agencies[].countryCode   confident mission.agencies[].country_code (100)  want: mission.agencies[].country_code
+payloadMassKg            no_source closest: agency_launch_attempt_count(17), agency_launch_attempt_count_year(17), failreason(17)  want: none
+   note: Nothing in the samples fits payloadMassKg.
+
+===== trial3-chicago-food: 25 records
+--- schema
+inspectionId             confident inspection_id (96)  want: inspection_id
+licenseNumber            confident license_ (79)  want: license_
+businessName             question  [close_call] opts: aka_name(70), dba_name(70) | suggested: -  want: dba_name or aka_name
+facilityType             confident facility_type (90)  want: facility_type
+riskCategory             confident risk (79)  want: risk
+inspectionDate           confident inspection_date (100)  want: inspection_date
+result                   confident results (88)  want: results
+streetAddress            confident address (78)  want: address
+zipCode                  confident zip (91)  want: zip
+latitude                 confident latitude (77)  want: latitude or location.latitude
+longitude                confident longitude (76)  want: longitude or location.longitude
+score                    question  [maybe_none] opts: inspection_id(30), license_(30), address(10) | suggested: -  want: none
+inspectorName            question  [close_call] opts: aka_name(70), dba_name(70), inspection_date(64) | suggested: -  want: none
+--- example
+inspectionId             confident inspection_id (96)  want: inspection_id
+licenseNumber            confident license_ (79)  want: license_
+businessName             question  [close_call] opts: aka_name(70), dba_name(70) | suggested: -  want: dba_name or aka_name
+facilityType             confident facility_type (90)  want: facility_type
+riskCategory             confident risk (79)  want: risk
+inspectionDate           confident inspection_date (100)  want: inspection_date
+result                   confident results (78)  want: results
+streetAddress            confident address (78)  want: address
+zipCode                  confident zip (91)  want: zip
+latitude                 confident latitude (68)  want: latitude or location.latitude
+longitude                confident longitude (67)  want: longitude or location.longitude
+score                    question  [maybe_none] opts: inspection_id(30), license_(30), address(10) | suggested: -  want: none
+inspectorName            question  [close_call] opts: aka_name(70), dba_name(70), inspection_date(64) | suggested: -  want: none
+--- columns
+inspectionId             confident inspection_id (100)  want: inspection_id
+licenseNumber            confident license_ (65)  want: license_
+businessName             question  [close_call] opts: aka_name(50), dba_name(50) | suggested: -  want: dba_name or aka_name
+facilityType             confident facility_type (83)  want: facility_type
+riskCategory             confident risk (65)  want: risk
+inspectionDate           confident inspection_date (100)  want: inspection_date
+result                   confident results (63)  want: results
+streetAddress            confident address (63)  want: address
+zipCode                  confident zip (85)  want: zip
+latitude                 confident latitude (83)  want: latitude or location.latitude
+longitude                confident longitude (83)  want: longitude or location.longitude
+score                    no_source closest: address(17), aka_name(17), city(17)  want: none
+   note: Nothing in the samples fits score.
+inspectorName            question  [close_call] opts: aka_name(50), dba_name(50) | suggested: -  want: none
+
+===== trial3-cleveland-art: 20 records
+--- schema
+objectId                 confident id (87)  want: id
+accessionNumber          confident accession_number (90)  want: accession_number
+title                    confident title (90)  want: title
+creators[]               confident creators[] (81)  want: creators[]
+creators[].name          question  [maybe_none] opts: creators[].biography(30), creators[].birth_year(30), creators[].death_year(30) | suggested: -  want: creators[].description
+creators[].role          confident creators[].role (90)  want: creators[].role
+creators[].birthYear     confident creators[].birth_year (86)  want: creators[].birth_year
+yearStart                question  [maybe_none] opts: creation_date_earliest(30), creation_date_latest(30), accession_date(20) | suggested: -  want: creation_date_earliest or sortable_date
+yearEnd                  question  [maybe_none] opts: creation_date_earliest(30), creation_date_latest(30), accession_date(20) | suggested: -  want: creation_date_latest
+accessionDate            confident accession_date (100)  want: accession_date
+department               confident department (90)  want: department
+cultures[]               question  [low_score] opts: culture[](58), artists_tags[](30), creators[].biography(30) | suggested: culture[]  want: culture[]
+imageUrl                 question  [close_call] opts: images.print.url(90), images.web.url(90) | suggested: -  want: images.web.url or images.print.url
+pageUrl                  question  [close_call] opts: url(89), images.full.url(87) | suggested: -  want: url
+onView                   question  [thin] opts: on_loan(70), accession_date(0), accession_number(0) | suggested: on_loan  want: none
+--- example
+objectId                 confident id (87)  want: id
+accessionNumber          confident accession_number (90)  want: accession_number
+title                    confident title (90)  want: title
+creators[]               confident creators[] (81)  want: creators[]
+creators[].name          question  [maybe_none] opts: creators[].biography(30), creators[].birth_year(30), creators[].death_year(30) | suggested: -  want: creators[].description
+creators[].role          confident creators[].role (90)  want: creators[].role
+creators[].birthYear     confident creators[].birth_year (86)  want: creators[].birth_year
+yearStart                question  [maybe_none] opts: creation_date_earliest(30), creation_date_latest(30), accession_date(20) | suggested: -  want: creation_date_earliest or sortable_date
+yearEnd                  question  [maybe_none] opts: creation_date_earliest(30), creation_date_latest(30), accession_date(20) | suggested: -  want: creation_date_latest
+accessionDate            confident accession_date (100)  want: accession_date
+department               confident department (90)  want: department
+cultures[]               question  [low_score] opts: culture[](58), artists_tags[](30), creators[].biography(30) | suggested: culture[]  want: culture[]
+imageUrl                 question  [close_call] opts: images.print.url(90), images.web.url(90) | suggested: -  want: images.web.url or images.print.url
+pageUrl                  question  [close_call] opts: url(89), images.full.url(87) | suggested: -  want: url
+onView                   question  [thin] opts: on_loan(70), accession_date(0), accession_number(0) | suggested: on_loan  want: none
+--- columns
+objectId                 confident id (82)  want: id
+accessionNumber          confident accession_number (83)  want: accession_number
+title                    confident title (83)  want: title
+creators[]               question  [close_call] opts: creators[].id(43), creators[].role(43), creators[].weight(43) | suggested: -  want: creators[]
+creators[]               confident creators[] (78)  want: creators[]
+creators[].name          no_source closest: creators[].name_in_original_language(22), creators[].birth_year(17), creators[].death_year(17)  want: creators[].description
+   note: Nothing in the samples fits creators[].name.
+creators[].role          confident creators[].role (83)  want: creators[].role
+creators[].birthYear     confident creators[].birth_year (83)  want: creators[].birth_year
+yearStart                question  [maybe_none] opts: accession_date(30), updated_at(30), accession_number(17) | suggested: -  want: creation_date_earliest or sortable_date
+yearEnd                  question  [maybe_none] opts: accession_date(30), updated_at(30), accession_number(17) | suggested: -  want: creation_date_latest
+accessionDate            confident accession_date (100)  want: accession_date
+department               confident department (83)  want: department
+cultures[]               confident culture[] (63)  want: culture[]
+imageUrl                 question  [close_call] opts: images.print.url(83), images.web.url(83) | suggested: -  want: images.web.url or images.print.url
+pageUrl                  question  [close_call] opts: url(82), images.full.url(78) | suggested: url  want: url
+onView                   question  [thin] opts: on_loan(50), accession_date(17), accession_number(17) | suggested: on_loan  want: none
+
+===== trial3-f1-schedule: 24 records
+--- schema
+season                   confident season (86)  want: season
+round                    confident round (86)  want: round
+raceName                 confident raceName (90)  want: raceName
+circuitName              confident Circuit.circuitName (87)  want: Circuit.circuitName
+country                  confident Circuit.Location.country (83)  want: Circuit.Location.country
+city                     confident Circuit.Location.locality (78)  want: Circuit.Location.locality
+latitude                 confident Circuit.Location.lat (74)  want: Circuit.Location.lat
+raceDate                 question  [close_call] opts: date(89), Qualifying.date(89), FirstPractice.date(87) | suggested: -  want: date
+qualifyingDate           question  [close_call] opts: Qualifying.date(94), date(89), FirstPractice.date(87) | suggested: Qualifying.date  want: Qualifying.date
+raceTime                 question  [close_call] opts: Qualifying.time(79), time(79), FirstPractice.time(77) | suggested: -  want: time
+wikipediaUrl             question  [close_call] opts: Circuit.url(89), url(89) | suggested: -  want: url
+scheduledLaps            no_source closest: Circuit.circuitId(10), Circuit.circuitName(10), Circuit.Location.country(10)  want: none
+   note: Nothing in the samples fits scheduledLaps.
+trackLengthKm            question  [maybe_none] opts: Circuit.Location.lat(30), Circuit.Location.long(30), Circuit.circuitId(10) | suggested: -  want: none
+--- example
+season                   confident season (86)  want: season
+round                    confident round (86)  want: round
+raceName                 confident raceName (90)  want: raceName
+circuitName              confident Circuit.circuitName (87)  want: Circuit.circuitName
+country                  confident Circuit.Location.country (83)  want: Circuit.Location.country
+city                     confident Circuit.Location.locality (78)  want: Circuit.Location.locality
+latitude                 confident Circuit.Location.lat (74)  want: Circuit.Location.lat
+raceDate                 question  [close_call] opts: date(89), Qualifying.date(89), FirstPractice.date(87) | suggested: -  want: date
+qualifyingDate           question  [close_call] opts: Qualifying.date(94), date(89), FirstPractice.date(87) | suggested: Qualifying.date  want: Qualifying.date
+raceTime                 question  [close_call] opts: Qualifying.time(79), time(79), date(77) | suggested: -  want: time
+wikipediaUrl             question  [close_call] opts: Circuit.url(89), url(89) | suggested: -  want: url
+scheduledLaps            no_source closest: Circuit.circuitId(10), Circuit.circuitName(10), Circuit.Location.country(10)  want: none
+   note: Nothing in the samples fits scheduledLaps.
+trackLengthKm            question  [maybe_none] opts: Circuit.Location.lat(30), Circuit.Location.long(30), Circuit.circuitId(10) | suggested: -  want: none
+--- columns
+season                   confident season (83)  want: season
+round                    confident round (83)  want: round
+raceName                 confident raceName (83)  want: raceName
+circuitName              confident Circuit.circuitName (78)  want: Circuit.circuitName
+country                  confident Circuit.Location.country (72)  want: Circuit.Location.country
+city                     confident Circuit.Location.locality (63)  want: Circuit.Location.locality
+latitude                 confident Circuit.Location.lat (63)  want: Circuit.Location.lat
+raceDate                 question  [close_call] opts: date(82), Qualifying.date(82), FirstPractice.date(78) | suggested: -  want: date
+qualifyingDate           question  [close_call] opts: Qualifying.date(90), date(82) | suggested: Qualifying.date  want: Qualifying.date
+raceTime                 question  [close_call] opts: Qualifying.time(65), time(65), date(62) | suggested: -  want: time
+wikipediaUrl             question  [close_call] opts: Circuit.url(82), url(82) | suggested: -  want: url
+scheduledLaps            no_source closest: Circuit.circuitId(17), Circuit.circuitName(17), Circuit.Location.country(17)  want: none
+   note: Nothing in the samples fits scheduledLaps.
+trackLengthKm            no_source closest: Circuit.circuitId(17), Circuit.circuitName(17), Circuit.Location.country(17)  want: none
+   note: Nothing in the samples fits trackLengthKm.
+

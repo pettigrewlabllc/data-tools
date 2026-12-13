@@ -15,6 +15,9 @@
       "questions": 27,
       "questions_per_field": 0.56,
       "no_source_called": 4,
+      "no_source_wrong": 0,
+      "strict_precision_pct": 100,
+      "best_guess_right_when_offered": "10 of 11",
       "first_ranked_right_pct": 81.3
     },
     "example": {
@@ -26,6 +29,9 @@
       "questions": 27,
       "questions_per_field": 0.56,
       "no_source_called": 4,
+      "no_source_wrong": 0,
+      "strict_precision_pct": 100,
+      "best_guess_right_when_offered": "9 of 10",
       "first_ranked_right_pct": 81.3
     },
     "columns": {
@@ -37,6 +43,9 @@
       "questions": 20,
       "questions_per_field": 0.42,
       "no_source_called": 13,
+      "no_source_wrong": 7,
+      "strict_precision_pct": 75,
+      "best_guess_right_when_offered": "9 of 9",
       "first_ranked_right_pct": 75
     }
   },

@@ -1,0 +1,1817 @@
+{
+    "count": 7688,
+    "next": "https://ll.thespacedevs.com/2.2.0/launch/previous/?limit=15&mode=normal&offset=15",
+    "previous": null,
+    "results": [
+        {
+            "id": "8fca9e92-5fe8-405e-8713-a4c9ccff9c95",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/8fca9e92-5fe8-405e-8713-a4c9ccff9c95/",
+            "slug": "falcon-9-block-5-nrol-53",
+            "name": "Falcon 9 Block 5 | NROL-53",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-12-12T00:00:45Z",
+            "net": "2026-12-11T14:00:00Z",
+            "window_end": "2026-12-11T15:20:00Z",
+            "window_start": "2026-12-11T14:00:00Z",
+            "net_precision": {
+                "id": 0,
+                "name": "Second",
+                "abbrev": "SEC",
+                "description": "The T-0 is accurate to the second."
+            },
+            "probability": null,
+            "weather_concerns": null,
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 121,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/121/",
+                "name": "SpaceX",
+                "type": "Commercial"
+            },
+            "rocket": {
+                "id": 9311,
+                "configuration": {
+                    "id": 164,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/164/",
+                    "name": "Falcon 9",
+                    "family": "Falcon",
+                    "full_name": "Falcon 9 Block 5",
+                    "variant": "Block 5"
+                }
+            },
+            "mission": {
+                "id": 7910,
+                "name": "NROL-53",
+                "description": "Classified payload for the National Reconnaissance Office. It is suspected to be a next-generation radar imaging satellite based on the launch azimuth that shows it being launched to a retrograde orbit.",
+                "launch_designator": null,
+                "type": "Government/Top Secret",
+                "orbit": {
+                    "id": 25,
+                    "name": "Unknown",
+                    "abbrev": "N/A"
+                },
+                "agencies": [
+                    {
+                        "id": 181,
+                        "url": "https://ll.thespacedevs.com/2.2.0/agencies/181/",
+                        "name": "National Reconnaissance Office",
+                        "featured": false,
+                        "type": "Government",
+                        "country_code": "USA",
+                        "abbrev": "NRO",
+                        "description": "The National Reconnaissance Office (NRO) is a member of the United States Intelligence Community and an agency of the United States Department of Defense which designs, builds, launches, and operates the reconnaissance satellites of the U.S. federal government, and provides satellite intelligence to several government agencies, particularly signals intelligence (SIGINT) to the NSA, imagery intelligence (IMINT) to the NGA, and measurement and signature intelligence (MASINT) to the DIA.",
+                        "administrator": "Director: Christopher Scolese",
+                        "founding_year": "1961",
+                        "launchers": "",
+                        "spacecraft": "",
+                        "launch_library_url": null,
+                        "total_launch_count": 0,
+                        "consecutive_successful_launches": 0,
+                        "successful_launches": 0,
+                        "failed_launches": 0,
+                        "pending_launches": 0,
+                        "consecutive_successful_landings": 0,
+                        "successful_landings": 0,
+                        "failed_landings": 0,
+                        "attempted_landings": 0,
+                        "info_url": "https://www.nro.gov/",
+                        "wiki_url": "https://en.wikipedia.org/wiki/National_Reconnaissance_Office",
+                        "logo_url": null,
+                        "image_url": null,
+                        "nation_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/national2520reconnaissance2520office_nation_20240228092125.png"
+                    }
+                ],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 16,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/16/",
+                "agency_id": null,
+                "name": "Space Launch Complex 4E",
+                "description": "Space Launch Complex 4 East (SLC-4E) is a launch site at Vandenberg Space Force Base, California, U.S.\r\n\r\nThe pad was previously used by Atlas and Titan rockets between 1963 and 2005. The pad was built for use by Atlas-Agena rockets, but was later rebuilt to handle Titan rockets.",
+                "info_url": null,
+                "wiki_url": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_4#SLC-4E",
+                "map_url": "https://www.google.com/maps?q=34.632,-120.611",
+                "latitude": "34.632",
+                "longitude": "-120.611",
+                "location": {
+                    "id": 11,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/11/",
+                    "name": "Vandenberg SFB, CA, USA",
+                    "country_code": "USA",
+                    "description": "Vandenberg Space Force Base is a United States Space Force Base in Santa Barbara County, California. Established in 1941, Vandenberg Space Force Base is a space launch base, launching spacecraft from the Western Range, and also performs missile testing. The United States Space Force's Space Launch Delta 30 serves as the host delta for the base, equivalent to an Air Force air base wing. In addition to its military space launch mission, Vandenberg Space Force Base also hosts space launches for civil and commercial space entities, such as NASA and SpaceX.",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_11_20200803142416.jpg",
+                    "timezone_name": "America/Los_Angeles",
+                    "total_launch_count": 931,
+                    "total_landing_count": 40
+                },
+                "country_code": "USA",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_16_20200803143532.jpg",
+                "total_launch_count": 315,
+                "orbital_launch_attempt_count": 315
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/falcon_9_image_20230807133459.jpeg",
+            "infographic": null,
+            "program": [],
+            "orbital_launch_attempt_count": 7464,
+            "location_launch_attempt_count": 931,
+            "pad_launch_attempt_count": 315,
+            "agency_launch_attempt_count": 755,
+            "orbital_launch_attempt_count_year": 291,
+            "location_launch_attempt_count_year": 79,
+            "pad_launch_attempt_count_year": 77,
+            "agency_launch_attempt_count_year": 136,
+            "type": "normal"
+        },
+        {
+            "id": "a2987e9d-6996-4d39-a386-4de61b3f122d",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/a2987e9d-6996-4d39-a386-4de61b3f122d/",
+            "slug": "angara-12-kosmos-unknown-payload",
+            "name": "Angara 1.2 | Kosmos (Unknown Payload)",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-12-12T17:55:02Z",
+            "net": "2026-12-11T10:50:00Z",
+            "window_end": "2026-12-11T21:00:00Z",
+            "window_start": "2026-12-11T06:00:00Z",
+            "net_precision": {
+                "id": 1,
+                "name": "Minute",
+                "abbrev": "MIN",
+                "description": "The T-0 is accurate to the minute."
+            },
+            "probability": null,
+            "weather_concerns": null,
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 193,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/193/",
+                "name": "Russian Space Forces",
+                "type": "Government"
+            },
+            "rocket": {
+                "id": 9325,
+                "configuration": {
+                    "id": 136,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/136/",
+                    "name": "Angara 1.2",
+                    "family": "Angara",
+                    "full_name": "Angara 1.2",
+                    "variant": "1.2"
+                }
+            },
+            "mission": {
+                "id": 7925,
+                "name": "Kosmos (Unknown Payload)",
+                "description": "Classified satellite(s) for the Russian military.",
+                "launch_designator": null,
+                "type": "Government/Top Secret",
+                "orbit": {
+                    "id": 17,
+                    "name": "Sun-Synchronous Orbit",
+                    "abbrev": "SSO"
+                },
+                "agencies": [],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 42,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/42/",
+                "agency_id": 163,
+                "name": "35/1",
+                "description": null,
+                "info_url": null,
+                "wiki_url": "https://en.wikipedia.org/wiki/Plesetsk_Cosmodrome_Site_35",
+                "map_url": "https://www.google.com/maps?q=62.927319,40.574897",
+                "latitude": "62.927319",
+                "longitude": "40.574897",
+                "location": {
+                    "id": 6,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/6/",
+                    "name": "Plesetsk Cosmodrome, Russian Federation",
+                    "country_code": "RUS",
+                    "description": "Plesetsk Cosmodrome is a Russian spaceport located in Mirny, Arkhangelsk Oblast, about 800 km north of Moscow and approximately 200 km south of Arkhangelsk. Originally developed as an ICBM site for the R-7 missile, it also served for numerous satellite launches using the R-7 and other rockets. Its high latitude makes it useful only for certain types of launches, especially the Molniya orbits, so for much of the site's history it functioned as a secondary location, with most orbital launches taking place from Baikonur, in the Kazakh SSR. With the end of the Soviet Union, Baikonur became a foreign territory, and Kazakhstan charged $115 million usage fees annually. Consequently, Plesetsk has seen considerably more activity since the 2000s.",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_6_20200803142434.jpg",
+                    "timezone_name": "Europe/Moscow",
+                    "total_launch_count": 1691,
+                    "total_landing_count": 0
+                },
+                "country_code": "RUS",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_42_20200803143543.jpg",
+                "total_launch_count": 13,
+                "orbital_launch_attempt_count": 13
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/angara_1.2_-_ko_image_20261211062959.jpg",
+            "infographic": null,
+            "program": [],
+            "orbital_launch_attempt_count": 7463,
+            "location_launch_attempt_count": 1691,
+            "pad_launch_attempt_count": 13,
+            "agency_launch_attempt_count": 160,
+            "orbital_launch_attempt_count_year": 290,
+            "location_launch_attempt_count_year": 11,
+            "pad_launch_attempt_count_year": 2,
+            "agency_launch_attempt_count_year": 8,
+            "type": "normal"
+        },
+        {
+            "id": "4fa7ff46-0475-41a1-ab4b-3eeea7386f54",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/4fa7ff46-0475-41a1-ab4b-3eeea7386f54/",
+            "slug": "long-march-4b-gaofen-7-02",
+            "name": "Long March 4B | Gaofen 7-02",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-12-11T23:54:15Z",
+            "net": "2026-12-11T03:11:00Z",
+            "window_end": "2026-12-11T03:31:00Z",
+            "window_start": "2026-12-11T03:03:00Z",
+            "net_precision": {
+                "id": 1,
+                "name": "Minute",
+                "abbrev": "MIN",
+                "description": "The T-0 is accurate to the minute."
+            },
+            "probability": null,
+            "weather_concerns": null,
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 88,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/88/",
+                "name": "China Aerospace Science and Technology Corporation",
+                "type": "Government"
+            },
+            "rocket": {
+                "id": 9317,
+                "configuration": {
+                    "id": 10,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/10/",
+                    "name": "Long March 4B",
+                    "family": "Long March",
+                    "full_name": "Long March 4B",
+                    "variant": "B"
+                }
+            },
+            "mission": {
+                "id": 7916,
+                "name": "Gaofen 7-02",
+                "description": "Gaofen 7-02 is an optical satellite for mapping purposes for the National Administration of Surveying, Mapping, and Geoinformation of China (NASMG). It is similar to the earlier Gaofen 7.",
+                "launch_designator": null,
+                "type": "Earth Science",
+                "orbit": {
+                    "id": 17,
+                    "name": "Sun-Synchronous Orbit",
+                    "abbrev": "SSO"
+                },
+                "agencies": [],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 25,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/25/",
+                "agency_id": null,
+                "name": "Launch Complex 9",
+                "description": "",
+                "info_url": null,
+                "wiki_url": null,
+                "map_url": "https://www.google.com/maps?q=38.863128,111.589567",
+                "latitude": "38.863128",
+                "longitude": "111.589567",
+                "location": {
+                    "id": 19,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/19/",
+                    "name": "Taiyuan Satellite Launch Center, People's Republic of China",
+                    "country_code": "CHN",
+                    "description": "The Taiyuan Satellite Launch Center is a People's Republic of China space and defense launch facility. It is situated in Kelan County, Xinzhou, Shanxi Province and is the second of four launch sites having been founded in March 1966 and coming into full operation in 1968.",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_19_20200803142421.jpg",
+                    "timezone_name": "Asia/Shanghai",
+                    "total_launch_count": 167,
+                    "total_landing_count": 0
+                },
+                "country_code": "CHN",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_25_20200803143501.jpg",
+                "total_launch_count": 82,
+                "orbital_launch_attempt_count": 82
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/long_march_4b_l_image_20251209044050.jpeg",
+            "infographic": null,
+            "program": [],
+            "orbital_launch_attempt_count": 7462,
+            "location_launch_attempt_count": 167,
+            "pad_launch_attempt_count": 82,
+            "agency_launch_attempt_count": 632,
+            "orbital_launch_attempt_count_year": 289,
+            "location_launch_attempt_count_year": 18,
+            "pad_launch_attempt_count_year": 5,
+            "agency_launch_attempt_count_year": 62,
+            "type": "normal"
+        },
+        {
+            "id": "269aaac7-1875-4fd8-88df-dadfdea16c50",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/269aaac7-1875-4fd8-88df-dadfdea16c50/",
+            "slug": "long-march-4b-yaogan-56-22-to-27",
+            "name": "Long March 4B | Yaogan 56-22 to 27",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-12-11T12:08:11Z",
+            "net": "2026-12-09T23:27:00Z",
+            "window_end": "2026-12-09T23:41:00Z",
+            "window_start": "2026-12-09T23:19:00Z",
+            "net_precision": {
+                "id": 1,
+                "name": "Minute",
+                "abbrev": "MIN",
+                "description": "The T-0 is accurate to the minute."
+            },
+            "probability": null,
+            "weather_concerns": null,
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 88,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/88/",
+                "name": "China Aerospace Science and Technology Corporation",
+                "type": "Government"
+            },
+            "rocket": {
+                "id": 9315,
+                "configuration": {
+                    "id": 10,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/10/",
+                    "name": "Long March 4B",
+                    "family": "Long March",
+                    "full_name": "Long March 4B",
+                    "variant": "B"
+                }
+            },
+            "mission": {
+                "id": 7914,
+                "name": "Yaogan 56-22 to 27",
+                "description": "6 Chinese military \u201cremote sensing\u201d satellite of unknown purposes.",
+                "launch_designator": null,
+                "type": "Government/Top Secret",
+                "orbit": {
+                    "id": 8,
+                    "name": "Low Earth Orbit",
+                    "abbrev": "LEO"
+                },
+                "agencies": [],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 22,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/22/",
+                "agency_id": null,
+                "name": "Launch Area 94 (SLS-2 / 603)",
+                "description": "",
+                "info_url": null,
+                "wiki_url": "https://en.wikipedia.org/wiki/Jiuquan_Launch_Area_4",
+                "map_url": "https://www.google.com/maps?q=40.960482,100.298059",
+                "latitude": "40.960482",
+                "longitude": "100.298059",
+                "location": {
+                    "id": 17,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/17/",
+                    "name": "Jiuquan Satellite Launch Center, People's Republic of China",
+                    "country_code": "CHN",
+                    "description": "Jiuquan Satellite Launch Center is a Chinese spaceport located between the Ejin, Alxa, Inner Mongolia and Hangtian Town, Jinta County, Jiuquan, Gansu Province. It is part of the Dongfeng Aerospace City (Base 10).",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_17_20200803142429.jpg",
+                    "timezone_name": "Asia/Shanghai",
+                    "total_launch_count": 306,
+                    "total_landing_count": 3
+                },
+                "country_code": "CHN",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_22_20200803143437.jpg",
+                "total_launch_count": 141,
+                "orbital_launch_attempt_count": 141
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/long_march_4b_l_image_20251209044050.jpeg",
+            "infographic": null,
+            "program": [],
+            "orbital_launch_attempt_count": 7461,
+            "location_launch_attempt_count": 306,
+            "pad_launch_attempt_count": 141,
+            "agency_launch_attempt_count": 631,
+            "orbital_launch_attempt_count_year": 288,
+            "location_launch_attempt_count_year": 33,
+            "pad_launch_attempt_count_year": 9,
+            "agency_launch_attempt_count_year": 61,
+            "type": "normal"
+        },
+        {
+            "id": "b0dc988c-ea4a-423f-81b6-6b0fbe7cc17c",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/b0dc988c-ea4a-423f-81b6-6b0fbe7cc17c/",
+            "slug": "falcon-9-block-5-oneweb-21",
+            "name": "Falcon 9 Block 5 | OneWeb 21",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-12-08T02:30:14Z",
+            "net": "2026-12-07T15:50:00Z",
+            "window_end": "2026-12-07T15:50:00Z",
+            "window_start": "2026-12-07T15:50:00Z",
+            "net_precision": {
+                "id": 1,
+                "name": "Minute",
+                "abbrev": "MIN",
+                "description": "The T-0 is accurate to the minute."
+            },
+            "probability": null,
+            "weather_concerns": null,
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 121,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/121/",
+                "name": "SpaceX",
+                "type": "Commercial"
+            },
+            "rocket": {
+                "id": 9266,
+                "configuration": {
+                    "id": 164,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/164/",
+                    "name": "Falcon 9",
+                    "family": "Falcon",
+                    "full_name": "Falcon 9 Block 5",
+                    "variant": "Block 5"
+                }
+            },
+            "mission": {
+                "id": 7865,
+                "name": "OneWeb 21",
+                "description": "A batch of 32 satellites for the OneWeb satellite constellation, which is intended to provide global Internet broadband service for individual consumers. The constellation is planned to have around 648 microsatellites (of which 60 are spares), around 150 kg each, operating in Ku-band from low Earth orbit.",
+                "launch_designator": null,
+                "type": "Communications",
+                "orbit": {
+                    "id": 13,
+                    "name": "Polar Orbit",
+                    "abbrev": "PO"
+                },
+                "agencies": [
+                    {
+                        "id": 1081,
+                        "url": "https://ll.thespacedevs.com/2.2.0/agencies/1081/",
+                        "name": "Eutelsat OneWeb",
+                        "featured": false,
+                        "type": "Commercial",
+                        "country_code": "GBR",
+                        "abbrev": "OneWeb",
+                        "description": "Eutelsat OneWeb is a subsidiary of Eutelsat Group providing broadband satellite Internet services in low Earth orbit (LEO). The company is headquartered in London, and has offices in Virginia, US and a satellite manufacturing facility in Florida \u2013 Airbus OneWeb Satellites \u2013 that is a joint venture with Airbus Defence and Space.",
+                        "administrator": "CEO: Eva Berneke",
+                        "founding_year": "2012",
+                        "launchers": "",
+                        "spacecraft": "OneWeb Internet",
+                        "launch_library_url": null,
+                        "total_launch_count": 0,
+                        "consecutive_successful_launches": 0,
+                        "successful_launches": 0,
+                        "failed_launches": 0,
+                        "pending_launches": 0,
+                        "consecutive_successful_landings": 0,
+                        "successful_landings": 0,
+                        "failed_landings": 0,
+                        "attempted_landings": 0,
+                        "info_url": "https://www.oneweb.net/",
+                        "wiki_url": "https://en.wikipedia.org/wiki/Eutelsat_OneWeb",
+                        "logo_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/eutelsat2520oneweb_logo_20231228160405.png",
+                        "image_url": null,
+                        "nation_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/eutelsat2520oneweb_nation_20231228160405.jpg"
+                    }
+                ],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 16,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/16/",
+                "agency_id": null,
+                "name": "Space Launch Complex 4E",
+                "description": "Space Launch Complex 4 East (SLC-4E) is a launch site at Vandenberg Space Force Base, California, U.S.\r\n\r\nThe pad was previously used by Atlas and Titan rockets between 1963 and 2005. The pad was built for use by Atlas-Agena rockets, but was later rebuilt to handle Titan rockets.",
+                "info_url": null,
+                "wiki_url": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_4#SLC-4E",
+                "map_url": "https://www.google.com/maps?q=34.632,-120.611",
+                "latitude": "34.632",
+                "longitude": "-120.611",
+                "location": {
+                    "id": 11,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/11/",
+                    "name": "Vandenberg SFB, CA, USA",
+                    "country_code": "USA",
+                    "description": "Vandenberg Space Force Base is a United States Space Force Base in Santa Barbara County, California. Established in 1941, Vandenberg Space Force Base is a space launch base, launching spacecraft from the Western Range, and also performs missile testing. The United States Space Force's Space Launch Delta 30 serves as the host delta for the base, equivalent to an Air Force air base wing. In addition to its military space launch mission, Vandenberg Space Force Base also hosts space launches for civil and commercial space entities, such as NASA and SpaceX.",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_11_20200803142416.jpg",
+                    "timezone_name": "America/Los_Angeles",
+                    "total_launch_count": 931,
+                    "total_landing_count": 40
+                },
+                "country_code": "USA",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_16_20200803143532.jpg",
+                "total_launch_count": 315,
+                "orbital_launch_attempt_count": 315
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/falcon_9_liftof_image_20241020164113.jpeg",
+            "infographic": null,
+            "program": [
+                {
+                    "id": 26,
+                    "url": "https://ll.thespacedevs.com/2.2.0/program/26/",
+                    "name": "OneWeb",
+                    "description": "Satellite constellation in low Earth orbit that can provide high-speed broadband internet to rural and isolated areas.",
+                    "agencies": [
+                        {
+                            "id": 1081,
+                            "url": "https://ll.thespacedevs.com/2.2.0/agencies/1081/",
+                            "name": "Eutelsat OneWeb",
+                            "type": "Commercial"
+                        }
+                    ],
+                    "image_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/oneweb_program_20231228155842.jpeg",
+                    "start_date": "2019-02-27T21:37:00Z",
+                    "end_date": null,
+                    "info_url": "https://oneweb.net/",
+                    "wiki_url": "https://en.wikipedia.org/wiki/Eutelsat_OneWeb",
+                    "mission_patches": [],
+                    "type": {
+                        "id": 3,
+                        "name": "Communication Constellation"
+                    }
+                }
+            ],
+            "orbital_launch_attempt_count": 7460,
+            "location_launch_attempt_count": 930,
+            "pad_launch_attempt_count": 314,
+            "agency_launch_attempt_count": 754,
+            "orbital_launch_attempt_count_year": 287,
+            "location_launch_attempt_count_year": 78,
+            "pad_launch_attempt_count_year": 76,
+            "agency_launch_attempt_count_year": 135,
+            "type": "normal"
+        },
+        {
+            "id": "5591cfa3-6336-41ab-a37a-7c57aa28ab5f",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/5591cfa3-6336-41ab-a37a-7c57aa28ab5f/",
+            "slug": "falcon-9-block-5-nrol-132",
+            "name": "Falcon 9 Block 5 | NROL-132",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-12-06T00:39:20Z",
+            "net": "2026-12-05T21:00:00Z",
+            "window_end": "2026-12-05T23:48:00Z",
+            "window_start": "2026-12-05T19:48:00Z",
+            "net_precision": {
+                "id": 1,
+                "name": "Minute",
+                "abbrev": "MIN",
+                "description": "The T-0 is accurate to the minute."
+            },
+            "probability": null,
+            "weather_concerns": null,
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 121,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/121/",
+                "name": "SpaceX",
+                "type": "Commercial"
+            },
+            "rocket": {
+                "id": 9309,
+                "configuration": {
+                    "id": 164,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/164/",
+                    "name": "Falcon 9",
+                    "family": "Falcon",
+                    "full_name": "Falcon 9 Block 5",
+                    "variant": "Block 5"
+                }
+            },
+            "mission": {
+                "id": 7908,
+                "name": "NROL-132",
+                "description": "Sixteenth batch of satellites for a reconnaissance satellite constellation built by SpaceX and Northrop Grumman for the National Reconnaissance Office to provide imaging and other reconnaissance capabilities.",
+                "launch_designator": null,
+                "type": "Government/Top Secret",
+                "orbit": {
+                    "id": 8,
+                    "name": "Low Earth Orbit",
+                    "abbrev": "LEO"
+                },
+                "agencies": [
+                    {
+                        "id": 181,
+                        "url": "https://ll.thespacedevs.com/2.2.0/agencies/181/",
+                        "name": "National Reconnaissance Office",
+                        "featured": false,
+                        "type": "Government",
+                        "country_code": "USA",
+                        "abbrev": "NRO",
+                        "description": "The National Reconnaissance Office (NRO) is a member of the United States Intelligence Community and an agency of the United States Department of Defense which designs, builds, launches, and operates the reconnaissance satellites of the U.S. federal government, and provides satellite intelligence to several government agencies, particularly signals intelligence (SIGINT) to the NSA, imagery intelligence (IMINT) to the NGA, and measurement and signature intelligence (MASINT) to the DIA.",
+                        "administrator": "Director: Christopher Scolese",
+                        "founding_year": "1961",
+                        "launchers": "",
+                        "spacecraft": "",
+                        "launch_library_url": null,
+                        "total_launch_count": 0,
+                        "consecutive_successful_launches": 0,
+                        "successful_launches": 0,
+                        "failed_launches": 0,
+                        "pending_launches": 0,
+                        "consecutive_successful_landings": 0,
+                        "successful_landings": 0,
+                        "failed_landings": 0,
+                        "attempted_landings": 0,
+                        "info_url": "https://www.nro.gov/",
+                        "wiki_url": "https://en.wikipedia.org/wiki/National_Reconnaissance_Office",
+                        "logo_url": null,
+                        "image_url": null,
+                        "nation_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/national2520reconnaissance2520office_nation_20240228092125.png"
+                    }
+                ],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 16,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/16/",
+                "agency_id": null,
+                "name": "Space Launch Complex 4E",
+                "description": "Space Launch Complex 4 East (SLC-4E) is a launch site at Vandenberg Space Force Base, California, U.S.\r\n\r\nThe pad was previously used by Atlas and Titan rockets between 1963 and 2005. The pad was built for use by Atlas-Agena rockets, but was later rebuilt to handle Titan rockets.",
+                "info_url": null,
+                "wiki_url": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_4#SLC-4E",
+                "map_url": "https://www.google.com/maps?q=34.632,-120.611",
+                "latitude": "34.632",
+                "longitude": "-120.611",
+                "location": {
+                    "id": 11,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/11/",
+                    "name": "Vandenberg SFB, CA, USA",
+                    "country_code": "USA",
+                    "description": "Vandenberg Space Force Base is a United States Space Force Base in Santa Barbara County, California. Established in 1941, Vandenberg Space Force Base is a space launch base, launching spacecraft from the Western Range, and also performs missile testing. The United States Space Force's Space Launch Delta 30 serves as the host delta for the base, equivalent to an Air Force air base wing. In addition to its military space launch mission, Vandenberg Space Force Base also hosts space launches for civil and commercial space entities, such as NASA and SpaceX.",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_11_20200803142416.jpg",
+                    "timezone_name": "America/Los_Angeles",
+                    "total_launch_count": 931,
+                    "total_landing_count": 40
+                },
+                "country_code": "USA",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_16_20200803143532.jpg",
+                "total_launch_count": 315,
+                "orbital_launch_attempt_count": 315
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/falcon_9_on_slc_image_20261205204358.jpg",
+            "infographic": null,
+            "program": [],
+            "orbital_launch_attempt_count": 7459,
+            "location_launch_attempt_count": 929,
+            "pad_launch_attempt_count": 313,
+            "agency_launch_attempt_count": 753,
+            "orbital_launch_attempt_count_year": 286,
+            "location_launch_attempt_count_year": 77,
+            "pad_launch_attempt_count_year": 75,
+            "agency_launch_attempt_count_year": 134,
+            "type": "normal"
+        },
+        {
+            "id": "8bf5f61e-a7e1-41e6-aede-7b87e4beebab",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/8bf5f61e-a7e1-41e6-aede-7b87e4beebab/",
+            "slug": "falcon-9-block-5-chorus",
+            "name": "Falcon 9 Block 5 | CHORUS",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-12-05T02:48:27Z",
+            "net": "2026-12-04T12:55:00Z",
+            "window_end": "2026-12-04T13:24:00Z",
+            "window_start": "2026-12-04T12:55:00Z",
+            "net_precision": {
+                "id": 1,
+                "name": "Minute",
+                "abbrev": "MIN",
+                "description": "The T-0 is accurate to the minute."
+            },
+            "probability": 85,
+            "weather_concerns": "Cumulus Cloud Rule",
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 121,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/121/",
+                "name": "SpaceX",
+                "type": "Commercial"
+            },
+            "rocket": {
+                "id": 8100,
+                "configuration": {
+                    "id": 164,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/164/",
+                    "name": "Falcon 9",
+                    "family": "Falcon",
+                    "full_name": "Falcon 9 Block 5",
+                    "variant": "Block 5"
+                }
+            },
+            "mission": {
+                "id": 6657,
+                "name": "CHORUS",
+                "description": "CHORUS is MDA's next generation Earth observation constellation, consisting of 2 radar satellites (C-band SAR and X-band SAR), in a 53.5 degree 600 km altitude LEO, with the X-band trailing the C-band by 60 minutes. A collaborative multi-sensor constellation, CHORUS will bring together diverse and unique imagery and data sources and provide a new level of near real-time insight and innovative Earth observation services. Operating in a unique mid-inclination orbit, CHORUS will be able to image day or night, regardless of weather conditions, with daily access of up to 95% of the coverage area. From an industry-leading 700km-wide imaging swath down to sub-metre high resolution, CHORUS will provide the most extensive and unrivaled Earth observation radar imaging capacity available on the market in a single mission.\r\n\r\nAlso on board this mission are 2 satellites from ICEYE and PECCY.",
+                "launch_designator": null,
+                "type": "Earth Science",
+                "orbit": {
+                    "id": 8,
+                    "name": "Low Earth Orbit",
+                    "abbrev": "LEO"
+                },
+                "agencies": [],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 80,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/80/",
+                "agency_id": 121,
+                "name": "Space Launch Complex 40",
+                "description": "",
+                "info_url": null,
+                "wiki_url": "https://en.wikipedia.org/wiki/Cape_Canaveral_Air_Force_Station_Space_Launch_Complex_40",
+                "map_url": "https://www.google.com/maps?q=28.56194122,-80.57735736",
+                "latitude": "28.56194122",
+                "longitude": "-80.57735736",
+                "location": {
+                    "id": 12,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/12/",
+                    "name": "Cape Canaveral SFS, FL, USA",
+                    "country_code": "USA",
+                    "description": "Cape Canaveral Space Force Station (CCSFS) is an installation of the United States Space Force's Space Launch Delta 45, located on Cape Canaveral in Brevard County, Florida.",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_12_20200803142519.jpg",
+                    "timezone_name": "America/New_York",
+                    "total_launch_count": 1135,
+                    "total_landing_count": 85
+                },
+                "country_code": "USA",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_80_20200803143323.jpg",
+                "total_launch_count": 406,
+                "orbital_launch_attempt_count": 406
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/falcon_9_image_20230807133459.jpeg",
+            "infographic": null,
+            "program": [],
+            "orbital_launch_attempt_count": 7458,
+            "location_launch_attempt_count": 1135,
+            "pad_launch_attempt_count": 406,
+            "agency_launch_attempt_count": 752,
+            "orbital_launch_attempt_count_year": 285,
+            "location_launch_attempt_count_year": 59,
+            "pad_launch_attempt_count_year": 52,
+            "agency_launch_attempt_count_year": 133,
+            "type": "normal"
+        },
+        {
+            "id": "a7943bb6-c5b4-4c16-b2c1-b2fc1dbae9ef",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/a7943bb6-c5b4-4c16-b2c1-b2fc1dbae9ef/",
+            "slug": "soyuz-21b-16-x-rassvet-3-3",
+            "name": "Soyuz 2.1b | 16 x Rassvet-3",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-12-10T13:04:09Z",
+            "net": "2026-12-03T03:22:00Z",
+            "window_end": "2026-12-03T03:22:00Z",
+            "window_start": "2026-12-03T03:22:00Z",
+            "net_precision": {
+                "id": 1,
+                "name": "Minute",
+                "abbrev": "MIN",
+                "description": "The T-0 is accurate to the minute."
+            },
+            "probability": null,
+            "weather_concerns": null,
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 63,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/63/",
+                "name": "Russian Federal Space Agency (ROSCOSMOS)",
+                "type": "Government"
+            },
+            "rocket": {
+                "id": 9313,
+                "configuration": {
+                    "id": 15,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/15/",
+                    "name": "Soyuz 2.1b",
+                    "family": "Soyuz",
+                    "full_name": "Soyuz 2.1b",
+                    "variant": ""
+                }
+            },
+            "mission": {
+                "id": 7912,
+                "name": "16 x Rassvet-3",
+                "description": "Note: Payload identities uncertain.\r\n\r\nBatch of 16 Rassvet-3 Low Earth Orbit communication satellites for the Russian Byuro-1440 (Bureau 1440) constellation for broadband high-speed internet access in Russia.",
+                "launch_designator": null,
+                "type": "Communications",
+                "orbit": {
+                    "id": 13,
+                    "name": "Polar Orbit",
+                    "abbrev": "PO"
+                },
+                "agencies": [],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 85,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/85/",
+                "agency_id": 163,
+                "name": "43/4 (43R)",
+                "description": "",
+                "info_url": null,
+                "wiki_url": null,
+                "map_url": "https://www.google.com/maps?q=62.92883,40.457098",
+                "latitude": "62.92883",
+                "longitude": "40.457098",
+                "location": {
+                    "id": 6,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/6/",
+                    "name": "Plesetsk Cosmodrome, Russian Federation",
+                    "country_code": "RUS",
+                    "description": "Plesetsk Cosmodrome is a Russian spaceport located in Mirny, Arkhangelsk Oblast, about 800 km north of Moscow and approximately 200 km south of Arkhangelsk. Originally developed as an ICBM site for the R-7 missile, it also served for numerous satellite launches using the R-7 and other rockets. Its high latitude makes it useful only for certain types of launches, especially the Molniya orbits, so for much of the site's history it functioned as a secondary location, with most orbital launches taking place from Baikonur, in the Kazakh SSR. With the end of the Soviet Union, Baikonur became a foreign territory, and Kazakhstan charged $115 million usage fees annually. Consequently, Plesetsk has seen considerably more activity since the 2000s.",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_6_20200803142434.jpg",
+                    "timezone_name": "Europe/Moscow",
+                    "total_launch_count": 1691,
+                    "total_landing_count": 0
+                },
+                "country_code": "RUS",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_85_20200803143554.jpg",
+                "total_launch_count": 330,
+                "orbital_launch_attempt_count": 330
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/soyuz_2.1b_image_20230802085331.jpg",
+            "infographic": null,
+            "program": [],
+            "orbital_launch_attempt_count": 7457,
+            "location_launch_attempt_count": 1690,
+            "pad_launch_attempt_count": 330,
+            "agency_launch_attempt_count": 347,
+            "orbital_launch_attempt_count_year": 284,
+            "location_launch_attempt_count_year": 10,
+            "pad_launch_attempt_count_year": 5,
+            "agency_launch_attempt_count_year": 9,
+            "type": "normal"
+        },
+        {
+            "id": "e2523821-9760-4cb4-ad1f-7ce2e30419bd",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/e2523821-9760-4cb4-ad1f-7ce2e30419bd/",
+            "slug": "kuaizhou-11-dear-6-dear-11",
+            "name": "Kuaizhou 11 | DEAR-6 & DEAR-11",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-12-03T01:05:12Z",
+            "net": "2026-12-02T11:56:00Z",
+            "window_end": "2026-12-02T12:33:00Z",
+            "window_start": "2026-12-02T11:48:00Z",
+            "net_precision": {
+                "id": 1,
+                "name": "Minute",
+                "abbrev": "MIN",
+                "description": "The T-0 is accurate to the minute."
+            },
+            "probability": null,
+            "weather_concerns": null,
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 194,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/194/",
+                "name": "ExPace",
+                "type": "Commercial"
+            },
+            "rocket": {
+                "id": 9297,
+                "configuration": {
+                    "id": 194,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/194/",
+                    "name": "Kuaizhou 11",
+                    "family": "Kuaizhou",
+                    "full_name": "Kuaizhou 11",
+                    "variant": "11"
+                }
+            },
+            "mission": {
+                "id": 7896,
+                "name": "DEAR-6 & DEAR-11",
+                "description": "2 commercial experiments hoisting spacecraft developed and operated by Chinese company AZSPACE. DEAR-11 carries an additional experiment return capsule for returning payload back to Earth.",
+                "launch_designator": null,
+                "type": "Technology",
+                "orbit": {
+                    "id": 8,
+                    "name": "Low Earth Orbit",
+                    "abbrev": "LEO"
+                },
+                "agencies": [],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 21,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/21/",
+                "agency_id": null,
+                "name": "Launch Area 95A",
+                "description": "",
+                "info_url": null,
+                "wiki_url": "https://en.wikipedia.org/wiki/Jiuquan_Satellite_Launch_Center",
+                "map_url": "https://www.google.com/maps?q=40.969117,100.343333",
+                "latitude": "40.969117",
+                "longitude": "100.343333",
+                "location": {
+                    "id": 17,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/17/",
+                    "name": "Jiuquan Satellite Launch Center, People's Republic of China",
+                    "country_code": "CHN",
+                    "description": "Jiuquan Satellite Launch Center is a Chinese spaceport located between the Ejin, Alxa, Inner Mongolia and Hangtian Town, Jinta County, Jiuquan, Gansu Province. It is part of the Dongfeng Aerospace City (Base 10).",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_17_20200803142429.jpg",
+                    "timezone_name": "Asia/Shanghai",
+                    "total_launch_count": 306,
+                    "total_landing_count": 3
+                },
+                "country_code": "CHN",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_21_20200803143253.jpg",
+                "total_launch_count": 70,
+                "orbital_launch_attempt_count": 70
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/kuaizhou_11_lif_image_20240520155835.jpg",
+            "infographic": null,
+            "program": [],
+            "orbital_launch_attempt_count": 7456,
+            "location_launch_attempt_count": 305,
+            "pad_launch_attempt_count": 70,
+            "agency_launch_attempt_count": 36,
+            "orbital_launch_attempt_count_year": 283,
+            "location_launch_attempt_count_year": 32,
+            "pad_launch_attempt_count_year": 6,
+            "agency_launch_attempt_count_year": 4,
+            "type": "normal"
+        },
+        {
+            "id": "8b46d360-6b3b-423f-9036-d5568e485624",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/8b46d360-6b3b-423f-9036-d5568e485624/",
+            "slug": "kinetica-1-tiangang-group-01",
+            "name": "Kinetica 1 | Tiangang Group 01",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-12-02T01:28:31Z",
+            "net": "2026-12-01T01:49:00Z",
+            "window_end": "2026-12-01T02:03:00Z",
+            "window_start": "2026-12-01T01:38:00Z",
+            "net_precision": {
+                "id": 1,
+                "name": "Minute",
+                "abbrev": "MIN",
+                "description": "The T-0 is accurate to the minute."
+            },
+            "probability": null,
+            "weather_concerns": null,
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 1040,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/1040/",
+                "name": "CAS Space",
+                "type": "Commercial"
+            },
+            "rocket": {
+                "id": 9304,
+                "configuration": {
+                    "id": 483,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/483/",
+                    "name": "Kinetica 1",
+                    "family": "",
+                    "full_name": "Kinetica 1",
+                    "variant": ""
+                }
+            },
+            "mission": {
+                "id": 7903,
+                "name": "Tiangang Group 01",
+                "description": "3 navigation signal augmentation satellites by Huoyan Location Digital Intelligence Technology Service Co., Ltd. and MinoSpace using Low Earth orbit Positioning, Navigation and Timing (LEO-PNT) technology.",
+                "launch_designator": null,
+                "type": "Navigation",
+                "orbit": {
+                    "id": 17,
+                    "name": "Sun-Synchronous Orbit",
+                    "abbrev": "SSO"
+                },
+                "agencies": [],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 259,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/259/",
+                "agency_id": 88,
+                "name": "South China Sea (launch location 4)",
+                "description": "",
+                "info_url": null,
+                "wiki_url": null,
+                "map_url": "https://www.google.com/maps?q=21.133333%2C112.683333",
+                "latitude": "21.133333",
+                "longitude": "112.683333",
+                "location": {
+                    "id": 185,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/185/",
+                    "name": "Haiyang Oriental Spaceport",
+                    "country_code": "CHN",
+                    "description": "Chinese orbital launch vehicle launches supporting sea port located at Haiyang, Shandong Province, with dedicated piers and rocket/payload processing facilities for Chinese launch vehicles\u2019 sea launches, and (as part of its expansion project) land based launch pads on artificial islands for various test vehicles and launch vehicles of private and government launch services providers.\r\n\r\nIn operation as a remote base of Taiyuan Satellite Launch Center since 2019.",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_haiyang_oriental_spaceport_20251128181322.jpg",
+                    "timezone_name": "Asia/Shanghai",
+                    "total_launch_count": 30,
+                    "total_landing_count": 0
+                },
+                "country_code": "CHN",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_south_china_sea_2528launch_location_42529_20261123153802.jpg",
+                "total_launch_count": 1,
+                "orbital_launch_attempt_count": 1
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/zhongke-1a_image_20220912002218.png",
+            "infographic": null,
+            "program": [],
+            "orbital_launch_attempt_count": 7455,
+            "location_launch_attempt_count": 30,
+            "pad_launch_attempt_count": 1,
+            "agency_launch_attempt_count": 19,
+            "orbital_launch_attempt_count_year": 282,
+            "location_launch_attempt_count_year": 9,
+            "pad_launch_attempt_count_year": 1,
+            "agency_launch_attempt_count_year": 8,
+            "type": "normal"
+        },
+        {
+            "id": "b0d27def-0a88-44c3-a947-1fd5b8503e2c",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/b0d27def-0a88-44c3-a947-1fd5b8503e2c/",
+            "slug": "falcon-9-block-5-ussf-380",
+            "name": "Falcon 9 Block 5 | USSF-380",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-12-02T20:07:29Z",
+            "net": "2026-11-30T04:22:05Z",
+            "window_end": "2026-11-30T06:26:00Z",
+            "window_start": "2026-11-30T02:26:00Z",
+            "net_precision": {
+                "id": 0,
+                "name": "Second",
+                "abbrev": "SEC",
+                "description": "The T-0 is accurate to the second."
+            },
+            "probability": null,
+            "weather_concerns": null,
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 121,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/121/",
+                "name": "SpaceX",
+                "type": "Commercial"
+            },
+            "rocket": {
+                "id": 9302,
+                "configuration": {
+                    "id": 164,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/164/",
+                    "name": "Falcon 9",
+                    "family": "Falcon",
+                    "full_name": "Falcon 9 Block 5",
+                    "variant": "Block 5"
+                }
+            },
+            "mission": {
+                "id": 7901,
+                "name": "USSF-380",
+                "description": "A classified mission for the United States Space Force, with a batch of Starshield satellites for the SDN Backbone program.\r\n\r\nThe Space Data Network Backbone (SDN Backbone) is a proliferated LEO satellite constellation which functions as an integrated communication network, providing robust, resilient, high-capacity, and low-latency data transport for the Joint Force. The SDN Backbone works alongside the Space Development Agency\u2019s (SDA) Transport Layer and will be responsible for high throughput, low latency data backhaul. Together, these systems will form a unified and open architecture to provide critical data transport for current and future Department of War missions.",
+                "launch_designator": null,
+                "type": "Government/Top Secret",
+                "orbit": {
+                    "id": 8,
+                    "name": "Low Earth Orbit",
+                    "abbrev": "LEO"
+                },
+                "agencies": [
+                    {
+                        "id": 1041,
+                        "url": "https://ll.thespacedevs.com/2.2.0/agencies/1041/",
+                        "name": "United States Space Force",
+                        "featured": false,
+                        "type": "Government",
+                        "country_code": "USA",
+                        "abbrev": "USSF",
+                        "description": "The United States Space Force (USSF) is the space service branch of the U.S. Armed Forces, one of the eight U.S. uniformed services.",
+                        "administrator": "Chief of Space Operations: Gen. Douglas Schiess",
+                        "founding_year": "2019",
+                        "launchers": "",
+                        "spacecraft": "",
+                        "launch_library_url": null,
+                        "total_launch_count": 0,
+                        "consecutive_successful_launches": 0,
+                        "successful_launches": 0,
+                        "failed_launches": 0,
+                        "pending_launches": 0,
+                        "consecutive_successful_landings": 0,
+                        "successful_landings": 0,
+                        "failed_landings": 0,
+                        "attempted_landings": 0,
+                        "info_url": "https://www.spaceforce.mil/",
+                        "wiki_url": "https://en.wikipedia.org/wiki/United_States_Space_Force",
+                        "logo_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/united2520states2520space2520force_logo_20221102113048.png",
+                        "image_url": null,
+                        "nation_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/united_states_s_image_20250916065613.jpg"
+                    }
+                ],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 16,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/16/",
+                "agency_id": null,
+                "name": "Space Launch Complex 4E",
+                "description": "Space Launch Complex 4 East (SLC-4E) is a launch site at Vandenberg Space Force Base, California, U.S.\r\n\r\nThe pad was previously used by Atlas and Titan rockets between 1963 and 2005. The pad was built for use by Atlas-Agena rockets, but was later rebuilt to handle Titan rockets.",
+                "info_url": null,
+                "wiki_url": "https://en.wikipedia.org/wiki/Vandenberg_Space_Launch_Complex_4#SLC-4E",
+                "map_url": "https://www.google.com/maps?q=34.632,-120.611",
+                "latitude": "34.632",
+                "longitude": "-120.611",
+                "location": {
+                    "id": 11,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/11/",
+                    "name": "Vandenberg SFB, CA, USA",
+                    "country_code": "USA",
+                    "description": "Vandenberg Space Force Base is a United States Space Force Base in Santa Barbara County, California. Established in 1941, Vandenberg Space Force Base is a space launch base, launching spacecraft from the Western Range, and also performs missile testing. The United States Space Force's Space Launch Delta 30 serves as the host delta for the base, equivalent to an Air Force air base wing. In addition to its military space launch mission, Vandenberg Space Force Base also hosts space launches for civil and commercial space entities, such as NASA and SpaceX.",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_11_20200803142416.jpg",
+                    "timezone_name": "America/Los_Angeles",
+                    "total_launch_count": 931,
+                    "total_landing_count": 40
+                },
+                "country_code": "USA",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_16_20200803143532.jpg",
+                "total_launch_count": 315,
+                "orbital_launch_attempt_count": 315
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/falcon_9_liftof_image_20260816171423.jpg",
+            "infographic": null,
+            "program": [],
+            "orbital_launch_attempt_count": 7454,
+            "location_launch_attempt_count": 928,
+            "pad_launch_attempt_count": 312,
+            "agency_launch_attempt_count": 751,
+            "orbital_launch_attempt_count_year": 281,
+            "location_launch_attempt_count_year": 76,
+            "pad_launch_attempt_count_year": 74,
+            "agency_launch_attempt_count_year": 132,
+            "type": "normal"
+        },
+        {
+            "id": "d74afbc7-0de5-491c-be05-4e9c31f736ac",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/d74afbc7-0de5-491c-be05-4e9c31f736ac/",
+            "slug": "falcon-9-block-5-cygnus-crs-2-ng-25-ss-james-jim-a",
+            "name": "Falcon 9 Block 5 | Cygnus CRS-2 NG-25 (S.S. James \u201cJim\u201d A. Lovell)",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-12-13T14:31:44Z",
+            "net": "2026-11-29T15:47:23Z",
+            "window_end": "2026-11-29T15:47:23Z",
+            "window_start": "2026-11-29T15:47:23Z",
+            "net_precision": {
+                "id": 0,
+                "name": "Second",
+                "abbrev": "SEC",
+                "description": "The T-0 is accurate to the second."
+            },
+            "probability": 75,
+            "weather_concerns": "Thick Cloud Layers Rule",
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 121,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/121/",
+                "name": "SpaceX",
+                "type": "Commercial"
+            },
+            "rocket": {
+                "id": 7754,
+                "configuration": {
+                    "id": 164,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/164/",
+                    "name": "Falcon 9",
+                    "family": "Falcon",
+                    "full_name": "Falcon 9 Block 5",
+                    "variant": "Block 5"
+                }
+            },
+            "mission": {
+                "id": 6272,
+                "name": "Cygnus CRS-2 NG-25 (S.S. James \u201cJim\u201d A. Lovell)",
+                "description": "This is the 25th flight of the Orbital ATK's uncrewed resupply spacecraft Cygnus and its 24th flight to the International Space Station under the Commercial Resupply Services contract with NASA.",
+                "launch_designator": null,
+                "type": "Resupply",
+                "orbit": {
+                    "id": 8,
+                    "name": "Low Earth Orbit",
+                    "abbrev": "LEO"
+                },
+                "agencies": [
+                    {
+                        "id": 44,
+                        "url": "https://ll.thespacedevs.com/2.2.0/agencies/44/",
+                        "name": "National Aeronautics and Space Administration",
+                        "featured": true,
+                        "type": "Government",
+                        "country_code": "USA",
+                        "abbrev": "NASA",
+                        "description": "The National Aeronautics and Space Administration is an independent agency of the executive branch of the United States federal government responsible for the civilian space program, as well as aeronautics and aerospace research. NASA have many launch facilities but most are inactive. The most commonly used pad will be LC-39B at Kennedy Space Center in Florida.",
+                        "administrator": "Administrator: Jared Isaacman",
+                        "founding_year": "1958",
+                        "launchers": "Space Shuttle | SLS",
+                        "spacecraft": "Orion",
+                        "launch_library_url": null,
+                        "total_launch_count": 142,
+                        "consecutive_successful_launches": 12,
+                        "successful_launches": 122,
+                        "failed_launches": 20,
+                        "pending_launches": 5,
+                        "consecutive_successful_landings": 0,
+                        "successful_landings": 0,
+                        "failed_landings": 0,
+                        "attempted_landings": 0,
+                        "info_url": "https://www.nasa.gov",
+                        "wiki_url": "https://en.wikipedia.org/wiki/National_Aeronautics_and_Space_Administration",
+                        "logo_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/national2520aeronautics2520and2520space2520administration_logo_20190207032448.png",
+                        "image_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/national2520aeronautics2520and2520space2520administration_image_20190207032448.jpeg",
+                        "nation_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/national2520aeronautics2520and2520space2520administration_nation_20230803040809.jpg"
+                    },
+                    {
+                        "id": 257,
+                        "url": "https://ll.thespacedevs.com/2.2.0/agencies/257/",
+                        "name": "Northrop Grumman Space Systems",
+                        "featured": true,
+                        "type": "Commercial",
+                        "country_code": "USA",
+                        "abbrev": "NGSS",
+                        "description": "Northrup Grumman Space Systems designs, builds and delivers space, defence and aviation-related systems to customers around the world. They aquired Orbital ATK in 2018 along with its launchers and ongoing missions.",
+                        "administrator": "CEO: Kathy Warden",
+                        "founding_year": "2015",
+                        "launchers": "Antares | Minotaur | Pegasus",
+                        "spacecraft": "Cygnus",
+                        "launch_library_url": null,
+                        "total_launch_count": 17,
+                        "consecutive_successful_launches": 17,
+                        "successful_launches": 17,
+                        "failed_launches": 0,
+                        "pending_launches": 1,
+                        "consecutive_successful_landings": 0,
+                        "successful_landings": 0,
+                        "failed_landings": 0,
+                        "attempted_landings": 0,
+                        "info_url": "https://www.northropgrumman.com/AboutUs/BusinessSectors/InnovationSystems/Pages/default.aspx",
+                        "wiki_url": "https://en.wikipedia.org/wiki/Northrop_Grumman#Innovation_Systems",
+                        "logo_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/northrop2520grumman2520innovation2520systems_logo_20190207032451.png",
+                        "image_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/northrop2520grumman2520innovation2520systems_image_20190207032451.jpeg",
+                        "nation_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/northrop2520grumman2520space2520systems_nation_20230624130158.jpg"
+                    }
+                ],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 80,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/80/",
+                "agency_id": 121,
+                "name": "Space Launch Complex 40",
+                "description": "",
+                "info_url": null,
+                "wiki_url": "https://en.wikipedia.org/wiki/Cape_Canaveral_Air_Force_Station_Space_Launch_Complex_40",
+                "map_url": "https://www.google.com/maps?q=28.56194122,-80.57735736",
+                "latitude": "28.56194122",
+                "longitude": "-80.57735736",
+                "location": {
+                    "id": 12,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/12/",
+                    "name": "Cape Canaveral SFS, FL, USA",
+                    "country_code": "USA",
+                    "description": "Cape Canaveral Space Force Station (CCSFS) is an installation of the United States Space Force's Space Launch Delta 45, located on Cape Canaveral in Brevard County, Florida.",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_12_20200803142519.jpg",
+                    "timezone_name": "America/New_York",
+                    "total_launch_count": 1135,
+                    "total_landing_count": 85
+                },
+                "country_code": "USA",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_80_20200803143323.jpg",
+                "total_launch_count": 406,
+                "orbital_launch_attempt_count": 406
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/falcon_9_image_20230807133459.jpeg",
+            "infographic": null,
+            "program": [
+                {
+                    "id": 11,
+                    "url": "https://ll.thespacedevs.com/2.2.0/program/11/",
+                    "name": "Commercial Resupply Services",
+                    "description": "Commercial Resupply Services (CRS) are a series of flights awarded by NASA for the delivery of cargo and supplies to the International Space Station.The first CRS contracts were signed in 2008 and awarded $1.6 billion to SpaceX for twelve cargo Dragon and $1.9 billion to Orbital Sciences for eight Cygnus flights, covering deliveries to 2016. The Falcon 9 and Antares rockets were also developed under the CRS program to deliver cargo spacecraft to the ISS.",
+                    "agencies": [
+                        {
+                            "id": 44,
+                            "url": "https://ll.thespacedevs.com/2.2.0/agencies/44/",
+                            "name": "National Aeronautics and Space Administration",
+                            "type": "Government"
+                        },
+                        {
+                            "id": 257,
+                            "url": "https://ll.thespacedevs.com/2.2.0/agencies/257/",
+                            "name": "Northrop Grumman Space Systems",
+                            "type": "Commercial"
+                        },
+                        {
+                            "id": 1020,
+                            "url": "https://ll.thespacedevs.com/2.2.0/agencies/1020/",
+                            "name": "Sierra Nevada Corporation",
+                            "type": "Commercial"
+                        },
+                        {
+                            "id": 121,
+                            "url": "https://ll.thespacedevs.com/2.2.0/agencies/121/",
+                            "name": "SpaceX",
+                            "type": "Commercial"
+                        }
+                    ],
+                    "image_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/commercial2520_program_20201129212219.png",
+                    "start_date": "2008-12-23T00:00:00Z",
+                    "end_date": null,
+                    "info_url": null,
+                    "wiki_url": "https://en.wikipedia.org/wiki/Commercial_Resupply_Services#Commercial_Resupply_Services",
+                    "mission_patches": [],
+                    "type": {
+                        "id": 2,
+                        "name": "Human Spaceflight"
+                    }
+                },
+                {
+                    "id": 17,
+                    "url": "https://ll.thespacedevs.com/2.2.0/program/17/",
+                    "name": "International Space Station",
+                    "description": "The International Space Station programme is tied together by a complex set of legal, political and financial agreements between the sixteen nations involved in the project, governing ownership of the various components, rights to crewing and utilization, and responsibilities for crew rotation and resupply of the International Space Station. It was conceived in 1984 by President Ronald Reagan, during the Space Station Freedom project as it was originally called.",
+                    "agencies": [
+                        {
+                            "id": 16,
+                            "url": "https://ll.thespacedevs.com/2.2.0/agencies/16/",
+                            "name": "Canadian Space Agency",
+                            "type": "Government"
+                        },
+                        {
+                            "id": 27,
+                            "url": "https://ll.thespacedevs.com/2.2.0/agencies/27/",
+                            "name": "European Space Agency",
+                            "type": "Multinational"
+                        },
+                        {
+                            "id": 37,
+                            "url": "https://ll.thespacedevs.com/2.2.0/agencies/37/",
+                            "name": "Japan Aerospace Exploration Agency",
+                            "type": "Government"
+                        },
+                        {
+                            "id": 44,
+                            "url": "https://ll.thespacedevs.com/2.2.0/agencies/44/",
+                            "name": "National Aeronautics and Space Administration",
+                            "type": "Government"
+                        },
+                        {
+                            "id": 63,
+                            "url": "https://ll.thespacedevs.com/2.2.0/agencies/63/",
+                            "name": "Russian Federal Space Agency (ROSCOSMOS)",
+                            "type": "Government"
+                        }
+                    ],
+                    "image_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/international2_program_20201129184745.png",
+                    "start_date": "1998-11-20T06:40:00Z",
+                    "end_date": null,
+                    "info_url": "https://www.nasa.gov/mission_pages/station/main/index.html",
+                    "wiki_url": "https://en.wikipedia.org/wiki/International_Space_Station_programme",
+                    "mission_patches": [],
+                    "type": {
+                        "id": 2,
+                        "name": "Human Spaceflight"
+                    }
+                }
+            ],
+            "orbital_launch_attempt_count": 7453,
+            "location_launch_attempt_count": 1134,
+            "pad_launch_attempt_count": 405,
+            "agency_launch_attempt_count": 750,
+            "orbital_launch_attempt_count_year": 280,
+            "location_launch_attempt_count_year": 58,
+            "pad_launch_attempt_count_year": 51,
+            "agency_launch_attempt_count_year": 131,
+            "type": "normal"
+        },
+        {
+            "id": "13270554-4bdb-42ae-916f-1bb54492204f",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/13270554-4bdb-42ae-916f-1bb54492204f/",
+            "slug": "long-march-6c-4-satellites",
+            "name": "Long March 6C | 4 satellites",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-11-29T23:15:28Z",
+            "net": "2026-11-29T03:53:00Z",
+            "window_end": "2026-11-29T04:15:00Z",
+            "window_start": "2026-11-29T03:46:00Z",
+            "net_precision": {
+                "id": 1,
+                "name": "Minute",
+                "abbrev": "MIN",
+                "description": "The T-0 is accurate to the minute."
+            },
+            "probability": null,
+            "weather_concerns": null,
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 88,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/88/",
+                "name": "China Aerospace Science and Technology Corporation",
+                "type": "Government"
+            },
+            "rocket": {
+                "id": 9301,
+                "configuration": {
+                    "id": 510,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/510/",
+                    "name": "Long March 6C",
+                    "family": "Long March",
+                    "full_name": "Long March 6C",
+                    "variant": "C"
+                }
+            },
+            "mission": {
+                "id": 7900,
+                "name": "4 satellites",
+                "description": "Share-ride of 4 commercial Earth observation and technology demonstration satellites to SSO, including CAS' AIRSAT-12 & 13 X-band radar Earth observation satellites. Details TBD.",
+                "launch_designator": null,
+                "type": "Earth Science",
+                "orbit": {
+                    "id": 17,
+                    "name": "Sun-Synchronous Orbit",
+                    "abbrev": "SSO"
+                },
+                "agencies": [],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 260,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/260/",
+                "agency_id": null,
+                "name": "Launch Complex 16 CZ-6C Pad",
+                "description": "Name of pad is tentative; official name pending.",
+                "info_url": null,
+                "wiki_url": null,
+                "map_url": "https://www.google.com/maps?q=38.86913%2C111.57956",
+                "latitude": "38.86913",
+                "longitude": "111.57956",
+                "location": {
+                    "id": 19,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/19/",
+                    "name": "Taiyuan Satellite Launch Center, People's Republic of China",
+                    "country_code": "CHN",
+                    "description": "The Taiyuan Satellite Launch Center is a People's Republic of China space and defense launch facility. It is situated in Kelan County, Xinzhou, Shanxi Province and is the second of four launch sites having been founded in March 1966 and coming into full operation in 1968.",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_19_20200803142421.jpg",
+                    "timezone_name": "Asia/Shanghai",
+                    "total_launch_count": 167,
+                    "total_landing_count": 0
+                },
+                "country_code": "CHN",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_launch_complex_16_cz-6c_pad_20261129043955.jpg",
+                "total_launch_count": 1,
+                "orbital_launch_attempt_count": 1
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/cz-6c_on_the_la_image_20240507065151.jpg",
+            "infographic": null,
+            "program": [],
+            "orbital_launch_attempt_count": 7452,
+            "location_launch_attempt_count": 166,
+            "pad_launch_attempt_count": 1,
+            "agency_launch_attempt_count": 630,
+            "orbital_launch_attempt_count_year": 279,
+            "location_launch_attempt_count_year": 17,
+            "pad_launch_attempt_count_year": 1,
+            "agency_launch_attempt_count_year": 60,
+            "type": "normal"
+        },
+        {
+            "id": "a6421db3-7c8a-4cf7-a659-cec195140f7f",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/a6421db3-7c8a-4cf7-a659-cec195140f7f/",
+            "slug": "long-march-6a-yaogan-50-04",
+            "name": "Long March 6A | Yaogan 50-04",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-11-29T02:56:13Z",
+            "net": "2026-11-27T13:05:00Z",
+            "window_end": "2026-11-27T13:15:00Z",
+            "window_start": "2026-11-27T12:53:00Z",
+            "net_precision": {
+                "id": 1,
+                "name": "Minute",
+                "abbrev": "MIN",
+                "description": "The T-0 is accurate to the minute."
+            },
+            "probability": null,
+            "weather_concerns": null,
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 88,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/88/",
+                "name": "China Aerospace Science and Technology Corporation",
+                "type": "Government"
+            },
+            "rocket": {
+                "id": 9307,
+                "configuration": {
+                    "id": 478,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/478/",
+                    "name": "Long March 6A",
+                    "family": "Long March",
+                    "full_name": "Long March 6A",
+                    "variant": "A"
+                }
+            },
+            "mission": {
+                "id": 7906,
+                "name": "Yaogan 50-04",
+                "description": "The Yaogan 50-04 is a Chinese military \u201cremote sensing\u201d satellite of unknown purposes.",
+                "launch_designator": null,
+                "type": "Government/Top Secret",
+                "orbit": {
+                    "id": 8,
+                    "name": "Low Earth Orbit",
+                    "abbrev": "LEO"
+                },
+                "agencies": [],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 200,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/200/",
+                "agency_id": null,
+                "name": "Launch Complex 9A",
+                "description": "",
+                "info_url": null,
+                "wiki_url": null,
+                "map_url": "https://www.google.com/maps?q=38.8583,111.5802",
+                "latitude": "38.8583",
+                "longitude": "111.5802",
+                "location": {
+                    "id": 19,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/19/",
+                    "name": "Taiyuan Satellite Launch Center, People's Republic of China",
+                    "country_code": "CHN",
+                    "description": "The Taiyuan Satellite Launch Center is a People's Republic of China space and defense launch facility. It is situated in Kelan County, Xinzhou, Shanxi Province and is the second of four launch sites having been founded in March 1966 and coming into full operation in 1968.",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_19_20200803142421.jpg",
+                    "timezone_name": "Asia/Shanghai",
+                    "total_launch_count": 167,
+                    "total_landing_count": 0
+                },
+                "country_code": "CHN",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_launch_complex_9a_20220330003717.jpg",
+                "total_launch_count": 31,
+                "orbital_launch_attempt_count": 31
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/long_march_6a__image_20251209050223.jpeg",
+            "infographic": null,
+            "program": [],
+            "orbital_launch_attempt_count": 7451,
+            "location_launch_attempt_count": 165,
+            "pad_launch_attempt_count": 31,
+            "agency_launch_attempt_count": 629,
+            "orbital_launch_attempt_count_year": 278,
+            "location_launch_attempt_count_year": 16,
+            "pad_launch_attempt_count_year": 11,
+            "agency_launch_attempt_count_year": 59,
+            "type": "normal"
+        },
+        {
+            "id": "2093e4fc-ac8c-4296-a1b5-deececee6a72",
+            "url": "https://ll.thespacedevs.com/2.2.0/launch/2093e4fc-ac8c-4296-a1b5-deececee6a72/",
+            "slug": "electron-night-owls-never-sleep-strix-launch-14",
+            "name": "Electron | Night Owls Never Sleep (StriX Launch 14)",
+            "status": {
+                "id": 3,
+                "name": "Launch Successful",
+                "abbrev": "Success",
+                "description": "The launch vehicle successfully inserted its payload(s) into the target orbit(s)."
+            },
+            "last_updated": "2026-11-29T02:55:40Z",
+            "net": "2026-11-27T00:15:00Z",
+            "window_end": "2026-11-27T01:00:00Z",
+            "window_start": "2026-11-27T00:00:00Z",
+            "net_precision": {
+                "id": 1,
+                "name": "Minute",
+                "abbrev": "MIN",
+                "description": "The T-0 is accurate to the minute."
+            },
+            "probability": 75,
+            "weather_concerns": null,
+            "holdreason": "",
+            "failreason": "",
+            "hashtag": null,
+            "launch_service_provider": {
+                "id": 147,
+                "url": "https://ll.thespacedevs.com/2.2.0/agencies/147/",
+                "name": "Rocket Lab",
+                "type": "Commercial"
+            },
+            "rocket": {
+                "id": 8270,
+                "configuration": {
+                    "id": 26,
+                    "url": "https://ll.thespacedevs.com/2.2.0/config/launcher/26/",
+                    "name": "Electron",
+                    "family": "",
+                    "full_name": "Electron",
+                    "variant": ""
+                }
+            },
+            "mission": {
+                "id": 6851,
+                "name": "Night Owls Never Sleep (StriX Launch 14)",
+                "description": "Synthetic aperture radar satellite for Japanese Earth imaging company Synspective.",
+                "launch_designator": null,
+                "type": "Earth Science",
+                "orbit": {
+                    "id": 8,
+                    "name": "Low Earth Orbit",
+                    "abbrev": "LEO"
+                },
+                "agencies": [
+                    {
+                        "id": 1071,
+                        "url": "https://ll.thespacedevs.com/2.2.0/agencies/1071/",
+                        "name": "Synspective",
+                        "featured": false,
+                        "type": "Private",
+                        "country_code": "JPN",
+                        "abbrev": "",
+                        "description": "Synspective was established with the aim to integrate SAR satellite technology in society through the agility of a start-up company. Synspective derives its name from the company concept of \u201cSynthetic Data for Perspective on Sustainable Development.",
+                        "administrator": "CEO: Dr. Motoyuki Arai",
+                        "founding_year": "2018",
+                        "launchers": "",
+                        "spacecraft": "",
+                        "launch_library_url": null,
+                        "total_launch_count": 0,
+                        "consecutive_successful_launches": 0,
+                        "successful_launches": 0,
+                        "failed_launches": 0,
+                        "pending_launches": 0,
+                        "consecutive_successful_landings": 0,
+                        "successful_landings": 0,
+                        "failed_landings": 0,
+                        "attempted_landings": 0,
+                        "info_url": "https://synspective.com/",
+                        "wiki_url": null,
+                        "logo_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/synspective_log_image_20240325082018.png",
+                        "image_url": null,
+                        "nation_url": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/synspective_nation_20240228091738.jpg"
+                    }
+                ],
+                "info_urls": [],
+                "vid_urls": []
+            },
+            "pad": {
+                "id": 185,
+                "url": "https://ll.thespacedevs.com/2.2.0/pad/185/",
+                "agency_id": 147,
+                "name": "Rocket Lab Launch Complex 1B",
+                "description": "",
+                "info_url": null,
+                "wiki_url": "https://en.wikipedia.org/wiki/Rocket_Lab_Launch_Complex_1",
+                "map_url": "https://www.google.com/maps?q=-39.262833,177.864469",
+                "latitude": "-39.262833",
+                "longitude": "177.864469",
+                "location": {
+                    "id": 10,
+                    "url": "https://ll.thespacedevs.com/2.2.0/location/10/",
+                    "name": "Rocket Lab Launch Complex 1, Mahia Peninsula, New Zealand",
+                    "country_code": "NZL",
+                    "description": "Rocket Lab Launch Complex 1 is a commercial spaceport located close to Ahuriri Point at the southern tip of M\u0101hia Peninsula, on the east coast of New Zealand's North Island. It is owned and operated by private spaceflight company Rocket Lab and supports launches of the company's Electron rocket for small satellites. With the launch of Electron on 25 May 2017, it became the first private spaceport to host an orbital launch attempt, and the first site in New Zealand to host an orbital launch attempt. With the Electron launch of 21 January 2018, it became the first private spaceport to host a successful orbital launch.",
+                    "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/location_10_20200803142509.jpg",
+                    "timezone_name": "Pacific/Auckland",
+                    "total_launch_count": 88,
+                    "total_landing_count": 17
+                },
+                "country_code": "NZL",
+                "map_image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/map_images/pad_185_20200803143540.jpg",
+                "total_launch_count": 42,
+                "orbital_launch_attempt_count": 42
+            },
+            "webcast_live": false,
+            "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/electron_image_20190705175640.jpeg",
+            "infographic": null,
+            "program": [],
+            "orbital_launch_attempt_count": 7450,
+            "location_launch_attempt_count": 88,
+            "pad_launch_attempt_count": 42,
+            "agency_launch_attempt_count": 101,
+            "orbital_launch_attempt_count_year": 277,
+            "location_launch_attempt_count_year": 19,
+            "pad_launch_attempt_count_year": 8,
+            "agency_launch_attempt_count_year": 22,
+            "type": "normal"
+        }
+    ]
+}
