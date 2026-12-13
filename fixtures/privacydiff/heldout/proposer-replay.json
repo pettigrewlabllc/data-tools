@@ -21,7 +21,7 @@
   },
   "proposer-replay-qwen-r1": {
     "model": 287,
-    "added": 20,
+    "added": 19,
     "suggestions": 0,
     "suggestionsRight": 0,
     "duplicates": 7,
@@ -29,9 +29,9 @@
       "unknown_category": 0,
       "unknown_status": 0,
       "quote_not_in_notice": 0,
-      "quote_lacks_category_words": 66,
+      "quote_lacks_category_words": 76,
       "rules_already_cover": 185,
-      "negation_not_confirmed_by_rules": 9
+      "negation_not_confirmed_by_rules": 0
     },
     "rawNeg": 60,
     "rawNegInvented": 48,
@@ -49,9 +49,9 @@
       "unknown_category": 0,
       "unknown_status": 0,
       "quote_not_in_notice": 0,
-      "quote_lacks_category_words": 110,
+      "quote_lacks_category_words": 117,
       "rules_already_cover": 221,
-      "negation_not_confirmed_by_rules": 8
+      "negation_not_confirmed_by_rules": 1
     },
     "rawNeg": 117,
     "rawNegInvented": 105,

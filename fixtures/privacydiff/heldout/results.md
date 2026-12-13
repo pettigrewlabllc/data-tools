@@ -110,3 +110,76 @@ has not been measured. It needs a fresh held-out set before anyone quotes it, be
 
 Separate, cheap rules fixes these misses point to (not made here; this task does not change the engine): add
 `keep`/`retain` to the negated verbs ("do not keep"), and treat "without collecting X" as a negation.
+
+## 2026-12-13: the model as a proposer (NOT clean)
+
+**Not a clean held-out result.** The proposer's checks (`packages/core/src/privacy/ai.ts`, `lexicon.ts`) and the
+round-2 run they replay were both designed after reading the held-out errors above. The lexicon was also tightened on
+the adversarial dev notices (bare "age" and "birth" no longer name a date of birth; a negation counts only the
+category's own words). No held-out sentence was used to write or tune the prompt or the lexicon.
+
+**What the proposer does.** `draftPolicy` runs first. A model line is considered only for a category the rules' draft
+has no (unscoped) line for. It can become `disclosed` or `vague` (hedged sentence, model said "may", or only umbrella
+words) and is marked `source: model`. A model `not_collected` line never enters the policy: it becomes a suggestion
+only if the drafter's own negation test (`negatedClauses`, exported from `policy.ts`) fires on a clause that names the
+category, otherwise it is dropped. Every line's quote must be in the notice word for word and name the category.
+Every drop has a reason code.
+
+**How it was replayed** (`run-proposer-replay.ts`, no model call; `npm run eval:heldout` reruns it). Each company's
+notice was rebuilt by joining its held-out sentences in file order, one per paragraph. That is not the real notice, only
+the sampled sentences. The saved qwen claims were fed in as model lines with the whole sentence as the quote (the saved
+runs have no quotes), so `quote_not_in_notice` cannot fire and the category-words check is looser than it would be on a
+real quote. Policy lines are scored on the row their sentence came from. Because the drafter keeps one line per
+category for a whole notice, the fair baseline is **rules on the rebuilt notice** (`proposer-replay-rules-only`), not
+the per-sentence `rules` row.
+
+| method | category F1 strict (excl. ambiguous) | detect P / R | not_collected P | not_collected R | any-neg P / R (lenient) |
+|---|---|---|---|---|---|
+| rules, per sentence | 0.645 (0.681) | 0.615 / 0.679 | 0.714 (5/7) | 0.417 (5/12) | 0.875 (7/8) / 0.280 |
+| qwen3-30b raw | 0.604 (0.678) | 0.597 / 0.611 | 0.132 (5/38) | 0.417 (5/12) | 0.241 (14/58) / 0.560 |
+| qwen3-30b-r2 raw (not clean) | 0.684 (0.742) | 0.656 / 0.715 | 0.056 (5/90) | 0.417 (5/12) | 0.122 (14/115) / 0.560 |
+| rules, whole notice (baseline) | 0.548 (0.602) | 0.675 / 0.462 | 0.500 (1/2) | 0.083 (1/12) | 1.000 (3/3) / 0.120 |
+| proposer + qwen r1 | 0.583 (0.633) | 0.671 / 0.516 | 0.500 (1/2) | 0.083 (1/12) | 1.000 (3/3) / 0.120 |
+| proposer + qwen r2 | 0.579 (0.630) | 0.675 / 0.507 | 0.500 (1/2) | 0.083 (1/12) | 1.000 (3/3) / 0.120 |
+
+What the checks did with the saved claims (`proposer-replay.json`):
+
+| | qwen r1 | qwen r2 |
+|---|---|---|
+| model claims fed in | 287 | 360 |
+| added to the policy | 19 (12 right, 7 wrong on strict detection) | 15 (10 right, 5 wrong) |
+| suggestions | 0 | 0 |
+| dropped: rules_already_cover | 185 | 221 |
+| dropped: quote_lacks_category_words | 76 | 117 |
+| dropped: negation_not_confirmed_by_rules | 0 | 1 |
+| repeat lines for a category already added | 7 | 6 |
+| raw not_collected claims / invented (no gold negative) | 60 / 48 | 117 / 105 |
+| invented negations that reached the policy or the suggestion list | 0 | 0 |
+
+Taken one at a time, the invented negations fall to `quote_lacks_category_words` (r1 32, r2 72; `target-11`'s seven
+are all here), `rules_already_cover` (16, 32) and `negation_not_confirmed_by_rules` (0, 1).
+
+Reading:
+- **The checks do what they are for.** No invented negation got through, in either round. The model adds about +0.03
+  F1 over the same rules, at roughly the rules' own precision (~0.6 on the added lines).
+- **The proposer also surfaces none of the 12 real negations qwen found.** Ten are about a category the notice discloses
+  elsewhere, so `rules_already_cover` drops them by design (gap-filling only). One (`venmo-09`, "more information about
+  you than what is required to use the Teen Account") never names its category. A real "we do not collect X" that sits
+  beside "we collect X" is the drafter's `conflicting` case. The model cannot add to it under these rules.
+- Notice-level drafting costs the rules recall (0.645 to 0.548 F1 here) because it keeps one line per category. That
+  is the app's behavior, not a scoring artifact, and it is the same for every replay row.
+
+### Live run on the dev notices (`run-proposer-live.ts`, `proposer-live-dev.json`)
+
+qwen3:30b-a3b-instruct-2507-q4_K_M through local Ollama, the app's own request (revised `NOTICE_PROMPT`, the whole
+notice, default temperature), on `../adversarial/n1–n5.txt` only. Unloaded afterwards (`ollama stop`). A first run
+(before the lexicon tightening) added a date of birth from "year of birth" (n3) and from "Age (40 years or older)"
+(n2), which is why bare "age" and "birth" were removed. Second run, kept:
+
+- Added 3 lines, all `user.contact.address` disclosed, beside the rules' street-address line (n1 "billing address,
+  shipping address", n4 "home address", n5 "mailing addresses"). True, but redundant with the child line.
+- Suggested 0. All 12 `not_collected` lines the model proposed were dropped: 11 `rules_already_cover` (the drafter had
+  already read those negations) and 1 `quote_lacks_category_words` ("visual" for photos).
+- Dropped 99 lines in all: 63 `rules_already_cover`, 29 `quote_lacks_category_words` (for example city, state and ZIP
+  "named" by "billing address"), 7 `unknown_category` (ids the model made up, like `user.financial.credit_card`).
+- 2.5 to 10 s per notice.
