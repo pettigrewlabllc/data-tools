@@ -106,3 +106,25 @@ describe('exit codes and minor differences', () => {
     expect(fit.findings.map((x) => [x.cause, x.status, x.likely_for])).toEqual([['unseeded_model', 'confirmed', 'fit']]);
   });
 });
+
+describe('round 2: minor never hides a real change, promotion needs a real carrier', () => {
+  const clock = (step: string) => ({ file: 'nb', line: 1, cause: 'timestamp' as const, keyword: 'time.time', kind: 'definite' as const, step, status: 'pending' as const });
+  it('seed = int(time.time()) feeding a sample: the seed is minor, the sample is a real change', async () => {
+    const { exitCode } = await import('../src/exit-code.js');
+    const t = (r: number) => trace(r, [step('seed', f('s' + r, 1)), step('sample', f('x' + r, 300), { 'seed#o': 's' + r })]);
+    const res = compareRuns([t(1), t(2)], [clock('seed')]);
+    expect(res.steps.map((s) => s.minor)).toEqual(['clock', undefined]);
+    expect(exitCode(res as never, 'values')).toBe(1);
+  });
+  it('a clock read in a parent that matched every run is never named as the cause', () => {
+    const t = (r: number) => trace(r, [step('stamp', f('same', 1)), step('boot', f('b' + r, 1), { 'stamp#o': 'same' })]);
+    const res = compareRuns([t(1), t(2)], [clock('stamp')]);
+    const boot = res.steps.find((s) => s.step_id === 'boot')!;
+    expect(boot.findings).toEqual([]);
+    expect(boot.minor).toBeUndefined();
+  });
+  it('a step that fails every run on different inputs is a difference, not "failed"', () => {
+    const t = (r: number) => trace(r, [step('pick', f('p' + r)), { ...step('cast', f('x'), { 'pick#o': 'p' + r }), status: 'error' as const, error: 'Conversion Error' }]);
+    expect(compareRuns([t(1), t(2)], []).steps.find((s) => s.step_id === 'cast')!.verdict).toBe('error');
+  });
+});

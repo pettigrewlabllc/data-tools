@@ -2,9 +2,11 @@
 import { parseArgs } from 'node:util';
 import { relative, resolve } from 'node:path';
 import { EnvError, profile, writeOutputs } from './profile.js';
-import { renderChangedRows, renderTerminal } from './report/terminal.js';
+import { renderChangedRows, renderMovedNumbers, renderTerminal } from './report/terminal.js';
 import { VERSION } from './version.js';
 import { exitCode, type FailOn } from './exit-code.js';
+import { runDemo } from './demo.js';
+import { cleanUpOnInterrupt } from './cleanup.js';
 
 const HELP = `determinism-profiler ${VERSION}
 
@@ -12,6 +14,7 @@ Run an analysis several times and see which steps give the same answer, and why 
 
 Usage:
   determinism-profiler <notebook.ipynb | sql-folder | dbt-project> [options]
+  determinism-profiler --demo      see it work in a few seconds, no Python needed
 
 Options:
   --runs N           how many times to run it (default 3)
@@ -40,6 +43,7 @@ Nothing about your data leaves your machine. The report and traces hold hashes a
 `;
 
 async function main(): Promise<number> {
+  cleanUpOnInterrupt();
   let args;
   try {
     args = parseArgs({
@@ -48,7 +52,7 @@ async function main(): Promise<number> {
         runs: { type: 'string' }, cells: { type: 'string' }, select: { type: 'string', multiple: true },
         'static-only': { type: 'boolean' }, 'show-changed-rows': { type: 'boolean' }, out: { type: 'string' }, 'fail-on': { type: 'string' },
         jupyter: { type: 'string' }, kernel: { type: 'string' }, sanitize: { type: 'string' }, 'no-default-masks': { type: 'boolean' }, dbt: { type: 'string' }, 'duckdb-path': { type: 'string' },
-        quiet: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' },
+        quiet: { type: 'boolean' }, demo: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' },
       },
     });
   } catch (e) {
@@ -57,6 +61,7 @@ async function main(): Promise<number> {
   }
   const v = args.values;
   if (v.version) { process.stdout.write(VERSION + '\n'); return 0; }
+  if (v.demo) { process.stdout.write(await runDemo(process.stdout.isTTY)); return 0; }
   if (v.help || args.positionals.length !== 1) { process.stdout.write(HELP); return v.help ? 0 : 2; }
   const runs = v.runs === undefined ? 3 : Number(v.runs);
   if (!Number.isInteger(runs) || runs < 2) { process.stderr.write('--runs needs a whole number, 2 or more.\n'); return 2; }
@@ -66,16 +71,22 @@ async function main(): Promise<number> {
   const select = v.select?.flatMap((s) => s.split(',')).map((s) => s.trim()).filter(Boolean);
   const tty = process.stderr.isTTY;
   try {
-    const { report, traces, changedRows } = await profile(args.positionals[0], {
+    const { report, traces, changedRows, movedNumbers } = await profile(args.positionals[0], {
       runs, cells: v.cells, select, staticOnly: v['static-only'], jupyter: v.jupyter, kernel: v.kernel, sanitize: v.sanitize, defaultMasks: !v['no-default-masks'], showChangedRows: v['show-changed-rows'], dbt: v.dbt, duckdbPath: v['duckdb-path'],
-      onRun: (i, n) => { if (tty && !v.quiet) process.stderr.write(`\rRunning ${i} of ${n}…`); },
+      onRun: (i, n, firstMs) => {
+        if (!tty || v.quiet) return;
+        const took = firstMs === undefined ? '' : ` (the first took ${firstMs < 10000 ? (firstMs / 1000).toFixed(1) : Math.round(firstMs / 1000)}s)`;
+        process.stderr.write(`\r\u001b[KRunning ${i} of ${n}${took}…`);
+      },
     });
     if (tty && !v.quiet) process.stderr.write('\r\u001b[K');
     const out = resolve(v.out ?? '.determinism');
     writeOutputs(out, report, traces);
     if (!v.quiet) {
       process.stdout.write(renderTerminal(report, process.stdout.isTTY));
-      if (changedRows) process.stdout.write(renderChangedRows(changedRows, process.stdout.isTTY));
+      if (changedRows && changedRows !== 'not_supported') process.stdout.write(renderChangedRows(changedRows, process.stdout.isTTY));
+      if (movedNumbers) process.stdout.write(renderMovedNumbers(movedNumbers, process.stdout.isTTY));
+      if (changedRows === 'not_supported' && !movedNumbers) process.stdout.write(renderChangedRows(changedRows, process.stdout.isTTY));
       const rel = relative(process.cwd(), out);
       const shown = !rel ? '.' : rel.startsWith('..') ? out : rel; // a path that climbs out reads better absolute
       process.stdout.write(`Report: ${shown}/report.html (also report.md and report.json)\n`);

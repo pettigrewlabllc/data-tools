@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { checkCell } from '../src/static/python.js';
+import { checkCell, newPyState } from '../src/static/python.js';
 
-const causes = (src: string, seeded = false) => checkCell(src, 'nb.ipynb', 1, 'cell-1', { seeded }).map((f) => `${f.cause}@${f.line}`);
+const causes = (src: string, seeded = false) => checkCell(src, 'nb.ipynb', 1, 'cell-1', { ...newPyState(), np: seeded, py: seeded, torch: seeded }).map((f) => `${f.cause}@${f.line}`);
 
 describe('Python cell checks', () => {
   it('flags unseeded samples and passes seeded ones', () => {
@@ -46,5 +46,26 @@ describe('f-strings after review', () => {
   it('sees code next to escaped braces', () => {
     expect(causes('print(f"{{{datetime.now()}}}")')).toEqual(['timestamp@1']);
     expect(causes('print(f"{x:%H} {{literal}} {y!r:>10}")')).toEqual([]);
+  });
+});
+
+describe('round 2: generators, imports, libraries', () => {
+  const findings = (src: string) => checkCell(src, 'nb.ipynb', 1, 'cell-1', newPyState());
+  it('a numpy seed does not quiet stdlib random, and the reverse', () => {
+    expect(causes('np.random.seed(42)\nids = random.sample(pool, 20)')).toEqual(['random@2']);
+    expect(causes('random.seed(1)\nx = np.random.rand(5)')).toEqual(['random@2']);
+    expect(causes('np.random.seed(42)\nX_tr, X_te = train_test_split(X)\nm = RandomForestClassifier()')).toEqual([]);
+  });
+  it('knows names imported from random', () => {
+    const f = findings('from random import shuffle\nshuffle(ids)');
+    expect(f.map((x) => [x.cause, x.keyword])).toEqual([['random', 'random.shuffle']]);
+  });
+  it('catches scipy resamplers and distributions', () => {
+    expect(causes('res = stats.bootstrap((a,), np.mean)\nd = norm.rvs(size=5)')).toEqual(['unseeded_sample@1', 'unseeded_sample@2']);
+    expect(causes('res = stats.bootstrap((a,), np.mean, random_state=0)')).toEqual([]);
+  });
+  it('names the frame a .sample() was called on, so the fix fits the library', () => {
+    const f = findings("sdf = spark_df.sample(0.1)\npl_df = polars_df.sample(n=5)\nnoise = torch.distributions.Normal(0, 1).sample((3,))");
+    expect(f.map((x) => x.keyword)).toEqual(['spark_df.sample', 'polars_df.sample', 'torch.sample']);
   });
 });

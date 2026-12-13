@@ -8,11 +8,6 @@
   "inconclusive": [],
   "findings": [
     {
-      "at": "02_arrivals.sql:2",
-      "cause": "random",
-      "status": "latent"
-    },
-    {
       "at": "03_tags.sql:2",
       "cause": "set_order",
       "status": "confirmed"

@@ -1,0 +1,19 @@
+{
+  "input": ".",
+  "origins": [
+    "02_sample.sql:2"
+  ],
+  "inherited": [
+    "03_cast.sql:1",
+    "04_report.sql:1"
+  ],
+  "inconclusive": [],
+  "findings": [
+    {
+      "at": "02_sample.sql:3",
+      "cause": "unseeded_sample",
+      "status": "confirmed"
+    }
+  ],
+  "score": 25
+}

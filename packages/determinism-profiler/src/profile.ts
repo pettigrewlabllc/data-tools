@@ -10,7 +10,7 @@ import type { Finding, InputKind, Report, Trace, TraceStep } from './types.js';
 import { VERSION } from './version.js';
 import { ADDRESS_MASK, DEFAULT_MASKS, loadSanitize, type Mask } from './masks.js';
 import { MASK_NOTE } from './report/words.js';
-import { allowedNames, dataFilesUnder, scrubColumns } from './safe-names.js';
+import { allowedNames, dataFilesUnder, headerRow, scrubColumns, scrubPaths } from './safe-names.js';
 import { changedRows, type ChangedRowsResult, type KeepPolicy, type KeptRun } from './changed-rows.js';
 import { identity, type Fingerprint } from './fingerprint.js';
 
@@ -36,7 +36,7 @@ export interface ProfileOptions {
   /** SQL and dbt: list up to 10 changed key values per changed step, in the terminal only. */
   showChangedRows?: boolean;
   duckdbPath?: string;
-  onRun?: (run: number, of: number) => void;
+  onRun?: (run: number, of: number, firstMs?: number) => void;
 }
 
 export function detectKind(path: string): InputKind {
@@ -57,7 +57,11 @@ export interface ProfileResult {
   traces: Trace[];
   /** --show-changed-rows only. Holds key values: print it, never write it (PRD D1). */
   changedRows?: ChangedRowsResult[] | 'not_supported';
+  /** --show-changed-rows only: single numbers that moved, with their value in each run. Print, never write. */
+  movedNumbers?: MovedNumber[];
 }
+
+export interface MovedNumber { step_id: string; label: string; name: string; values: number[] }
 
 export async function profile(path: string, opts: ProfileOptions = {}): Promise<ProfileResult> {
   const kind = detectKind(path);
@@ -65,7 +69,8 @@ export async function profile(path: string, opts: ProfileOptions = {}): Promise<
   const name = basename(resolve(path));
   const notes: string[] = [];
   let findings: Finding[] = [];
-  let runOnce: (i: number) => Promise<{ steps: TraceStep[]; notes: string[]; kept?: KeptRun }>;
+  let runOnce: (i: number) => Promise<{ steps: TraceStep[]; notes: string[]; kept?: KeptRun; values?: Map<string, number> }>;
+  const runValues: Map<string, number>[] = [];
   const traces: Trace[] = [];
   // Run 1 keeps every step; later runs only steps that differ from run 1 (memory follows what changed).
   const keep: KeepPolicy | undefined = opts.showChangedRows && !opts.staticOnly && kind !== 'notebook'
@@ -77,6 +82,7 @@ export async function profile(path: string, opts: ProfileOptions = {}): Promise<
     : undefined;
   const params: Record<string, string | number | boolean> = { runs };
   let allowed = new Set<string>();
+  let baseDir = '.';
 
   if (kind === 'sql') {
     const plan = planSql(path);
@@ -89,6 +95,7 @@ export async function profile(path: string, opts: ProfileOptions = {}): Promise<
     }
     runOnce = async () => ({ ...(await runSqlOnce(plan, include, keep)), notes: [] });
     allowed = allowedNames(plan.steps.map((s) => s.statement.text), dataFilesUnder(plan.root));
+    baseDir = plan.root;
   } else if (kind === 'notebook') {
     const env = opts.staticOnly ? { jupyter: '', python: findJupyterPython(opts.jupyter) } : findJupyter(opts.jupyter);
     const plan = planNotebook(path, env.python, opts.cells);
@@ -100,8 +107,9 @@ export async function profile(path: string, opts: ProfileOptions = {}): Promise<
     const masks = [ADDRESS_MASK, ...(opts.defaultMasks === false ? [] : DEFAULT_MASKS), ...(opts.sanitize ? readSanitize(opts.sanitize) : [])];
     if (opts.defaultMasks === false) params.default_masks = false;
     if (opts.sanitize) params.sanitize = true;
-    runOnce = async () => runNotebookOnce(plan, { jupyter: env.jupyter, kernel: opts.kernel, masks });
+    runOnce = async () => await runNotebookOnce(plan, { jupyter: env.jupyter, kernel: opts.kernel, masks, values: !!opts.showChangedRows });
     allowed = allowedNames(plan.cells.map((c) => c.source), dataFilesUnder(plan.dir));
+    baseDir = plan.dir;
   } else {
     const plan = planDbt(path, { dbt: opts.dbt, duckdbPath: opts.duckdbPath, select: opts.select, staticOnly: opts.staticOnly });
     findings = plan.findings;
@@ -109,22 +117,30 @@ export async function profile(path: string, opts: ProfileOptions = {}): Promise<
     if (opts.select?.length) params.select = true;
     runOnce = (i) => runDbtOnce(plan, i, keep);
     allowed = allowedNames(modelTexts(plan.dir), dataFilesUnder(plan.dir));
+    baseDir = plan.dir;
   }
 
   if (keep) params.show_changed_rows = true;
   const kept: KeptRun[] = [];
+  let firstMs: number | undefined;
   try {
     for (let i = 1; i <= runs; i++) {
-      opts.onRun?.(i, runs);
+      opts.onRun?.(i, runs, firstMs);
       const started_at = new Date().toISOString();
+      const t0 = Date.now();
       const r = await runOnce(i);
+      if (i === 1) firstMs = Date.now() - t0;
       if (r.kept) kept[i - 1] = r.kept;
+    if (r.values) runValues[i - 1] = r.values;
       for (const n of r.notes) if (!notes.includes(n)) notes.push(n);
       traces.push({ schema: 'determinism-profiler/trace@1', tool_version: VERSION, input: { kind, name }, run: i, started_at, params, steps: r.steps, notes: r.notes });
     }
 
     // Column names that came from data (a pivot) never reach a file. See safe-names.ts.
+  // The header row of every file a run read counts as names the user's data defines (../data/orders.csv too).
+  for (const t of traces) for (const st of t.steps) if (st.kind === 'source') for (const h of headerRow(resolve(baseDir, st.location.file))) { allowed.add(h); allowed.add(h.toLowerCase()); }
   scrubColumns(traces, allowed);
+  scrubPaths(traces, allowed);
 
   const compared = runs
       ? compareRuns(traces, findings)
@@ -144,7 +160,8 @@ export async function profile(path: string, opts: ProfileOptions = {}): Promise<
     if (opts.showChangedRows && !opts.staticOnly) {
       changed = kind === 'notebook' ? 'not_supported' : await changedRows(report.steps, kept, (id) => firstDiffering(traces, id));
     }
-    return { report, traces, ...(changed ? { changedRows: changed } : {}) };
+    const movedNumbers = opts.showChangedRows && runValues.length > 1 ? numbersThatMoved(report, runValues) : undefined;
+  return { report, traces, ...(changed ? { changedRows: changed } : {}), ...(movedNumbers?.length ? { movedNumbers } : {}) };
   } finally {
     for (const k of kept) k?.close();
   }
@@ -188,5 +205,20 @@ function modelTexts(dir: string): string[] {
     }
   };
   walk(dir);
+  return out;
+}
+
+/** For each step that moved, the single numbers in it that took a different value in some run. */
+function numbersThatMoved(report: Report, runs: Map<string, number>[]): MovedNumber[] {
+  const out: MovedNumber[] = [];
+  for (const s of report.steps) {
+    if (s.verdict === 'same' || s.verdict === 'failed' || s.verdict === 'skipped') continue;
+    const names = new Set<string>();
+    for (const m of runs) for (const k of m.keys()) if (k.startsWith(s.step_id + '#')) names.add(k.slice(s.step_id.length + 1));
+    for (const name of names) {
+      const values = runs.map((m) => m.get(`${s.step_id}#${name}`)).filter((v): v is number => v !== undefined);
+      if (values.length > 1 && values.some((v) => v !== values[0])) out.push({ step_id: s.step_id, label: s.label, name, values });
+    }
+  }
   return out;
 }

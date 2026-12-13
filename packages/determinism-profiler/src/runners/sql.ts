@@ -2,7 +2,7 @@ import { DuckDBInstance, type DuckDBConnection } from '@duckdb/node-api';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, resolve, dirname } from 'node:path';
 import { Fingerprinter, bytesFingerprint, identity, sourceHash, type Fingerprint } from '../fingerprint.js';
-import { fingerprintInDuckDB, fingerprintQueryInDuckDB } from '../fingerprint-sql.js';
+import { fingerprintInDuckDB, fingerprintQueryInDuckDB, singleRow } from '../fingerprint-sql.js';
 import { keptRun, type KeepPolicy, type KeptRun } from '../changed-rows.js';
 import { checkStatement, referencesOf, shapeOf, splitStatements, type Statement, type StatementShape } from '../static/sql.js';
 import type { Finding, TraceStep } from '../types.js';
@@ -121,7 +121,14 @@ async function fingerprintQuery(conn: DuckDBConnection, sql: string, orderMatter
 const q = (name: string) => '"' + name.replaceAll('"', '""') + '"';
 
 /** One run: fresh in-memory DuckDB, every statement in order, steps fingerprinted. */
-export async function runSqlOnce(plan: SqlPlan, include: Set<string> | null, keep?: KeepPolicy): Promise<{ steps: TraceStep[]; kept?: KeptRun }> {
+export async function runSqlOnce(plan: SqlPlan, include: Set<string> | null, keep?: KeepPolicy): Promise<{ steps: TraceStep[]; kept?: KeptRun; values?: Map<string, number> }> {
+  const values = keep ? new Map<string, number>() : undefined;
+  const takeNumbers = (id: string, row?: Record<string, unknown>) => {
+    for (const [k, v] of Object.entries(row ?? {})) {
+      const n = typeof v === 'bigint' ? Number(v) : typeof v === 'number' ? v : typeof v === 'object' && v !== null && 'toDouble' in v ? Number((v as { toDouble(): number }).toDouble()) : NaN;
+      if (Number.isFinite(n)) values!.set(`${id}#${k}`, n);
+    }
+  };
   const instance = await DuckDBInstance.create(':memory:');
   const conn = await instance.connect();
   const kept = keep ? keptRun(instance, conn) : undefined;
@@ -156,7 +163,8 @@ export async function runSqlOnce(plan: SqlPlan, include: Set<string> | null, kee
           const keepAs = kept && keep && s.isStep ? `__dp_keep_${++keepN}` : undefined;
           try {
             const r = await fingerprintQueryInDuckDB(conn, s.statement.text,
-              keepAs ? { as: keepAs, when: (fp) => keep!(s.id, { result: fp }) } : undefined);
+              keepAs ? { as: keepAs, when: (fp) => keep!(s.id, { result: fp }) } : undefined, !!values);
+            if (values) takeNumbers(s.id, r.row);
             step.outputs.result = r.fp;
             if (r.kept && keepAs) kept!.tables.set(s.id, keepAs);
           }
@@ -165,6 +173,7 @@ export async function runSqlOnce(plan: SqlPlan, include: Set<string> | null, kee
           await conn.run(s.statement.text);
           if ((s.shape.kind === 'relation' || s.shape.kind === 'mutation') && s.shape.target) {
             step.outputs[s.shape.target] = await fingerprintInDuckDB(conn, s.shape.targetSql!, false);
+            if (values && step.outputs[s.shape.target].rows === 1) takeNumbers(s.id, await singleRow(conn, s.shape.targetSql!));
           } else if (s.shape.kind === 'copy' && s.shape.copyTo) {
             const p = resolve(plan.root, s.shape.copyTo);
             step.outputs[s.shape.copyTo] = existsSync(p) ? bytesFingerprint(readFileSync(p)) : { ...bytesFingerprint(new Uint8Array()), skipped: 'no file written' };
@@ -196,7 +205,7 @@ export async function runSqlOnce(plan: SqlPlan, include: Set<string> | null, kee
     // Kept runs stay open for the diff; a run that failed part way closes either way.
     if (!kept || !finished) { kept?.close(); if (!kept) { conn.closeSync(); instance.closeSync(); } }
   }
-  return { steps: out, kept };
+  return { steps: out, kept, values };
 }
 
 /** Error messages can quote data ("could not convert 'x'"), so traces keep only the error's kind. */

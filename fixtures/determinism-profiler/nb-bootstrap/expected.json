@@ -1,0 +1,21 @@
+{
+  "input": "analysis.ipynb",
+  "origins": [
+    "cell-4"
+  ],
+  "inherited": [],
+  "inconclusive": [],
+  "findings": [
+    {
+      "at": "cell 1:5",
+      "cause": "timestamp",
+      "status": "latent"
+    },
+    {
+      "at": "cell 4:1",
+      "cause": "unseeded_sample",
+      "status": "confirmed"
+    }
+  ],
+  "score": 75
+}

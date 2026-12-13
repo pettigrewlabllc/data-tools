@@ -1,9 +1,9 @@
 {
-  "cases": 26,
-  "planted_causes_detected": "26/26",
-  "attribution_correct": "26/26",
+  "cases": 35,
+  "planted_causes_detected": "34/34",
+  "attribution_correct": "35/35",
   "clean_case_false_positives": 0,
-  "scores_match": "26/26",
+  "scores_match": "35/35",
   "per_case": {
     "dbt-duckdb": {
       "planted_found": "1/1",
@@ -18,6 +18,12 @@
       "score": 71.4
     },
     "nb-ai": {
+      "planted_found": "1/1",
+      "attribution": "right",
+      "findings_match": true,
+      "score": 75
+    },
+    "nb-bootstrap": {
       "planted_found": "1/1",
       "attribution": "right",
       "findings_match": true,
@@ -47,6 +53,12 @@
       "findings_match": true,
       "score": 33.3
     },
+    "nb-layout": {
+      "planted_found": "1/1",
+      "attribution": "right",
+      "findings_match": true,
+      "score": 22.2
+    },
     "nb-model": {
       "planted_found": "1/1",
       "attribution": "right",
@@ -58,6 +70,12 @@
       "attribution": "right",
       "findings_match": true,
       "score": 50
+    },
+    "nb-outputs": {
+      "planted_found": "0/0",
+      "attribution": "right",
+      "findings_match": true,
+      "score": 100
     },
     "nb-passthrough": {
       "planted_found": "1/1",
@@ -77,6 +95,12 @@
       "findings_match": true,
       "score": 25
     },
+    "nb-seeded-ml": {
+      "planted_found": "0/0",
+      "attribution": "right",
+      "findings_match": true,
+      "score": 100
+    },
     "nb-seeded-real": {
       "planted_found": "3/3",
       "attribution": "right",
@@ -95,11 +119,29 @@
       "findings_match": true,
       "score": 25
     },
+    "nb-time-seed": {
+      "planted_found": "1/1",
+      "attribution": "right",
+      "findings_match": true,
+      "score": 33.3
+    },
     "nb-timestamp-print": {
       "planted_found": "0/0",
       "attribution": "right",
       "findings_match": true,
       "score": 100
+    },
+    "nb-topk": {
+      "planted_found": "1/1",
+      "attribution": "right",
+      "findings_match": true,
+      "score": 33.3
+    },
+    "nb-two-seeds": {
+      "planted_found": "1/1",
+      "attribution": "right",
+      "findings_match": true,
+      "score": 66.7
     },
     "sql-agg-order": {
       "planted_found": "2/2",
@@ -131,11 +173,23 @@
       "findings_match": true,
       "score": 0
     },
+    "sql-flaky": {
+      "planted_found": "1/1",
+      "attribution": "right",
+      "findings_match": true,
+      "score": 25
+    },
     "sql-limit": {
       "planted_found": "0/0",
       "attribution": "right",
       "findings_match": true,
       "score": 100
+    },
+    "sql-marts": {
+      "planted_found": "2/2",
+      "attribution": "right",
+      "findings_match": true,
+      "score": 37.5
     },
     "sql-now-upstream": {
       "planted_found": "1/1",
