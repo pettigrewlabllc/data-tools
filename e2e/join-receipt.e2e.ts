@@ -81,11 +81,12 @@ test('bad files fail with a reason and the rest still load', async ({ page }) =>
     { name: 'ok.csv', mimeType: 'text/csv', buffer: Buffer.from('id,w\n1,9\n2,8\n3,7\n') },
   ]);
   const errors = page.getByRole('alert').filter({ hasText: "didn't load" });
-  await expect(errors).toContainText('empty.csv');
+  // Four files load one after another; on a busy CI runner that takes longer than the default 5 seconds.
+  await expect(errors).toContainText('empty.csv', { timeout: 30_000 });
   await expect(errors).toContainText('the file is empty');
   await expect(errors).toContainText('ragged.csv');
   await expect(errors).toContainText('but the header has 2');
-  await expect(page.locator('.file', { hasText: 'short.csv' }).getByRole('note')).toContainText('Line 3 has 1 field');
+  await expect(page.locator('.file', { hasText: 'short.csv' }).getByRole('note')).toContainText('Line 3 has 1 field', { timeout: 30_000 });
   await settled(page, 1);
 });
 
@@ -214,7 +215,9 @@ test('each receipt opens with the story in one line, and float IDs join to integ
   await page.goto('/?sample=1');
   await settled(page, 3);
   const ak = card(page, 'counties.csv.fips = unemployment_2024.csv.county_fips');
-  await expect(ak.locator('.headline')).toHaveText('Without cleanup, 177 of 216 counties.csv rows match. After zero-padding to 5, 208 do. The other 8 all have state = AK.');
+  await expect(ak.locator('.headline')).toHaveText('Without cleanup, 177 of 216 counties.csv rows match. After zero-padding to 5, 208 do. The other 8 are all Alaska rows (state = AK).');
+  await expect(page.locator('.card.receipt').first()).toContainText('counties.csv.fips = unemployment_2024.csv.county_fips');
+  await expect(ak.locator('.next-step')).toHaveText("After a left join, these 8 rows keep empty unemployment_2024.csv columns. If you don't need the Alaska rows, filter them out of counties.csv first.");
 
   await page.goto('/');
   const left = 'id,amount\n' + Array.from({ length: 60 }, (_, i) => `${5000 + i * 7}.0,${i}`).join('\n') + '\n';
@@ -225,4 +228,6 @@ test('each receipt opens with the story in one line, and float IDs join to integ
   ]);
   const c = page.locator('.card.receipt').first();
   await expect(c.locator('.headline')).toHaveText('Without cleanup, 0 of 60 payments.csv rows match. After reading as integer, 50 do.', { timeout: 60_000 });
+  // The page moves to the receipts once they're drawn, so a phone user isn't left looking at the buttons.
+  await expect(page.locator('#joins-h')).toBeFocused();
 });

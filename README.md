@@ -39,11 +39,13 @@ To also run the generated pandas code inside the tests, point `JR_PYTHON` at a P
 
 ## What's in a receipt
 
-- **Matched and didn't match**, as row counts on each side, with the match rate before and after any cleanup.
-- **What the unmatched rows have in common.** For each column with 3 to 50 distinct values, it compares how often a value shows up among the unmatched rows with how often it shows up overall (lift). Anything at 3× or more with at least 3 rows gets a sentence: "All 8 unmatched rows have state = AK (AK is 4% of the file)." It states the pattern, never a cause.
-- **Fan-out.** If the right side has more than one row per key, the join multiplies rows and your sums go wrong. It says by how much (measured against matched rows, so drops can't hide it) and offers to roll that side up first, with a sum or first-value choice per column.
-- **Cleanup with before and after rows.** Padding, case, trimming, state and country name/code lookups, date rounding.
-- **A score from 0 to 100,** labelled as a heuristic, not a probability, with the reason in one line.
+- **The story in a line, first.** "Without cleanup, 177 of 216 counties.csv rows match. After zero-padding to 5, 208 do. The other 8 are all Alaska rows (state = AK)." Every number in it is also on the receipt below.
+- **Matched and didn't match**, as row counts on each side, with the match rate before and after any cleanup. Rows with an empty key are counted on their own, since they can never match.
+- **What the unmatched rows have in common.** For each column it compares how often a value shows up among the unmatched rows with how often it shows up in the whole file. A value gets a sentence only when it's at least 3 rows, at least 3 times as common among the drops, and unlikely to be chance once you allow for how many values were checked: "All 8 unmatched rows have state = AK, which is Alaska (AK is 4% of the file)." A yes/no column, or one with hundreds of values, only counts when one value explains nearly all of the drops. It names codes it can be sure of (state FIPS and postal codes, county 000 as a state total, Census summary levels) and states the pattern, never a cause.
+- **What to do about it,** when one value explains most of the drops: "After a left join, these 8 rows keep empty unemployment_2024.csv columns. If you don't need the Alaska rows, filter them out of counties.csv first."
+- **Fan-out.** If the right side has more than one row per key, the join multiplies rows and your sums go wrong. It says by how much (measured against matched rows, so drops can't hide it) and offers to roll that side up first, with a sum or first-value choice per column. Joins that multiply rows are listed after the ones that don't.
+- **Cleanup with before and after rows.** Padding, case, trimming, reading floats like `5000.0` as whole numbers, dates written two ways, state and country name/code lookups, date rounding. It also warns when a case or space cleanup merges keys that were different, and counts values a cast couldn't convert.
+- **A key score from 0 to 100,** for how sure it is that this is the right key (not how clean the join is), labelled as a heuristic, not a probability, with the reason in one line and the parts it adds up from.
 
 ## How it's built
 

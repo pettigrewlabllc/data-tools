@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  describePattern, describeCollision, describeCastFailure, describeEmptyKeys, describeHeadline, scoreColumns, buildPayload, buildRequest, redact, draftFixes, promptHash, SCORE_LABEL, AGG_FNS, CROSSWALK_KINDS, MAX_EXTRA_KEYS,
+  describePattern, describeCollision, describeCastFailure, describeEmptyKeys, describeHeadline, describeNextStep, scoreColumns, buildPayload, buildRequest, redact, draftFixes, promptHash, SCORE_LABEL, AGG_FNS, CROSSWALK_KINDS, MAX_EXTRA_KEYS,
   type PairResult, type ScorePart, type Plan, type Receipt, type Draft, type TableProfile, type Transform, type KeyRef, type KeyPair, type Aggregate, type AggFn, type Db,
 } from '@data-tools/core';
 import type { AiState } from './AiPanel';
@@ -89,7 +89,7 @@ export function ReceiptCard({ card, profiles, ai, onPlan, onStatus, onDrafts, db
         </div>
         <div className="score" title={SCORE_LABEL}>
           <span className="score-n">{cand.score}</span>
-          <span className="score-l">score<br />({SCORE_LABEL})</span>
+          <span className="score-l">key score<br />({SCORE_LABEL})</span>
         </div>
       </header>
       <p className="reason">{cand.reason}</p>
@@ -140,6 +140,7 @@ export function ReceiptCard({ card, profiles, ai, onPlan, onStatus, onDrafts, db
           <>
             <button className="primary" disabled={card.busy || !r} onClick={() => onStatus('approved')}>Approve</button>
             <button onClick={() => onStatus('rejected')}>Reject</button>
+            <span className="muted small">Approve adds this join to your downloads below. Your files don't change.</span>
           </>
         ) : (
           <>
@@ -168,6 +169,7 @@ function ReceiptBody({ r, plan, lfile, rfile, rawRight, unmatched, onRollUp }: {
             {fmt(r.unmatchedLeft)} {lfile} {r.unmatchedLeft === 1 ? 'row' : 'rows'}
             {r.patternsLeft.map((p, i) => <p key={i} className="pattern">{describePattern(p)}</p>)}
             {r.unmatchedLeft > 0 && r.emptyKeysLeft > 0 && <p className="pattern">{describeEmptyKeys(r.emptyKeysLeft, r.unmatchedLeft, lfile, plan.join.left.column)}</p>}
+            {describeNextStep(r, 'left', plan.join.how, lfile, rfile) && <p className="next-step">{describeNextStep(r, 'left', plan.join.how, lfile, rfile)}</p>}
             {r.unmatchedLeft > 0 && unmatched?.left.length ? <p className="muted small">For example: {unmatched.left.slice(0, 4).map((v, i) => <span key={v}>{i ? ", " : ""}<code>{v}</code></span>)}</p> : null}
           </dd>
         </div>
@@ -177,6 +179,7 @@ function ReceiptBody({ r, plan, lfile, rfile, rawRight, unmatched, onRollUp }: {
             {fmt(r.unmatchedRight)} of {fmt(r.rightRows)} {rfile} {r.rightRows === 1 ? 'row' : 'rows'} found nothing to join to
             {r.patternsRight.map((p, i) => <p key={i} className="pattern">{describePattern(p)}</p>)}
             {r.unmatchedRight > 0 && r.emptyKeysRight > 0 && <p className="pattern">{describeEmptyKeys(r.emptyKeysRight, r.unmatchedRight, rfile, plan.join.right.column)}</p>}
+            {describeNextStep(r, 'right', plan.join.how, lfile, rfile) && <p className="next-step">{describeNextStep(r, 'right', plan.join.how, lfile, rfile)}</p>}
             {r.unmatchedRight > 0 && unmatched?.right.length ? <p className="muted small">For example: {unmatched.right.slice(0, 4).map((v, i) => <span key={v}>{i ? ", " : ""}<code>{v}</code></span>)}</p> : null}
           </dd>
         </div>
