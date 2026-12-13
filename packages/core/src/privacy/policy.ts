@@ -3,10 +3,24 @@ import { BY_ID, CATEGORIES, getCategory, isCategory } from './taxonomy';
 
 export const POLICY_VERSION = '0.1.0';
 
-export interface Sentence { id: string; paragraph: number; text: string }
-export type Status = 'disclosed' | 'vague' | 'not_collected';
+export interface Sentence {
+  id: string; paragraph: number; text: string;
+  /** How the unit was written. Headings never produce lines; table rows end in a YES or NO cell. Not saved in policy.yml. */
+  kind?: 'heading' | 'row' | 'bullet';
+}
+/** `conflicting`: the notice has a sentence that says it collects the category and another that says it does not. */
+export type Status = 'disclosed' | 'vague' | 'not_collected' | 'conflicting';
 export type LineSource = 'notice' | 'ai' | 'fides' | 'dpv' | 'ticked';
-export interface PolicyLine { category: string; status: Status; sentence?: string; quote?: string; source?: LineSource }
+export interface PolicyLine {
+  category: string; status: Status; sentence?: string; quote?: string; source?: LineSource;
+  /** For a conflicting line: the sentence that says the opposite of `quote`. */
+  against?: { sentence: string; quote: string };
+  /**
+   * A not_collected line about only part of the category ("email addresses from people you invite", "your full card
+   * number"). It applies to a column only when a word of the column or table name starts with one of these stems.
+   */
+  scope?: string[];
+}
 export interface PolicyPurpose { purpose: string; sentence?: string }
 export interface Policy {
   tool: 'privacydiff';
@@ -31,27 +45,41 @@ export function splitSentences(text: string): Sentence[] {
   for (const block of blocks) {
     if (!block.trim()) continue;
     paragraph++;
-    const units: string[] = [];
+    const units: { text: string; kind?: Sentence['kind'] }[] = [];
     let buf: string[] = [];
-    const flush = () => { if (buf.length) units.push(buf.join(' ')); buf = []; };
-    for (const raw of block.split('\n')) {
-      const line = raw.trim();
-      if (!line) continue;
-      if (/^([-*•]|\d+[.)])\s+/.test(line)) { flush(); units.push(line.replace(/^([-*•]|\d+[.)])\s+/, '')); }
-      else buf.push(line);
+    const flush = () => { if (buf.length) units.push({ text: buf.join(' ') }); buf = []; };
+    const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+    for (const line of lines) {
+      if (line.includes('|')) { flush(); units.push({ text: line, kind: 'row' }); }
+      else if (/^([-*•]|\d+[.)])\s+/.test(line)) {
+        flush();
+        const text = line.replace(/^([-*•]|\d+[.)])\s+/, '');
+        // A numbered line alone in its block ("4. Do Not Track") is a section title, not a list item.
+        if (lines.length === 1 && /^\d/.test(line) && isHeading(text)) units.push({ text, kind: 'heading' });
+        else units.push({ text, kind: 'bullet' });
+      } else buf.push(line);
     }
     flush();
     for (const u of units) {
-      const guarded = u.replace(ABBR, (m) => m.replace(/\./g, '\u0001'));
-      const parts = guarded.split(/(?<=[.!?])["')\]]?\s+(?=[A-Z0-9"'(\[])/);
-      for (const part of parts) {
-        const t = part.replace(/\u0001/g, '.').trim();
-        if (!t) continue;
-        out.push({ id: `s${out.length + 1}`, paragraph, text: t });
-      }
+      if (u.kind === 'row' || u.kind === 'heading') { out.push({ id: `s${out.length + 1}`, paragraph, text: u.text, kind: u.kind }); continue; }
+      const guarded = u.text.replace(ABBR, (m) => m.replace(/\./g, '\u0001'));
+      const parts = guarded.split(/(?<=[.!?])["')\]]?\s+(?=[A-Z0-9"'(\[])/).map((x) => x.replace(/\u0001/g, '.').trim()).filter(Boolean);
+      parts.forEach((t, i) => {
+        // A one-line block with no verb is a title; so is a short verbless first sentence that runs into a paragraph ("Location. We do not ...").
+        const heading = u.kind !== 'bullet' && isHeading(t) && ((lines.length === 1 && parts.length === 1) || (i === 0 && parts.length > 1 && /\.$/.test(t) && t.split(/\s+/).length <= 4));
+        const kind = heading ? 'heading' as const : u.kind;
+        out.push({ id: `s${out.length + 1}`, paragraph, text: t, ...(kind ? { kind } : {}) });
+      });
     }
   }
   return out;
+}
+
+const VERB = /\b(?:we|you|they|it|is|are|was|were|be|been|has|have|had|may|might|will|can|could|should|must|do|does|did|don't|collect\w*|use[sd]?|using|receiv\w*|obtain\w*|gather\w*|process\w*|stor\w+|shar\w+|ask\w*|includ\w+|provid\w+|keep\w*|kept|retain\w*|record\w*|track\w*|sell\w*|need\w*|get|gets|read\w*|send\w*|infer\w*|list\w*|contain\w*|cover\w*|show\w*|appl\w*|mean\w*)\b/i;
+/** Short and verbless: "Your State Privacy Rights", "Account information.", "Location." */
+export function isHeading(text: string): boolean {
+  const words = text.replace(/[^\w\s'-]/g, ' ').split(/\s+/).filter(Boolean);
+  return words.length > 0 && words.length <= 8 && !VERB.test(text);
 }
 
 // ---------- the drafter ----------
@@ -62,20 +90,22 @@ interface Phrase { cat: string; re: RegExp; /** Tracking technology: "we do not 
 const PHRASES: Phrase[] = [
   { cat: 'user.name', re: L(String.raw`(?<!\b(?:file|domain|user|company|product|brand|business|device|display|screen|host) )\b(?:your |full |first |last |legal )?names?\b(?! of (?:the|our|this))`) },
   { cat: 'user.contact.email', re: L(String.raw`\be-?mail(?: address(?:es)?)?\b`) },
-  { cat: 'user.contact.phone_number', re: L(String.raw`\b(?:phone|telephone|mobile|cell)(?: ?numbers?)?\b|\bfax\b`) },
+  // "phone" alone only in a list ("name, phone and email"), never "from your phone or wearable".
+  { cat: 'user.contact.phone_number', re: L(String.raw`\b(?:phone|telephone|mobile|cell)(?: ?numbers?)\b|\btelephone\b|\bfax\b|(?<=(?:, |\band |\bor ))phone\b(?! or (?:wearable|tablet|computer|device|watch))`) },
   { cat: 'user.contact.address.street', re: L(String.raw`\b(?:street|mailing|postal|home|billing|shipping|physical|delivery) address(?:es)?\b`) },
   { cat: 'user.contact.address', re: L(String.raw`(?<!e-?mail |ip |web |street |mailing |postal |home |billing |shipping |physical |delivery )\baddress(?:es)?\b`), suppresses: [] },
   { cat: 'user.contact.address.postal_code', re: L(String.raw`\b(?:zip ?codes?|postal ?codes?|postcodes?)\b`) },
   { cat: 'user.contact.address.city', re: L(String.raw`\bcity\b`) },
-  { cat: 'user.contact.address.state', re: L(String.raw`(?<!the )\b(?:state|province)\b(?! of)`) },
-  { cat: 'user.contact.address.country', re: L(String.raw`\bcountry\b`) },
+  // Bare "state" and "country" are usually about law or transfers ("state privacy rights", "a country other than"). Only an address list counts.
+  { cat: 'user.contact.address.state', re: L(String.raw`\b(?:city|town),? (?:and |or )?state\b|\bstate,? (?:and |or )?(?:zip|postal)|\bstate or province\b|\bprovince\b|\bstate of residence\b`) },
+  { cat: 'user.contact.address.country', re: L(String.raw`\bcountry of (?:residence|origin)\b|\b(?:your|home) country\b|\b(?:zip|postal) code,? (?:and |or )?country\b|\bstate,? (?:and |or )?country\b`) },
   { cat: 'user.contact', re: L(String.raw`\bcontact (?:information|details|data)\b`) },
-  { cat: 'user.location.precise', re: L(String.raw`\b(?:precise|exact|specific|real-?time|fine) (?:geo)?location\b|\bprecise geolocation\b|\bgps\b|\bgeolocation (?:coordinates|data)\b|\blatitude\b`), suppresses: ['user.location'] },
+  { cat: 'user.location.precise', re: L(String.raw`\b(?:precise|exact|specific|real-?time|fine) (?:geo)?location\b|\bprecise geolocation\b|\bgps\b|\bgeolocation coordinates\b|\blatitude\b`), suppresses: ['user.location'] },
   { cat: 'user.location.imprecise', re: L(String.raw`\b(?:approximate|general|coarse|city-level|imprecise|rough|inferred|regional) (?:geo)?location\b|\blocation (?:at )?(?:the )?(?:city|region|country|zip) level\b`), suppresses: ['user.location'] },
   { cat: 'user.location', re: L(String.raw`\b(?:geo)?location(?: data| information)?\b`) },
   { cat: 'user.device.ip_address', re: L(String.raw`\bip address(?:es)?\b|\binternet protocol address(?:es)?\b`) },
   { cat: 'user.device.device_id', re: L(String.raw`\b(?:device|advertising|mobile|hardware) (?:ids?|identifiers?)\b|\bidfa\b|\baaid\b|\bimei\b|\bmac address(?:es)?\b`) },
-  { cat: 'user.device', re: L(String.raw`\bdevice (?:information|data|details|type)\b|\bbrowser (?:type|information)\b`) },
+  { cat: 'user.device', re: L(String.raw`\bdevice (?:information|data|details|type|model)s?\b|\bbrowser (?:type|information)\b|\b(?:information|data|details) about your device\b|\buser agents?\b|\boperating system\b`) },
   { cat: 'user.device.cookie_id', re: L(String.raw`\bcookies?\b|\bweb beacons?\b|\bpixels?\b|\btracking (?:technologies|identifiers?)\b`), tracking: true },
   { cat: 'user.unique_id', re: L(String.raw`\buser ?ids?\b|\baccount (?:ids?|identifiers?|numbers?)\b|\bunique (?:user |personal )?(?:identifiers?|ids?)\b|\b(?:customer|member|employee|student|user|account) (?:id|number|identifier)s?\b|\busernames?\b|\blogin (?:name|id)s?\b`) },
   { cat: 'user.credentials', re: L(String.raw`\bpasswords?\b|\bsecurity (?:questions?|answers?)\b|\blog-?in credentials\b`) },
@@ -83,10 +113,11 @@ const PHRASES: Phrase[] = [
   { cat: 'user.government_id.drivers_license_number', re: L(String.raw`\bdriver'?s? licen[sc]es?(?: numbers?)?\b`) },
   { cat: 'user.government_id.passport_number', re: L(String.raw`\bpassports?(?: numbers?)?\b`) },
   { cat: 'user.government_id', re: L(String.raw`\bgovernment[- ]issued (?:id|identification)\b`) },
-  { cat: 'user.financial', re: L(String.raw`\b(?:credit|debit|payment) cards?(?: (?:numbers?|information|details))?\b|\bcard numbers?\b|\bpayment (?:information|details)\b|\bbilling information\b`) },
+  { cat: 'user.financial', re: L(String.raw`\b(?:credit|debit|payment) cards?(?: (?:numbers?|information|details))?\b|\bcard numbers?\b|\bpayment (?:information|details)\b|\bbilling information\b|\bfinancial (?:information|data|details)\b`) },
   { cat: 'user.financial.bank_account', re: L(String.raw`\bbank account(?: numbers?| information)?\b`) },
   { cat: 'user.demographic.date_of_birth', re: L(String.raw`\bdate of birth\b|\bbirth ?dates?\b|\bbirthdays?\b|\bdob\b`) },
-  { cat: 'user.demographic.age_range', re: L(String.raw`(?<!years of )(?<!the )(?<!minimum )\bage(?: range| group| bracket)?\b(?! of| under| 13)`) },
+  { cat: 'user.demographic.age_range', re: L(String.raw`(?<!years of )(?<!the )(?<!minimum )\bage(?: range| group| bracket)?\b(?! of| under| 13)|\byear of birth\b|\bbirth ?year\b`) },
+  { cat: 'user.demographic', re: L(String.raw`\bdemographic (?:information|data|details)\b`) },
   { cat: 'user.demographic.gender', re: L(String.raw`\bgender\b|\bsex\b(?! life)`) },
   { cat: 'user.demographic.race_ethnicity', re: L(String.raw`\brace\b|\bracial\b|\bethnic(?:ity| origin)?\b`) },
   { cat: 'user.sexual_orientation', re: L(String.raw`\bsexual orientation\b|\bsex life\b`) },
@@ -95,12 +126,12 @@ const PHRASES: Phrase[] = [
   { cat: 'user.union_membership', re: L(String.raw`\b(?:trade )?union membership\b`) },
   { cat: 'user.health_and_medical.record_number', re: L(String.raw`\bmedical record numbers?\b|\bpatient (?:id|number)s?\b|\brecord numbers?\b`) },
   { cat: 'user.health_and_medical.insurance_id', re: L(String.raw`\b(?:health )?insurance (?:id|number|information|details|policy)s?\b`) },
-  { cat: 'user.health_and_medical', re: L(String.raw`\bhealth (?:information|data|conditions?|records?)\b|\bmedical (?:information|data|history|records?|conditions?)\b|\bdiagnos(?:is|es)\b|\bmedications?\b|\bprescriptions?\b|\bsymptoms?\b|\btreatments?\b|\bhealth\b`) },
+  { cat: 'user.health_and_medical', re: L(String.raw`\bhealth (?:information|data|conditions?|records?)\b|\bmedical (?:information|data|history|records?|conditions?)\b|\bdiagnos(?:is|es)\b|\bmedications?\b|\bprescriptions?\b|\bsymptoms?\b|\btreatments?\b|\bheart rate\b|\bhealth\b`) },
   { cat: 'user.biometric', re: L(String.raw`\bbiometric\w*\b|\bfingerprints?\b|\bface ?prints?\b|\bfacial recognition\b|\bvoice ?prints?\b|\biris scans?\b`) },
   { cat: 'user.genetic', re: L(String.raw`\bgenetic\b|\bdna\b|\bgenome\b`) },
   { cat: 'user.image', re: L(String.raw`\bphotos?\b|\bphotographs?\b|\bselfies?\b|\bprofile (?:pictures?|photos?|images?)\b|\bavatars?\b`) },
-  { cat: 'user.childrens', re: L(String.raw`\bchildren\b|\bchild\b|\bminors?\b|\bunder (?:the age of )?13\b`) },
-  { cat: 'user.workplace', re: L(String.raw`\bemployer\b|\bjob titles?\b|\boccupation\b|\bprofession\b|\bemployment (?:information|history)\b`) },
+  { cat: 'user.childrens', re: L(String.raw`\bchildren\b|\bchild\b|\bminors?\b|\bunder (?:the age of )?1[3-8]\b|\bparent or (?:legal )?guardian\b`) },
+  { cat: 'user.workplace', re: L(String.raw`\bemployer\b|\bjob (?:titles?|history)\b|\boccupation\b|\bprofession(?:al)?\b|\bemployment(?:[- ]related)?(?: (?:information|history))?\b`) },
   { cat: 'user.behavior', re: L(String.raw`\bbrowsing history\b|\bsearch (?:history|queries)\b|\bclickstream\b|\bpurchase history\b|\border history\b|\busage (?:data|information)\b|\bhow you (?:use|interact)\b|\bpages? (?:you )?(?:view|visit)\w*\b`) },
   { cat: 'user.content.message', re: L(String.raw`\bcontents? of (?:your )?(?:messages|communications|emails)\b|\bmessages? you (?:send|write|post)\b`) },
   { cat: 'user.vehicle_id', re: L(String.raw`\blicen[sc]e plates?\b|\bvehicle identification numbers?\b`) },
@@ -110,13 +141,52 @@ const PHRASES: Phrase[] = [
 /** Words that make a whole sentence stand for several categories at once: vague on purpose. */
 const UMBRELLAS: { re: RegExp; cats: string[] }[] = [
   { re: L(String.raw`\bonline identifiers?\b`), cats: ['user.device', 'user.unique_id'] },
-  { re: L(String.raw`(?<!device |advertising |mobile |hardware |unique |online |tracking )\b(?:personal )?identifiers\b|\bidentifying information\b`), cats: ['user.name', 'user.contact', 'user.unique_id', 'user.device'] },
+  { re: L(String.raw`(?<!device |advertising |mobile |hardware |unique |online |tracking )\b(?:personal )?identifiers\b|\bidentifying information\b|\binformation that identifies you\b`), cats: ['user.name', 'user.contact', 'user.unique_id', 'user.device'] },
+  // Having an account means an account ID and a login, even when the notice does not name them.
+  { re: L(String.raw`\baccount information\b|\blogin details\b|\blog-?in credentials\b|\b(?:create|creating|open|opening|register for) (?:an |your )?account\b|\bwhen you sign up\b`), cats: ['user.unique_id', 'user.credentials'] },
+  { re: L(String.raw`\blog data\b|\bserver logs\b`), cats: ['user.unique_id', 'user.device', 'user.behavior'] },
 ];
-/** "We collect personal information" with nothing more specific: a statement that covers everything and says nothing. */
+/**
+ * "We collect personal information" with nothing more specific: a statement that covers everything and says nothing.
+ * It is kept as a root line for the record, but the check never lets it cover a column.
+ */
 const GENERIC = L(String.raw`\b(?:collect|gather|obtain|receive|process|use)\b[^.:]{0,40}\b(?:personal (?:information|data)|information (?:about|that identifies) you)\b`);
 
 const NEGATE_USE = L(String.raw`\b(?:do|does|will|did|would|shall)(?: not|n't)(?: currently)? (?:use|employ|deploy|set)\b|\bno (?:cookies|tracking)\b`);
-const NEGATION = L(String.raw`\b(?:do|does|will|did|would|shall)(?: not|n't)(?: knowingly| intentionally| ever| currently)? (?:collect|gather|obtain|store|track|record|ask for|request|receive)\b|\bnever (?:knowingly )?(?:collect|gather|obtain|store|track|record|ask for|request|receive)\b|\b(?:dont|don't) (?:collect|gather|obtain|store|track|record|ask for)\b|\bno (?:\w+ ){0,3}(?:is|are) (?:collected|gathered|stored|recorded)\b|\bnot (?:be )?(?:collected|gathered|stored)\b`);
+const NEGATION = L(String.raw`\b(?:do|does|will|did|would|shall)(?: not|n't)(?: knowingly| intentionally| ever| currently)? (?:collect|gather|obtain|store|track|record|ask for|request|receive)\b|\bnever (?:knowingly )?(?:collect|gather|obtain|store|track|record|ask for|request|receive)\b|\b(?:dont|don't) (?:collect|gather|obtain|store|track|record|ask for)\b|\bno (?:\w+ ){0,3}(?:is|are) (?:collected|gathered|stored|recorded)\b|\bnot (?:be )?(?:collected|gathered|stored|kept|retained|saved)\b|\b(?:is|are|will be) never (?:collected|stored|kept|retained|saved|recorded)\b|\bnever (?:stored|kept|retained|saved)\b`);
+/** "unless you turn on route recording, in which case we collect GPS": the positive branch wins. */
+const UNLESS = L(String.raw`\bunless\b|\bexcept (?:when|if|where|that|as)\b|\bin which case\b|\bother than when\b|\bonly (?:if|when)\b`);
+/** "We do not collect X beyond what is described above": the stated exceptions are the only ones, so this negation is not a conflict. */
+const ONLY_AS_DESCRIBED = L(String.raw`\b(?:beyond|other than|except) (?:as |what (?:is |we )?|the information )?(?:described|set out|listed|stated)\b`);
+/** "Not directed to children" says who the service is for, not what it collects. */
+const NOT_DIRECTED = L(String.raw`\bnot (?:directed|targeted|intended|aimed) (?:to|at|for)\b`);
+/** "Do Not Track" is the name of a browser signal, never a statement about collection. */
+const DNT = /\bdo[- ]not[- ]track\b/gi;
+/** A table row: the last cell says whether the category is collected. */
+const ROW_NO = /\|\s*(?:no|n|false|not collected)\s*\.?\s*$/i;
+
+/**
+ * A negated object with a qualifier is about part of a category only: "your full payment card number", "advertising
+ * cookies", "email addresses from people you invite". Returns the stems a column name must carry for the negation to
+ * reach it, or undefined when the object is not qualified.
+ */
+function negationScope(cat: string, clause: string, at: number, matched: string): string[] | undefined {
+  const before = clause.slice(Math.max(0, at - 30), at).toLowerCase();
+  const after = clause.slice(at + matched.length, at + matched.length + 60).toLowerCase();
+  // A card number is the full number: a last-four or card-type column is something else.
+  if (cat === 'user.financial' && /number/i.test(matched)) return ['num', 'pan', 'ccn', 'cc_n', 'full'];
+  const pre = /\b(full|complete|advertising|marketing|ad|third[- ]party|social media|partner)\s+(?:\w+\s+)?$/.exec(before);
+  if (pre) {
+    const q = pre[1];
+    if (/advertising|marketing|^ad$/.test(q)) return ['ad', 'advert', 'marketing', 'mkt'];
+    if (/third|partner/.test(q)) return ['third', 'partner', 'vendor', 'external'];
+    if (/social/.test(q)) return ['social', 'facebook', 'twitter', 'linkedin', 'instagram'];
+    return ['full'];
+  }
+  const suf = /^\s*(?:from|of|belonging to|about|for) (?:the )?(?:people|persons|others|other people|friends|contacts|individuals|anyone|users|third parties)\b(?: (?:you|who|that) (\w+))?/.exec(after);
+  if (suf) return suf[1] ? [suf[1].replace(/e?s?$/, '').slice(0, 5)] : ['other', 'third', 'friend', 'contact'];
+  return undefined;
+}
 const HEDGE = L(String.raw`\b(?:may|might|could|from time to time|occasionally|sometimes|possibly|potentially)\b(?:\s+\w+){0,3}?\s+(?:collect|receive|obtain|gather|use|process|store|learn|infer|log|record|capture|track|ask)`);
 
 export const PURPOSES: { id: string; re: RegExp }[] = [
@@ -131,50 +201,69 @@ export const PURPOSES: { id: string; re: RegExp }[] = [
 ];
 
 const clip = (s: string) => (s.length > 320 ? s.slice(0, 317) + '...' : s);
-const RANK: Record<Status, number> = { disclosed: 2, vague: 1, not_collected: 0 };
+const RANK: Record<string, number> = { disclosed: 2, vague: 1 };
 
 /** Turn a notice into a draft policy. Deterministic: the same text always gives the same draft. */
 export function draftPolicy(text: string): Policy {
   const sentences = splitSentences(text);
-  const lines = new Map<string, PolicyLine>();
   const purposes = new Map<string, PolicyPurpose>();
-  const put = (category: string, status: Status, s: Sentence) => {
-    const cur = lines.get(category);
-    // An explicit "we do not collect" always shows; otherwise the clearer disclosure wins over a vaguer one.
-    if (cur && cur.status !== 'not_collected' && status !== 'not_collected' && RANK[cur.status] >= RANK[status]) return;
-    if (cur && cur.status === 'not_collected' && status !== 'not_collected') return;
-    lines.set(category, { category, status, sentence: s.id, quote: clip(s.text), source: 'notice' });
+  // Every category keeps its clearest positive sentence and its first negative one; a category with both is conflicting.
+  const pos = new Map<string, PolicyLine & { umbrella?: boolean }>();
+  const neg = new Map<string, PolicyLine & { authoritative?: boolean }>();
+  const scoped = new Map<string, PolicyLine>();
+  const putPos = (category: string, status: 'disclosed' | 'vague', s: Sentence, umbrella = false) => {
+    const cur = pos.get(category);
+    if (cur && (RANK[cur.status] > RANK[status] || (RANK[cur.status] === RANK[status] && (!cur.umbrella || umbrella)))) return;
+    pos.set(category, { category, status, sentence: s.id, quote: clip(s.text), source: 'notice', umbrella });
+  };
+  const putNeg = (category: string, s: Sentence, scope?: string[]) => {
+    const line: PolicyLine = { category, status: 'not_collected', sentence: s.id, quote: clip(s.text), source: 'notice', ...(scope ? { scope } : {}) };
+    if (scope) { const k = `${category}|${scope.join(',')}`; if (!scoped.has(k)) scoped.set(k, line); }
+    else if (!neg.has(category)) neg.set(category, { ...line, authoritative: ONLY_AS_DESCRIBED.test(s.text) });
   };
   for (const s of sentences) {
-    for (const p of PURPOSES) if (p.re.test(s.text) && !purposes.has(p.id)) purposes.set(p.id, { purpose: p.id, sentence: s.id });
-    const clauses = s.text.split(/\b(?:but|however|although|while|whereas)\b|;/i);
+    if (s.kind === 'heading') continue;
+    const body = s.text.replace(DNT, 'DNT');
+    for (const p of PURPOSES) if (p.re.test(body) && !purposes.has(p.id)) purposes.set(p.id, { purpose: p.id, sentence: s.id });
+    const rowNo = s.kind === 'row' && ROW_NO.test(body);
+    const conditional = NEGATION.test(body) && UNLESS.test(body);
+    const clauses = s.kind === 'row' ? [body] : body.split(/\b(?:but|however|although|while|whereas)\b|;/i);
     for (const clause of clauses) {
-      const negation = NEGATION.test(clause);
-      const negateUse = !negation && NEGATE_USE.test(clause);
-      const negated = negation;
+      const negated = rowNo || (!conditional && NEGATION.test(clause));
+      const negateUse = !negated && !conditional && NEGATE_USE.test(clause);
+      const notDirected = !negated && NOT_DIRECTED.test(clause);
       const hedged = !negated && HEDGE.test(clause);
-      const hits = PHRASES.filter((p) => p.re.test(clause)).map((p) => p);
-      const drop = new Set(hits.flatMap((h) => h.suppresses ?? []));
+      const hits = PHRASES.map((p) => ({ p, m: p.re.exec(clause) })).filter((h): h is { p: Phrase; m: RegExpExecArray } => h.m !== null);
+      const drop = new Set(hits.flatMap((h) => h.p.suppresses ?? []));
       let any = false;
-      for (const h of hits) {
+      for (const { p: h, m } of hits) {
         if (drop.has(h.cat)) continue;
+        if (notDirected && h.cat === 'user.childrens') continue;
         any = true;
-        put(h.cat, negated || (negateUse && h.tracking) ? 'not_collected' : negateUse ? 'disclosed' : hedged ? 'vague' : 'disclosed', s);
+        if (negated || (negateUse && h.tracking)) putNeg(h.cat, s, rowNo ? undefined : negationScope(h.cat, clause, m.index, m[0]));
+        else putPos(h.cat, negateUse ? 'disclosed' : hedged ? 'vague' : 'disclosed', s);
       }
       if (negated) continue;
-      for (const u of UMBRELLAS) if (u.re.test(clause)) { any = true; for (const c of u.cats) put(c, 'vague', s); }
-      if (!any && GENERIC.test(clause)) put('user', 'vague', s);
+      for (const u of UMBRELLAS) if (u.re.test(clause)) { any = true; for (const c of u.cats) putPos(c, 'vague', s, true); }
+      if (!any && GENERIC.test(clause)) putPos('user', 'vague', s, true);
     }
   }
-  return finishPolicy({ ...emptyPolicy(), categories: [...lines.values()], purposes: [...purposes.values()], sentences });
+  const lines: PolicyLine[] = [];
+  for (const category of new Set([...pos.keys(), ...neg.keys()])) {
+    const p = pos.get(category), n = neg.get(category);
+    if (p && n && !p.umbrella && !n.authoritative) lines.push({ category, status: 'conflicting', sentence: p.sentence, quote: p.quote, source: 'notice', against: { sentence: n.sentence!, quote: n.quote! } });
+    else if (n) { const { authoritative: _a, ...line } = n; lines.push(line); }
+    else { const { umbrella: _u, ...line } = p!; lines.push(line); }
+  }
+  return finishPolicy({ ...emptyPolicy(), categories: [...lines, ...scoped.values()], purposes: [...purposes.values()], sentences });
 }
 
 /** Fill the derived fields and put the lines in a stable order. */
 export function finishPolicy(p: Policy): Policy {
-  const categories = [...p.categories].sort((a, b) => a.category.localeCompare(b.category));
-  const sensitive = categories
-    .filter((l) => l.status !== 'not_collected' && BY_ID.has(l.category) && (getCategory(l.category).cpraSensitive || getCategory(l.category).gdpr9))
-    .map((l) => l.category);
+  const categories = [...p.categories].sort((a, b) => a.category.localeCompare(b.category) || (a.scope ? 1 : 0) - (b.scope ? 1 : 0) || (a.scope ?? []).join().localeCompare((b.scope ?? []).join()));
+  const sensitive = [...new Set(categories
+    .filter((l) => l.status !== 'not_collected' && !l.scope && BY_ID.has(l.category) && (getCategory(l.category).cpraSensitive || getCategory(l.category).gdpr9))
+    .map((l) => l.category))];
   return { ...p, categories, sensitive };
 }
 
@@ -184,7 +273,10 @@ export function policyToYaml(p: Policy): string {
   const f = finishPolicy(p);
   return stringify({
     tool: f.tool, version: f.version, taxonomy: 'fideslang-compatible',
-    categories: f.categories.map((l) => ({ category: l.category, status: l.status, ...(l.sentence ? { sentence: l.sentence } : {}), ...(l.quote ? { quote: l.quote } : {}), ...(l.source ? { source: l.source } : {}) })),
+    categories: f.categories.map((l) => ({
+      category: l.category, status: l.status, ...(l.sentence ? { sentence: l.sentence } : {}), ...(l.quote ? { quote: l.quote } : {}), ...(l.source ? { source: l.source } : {}),
+      ...(l.against ? { against_sentence: l.against.sentence, against_quote: l.against.quote } : {}), ...(l.scope ? { scope: l.scope } : {}),
+    })),
     purposes: f.purposes.map((u) => ({ purpose: u.purpose, ...(u.sentence ? { sentence: u.sentence } : {}) })),
     sensitive: f.sensitive,
     sentences: f.sentences.map((s) => ({ id: s.id, paragraph: s.paragraph, text: s.text })),
@@ -200,8 +292,12 @@ export function policyFromYaml(text: string): Policy {
   const categories: PolicyLine[] = cats.map((c) => {
     const category = String(c.category), status = String(c.status) as Status;
     if (!isCategory(category)) throw new Error(`unknown category ${category}`);
-    if (!['disclosed', 'vague', 'not_collected'].includes(status)) throw new Error(`unknown status ${status} for ${category}`);
-    return { category, status, ...(c.sentence ? { sentence: String(c.sentence) } : {}), ...(c.quote ? { quote: String(c.quote) } : {}), ...(c.source ? { source: String(c.source) as LineSource } : {}) };
+    if (!['disclosed', 'vague', 'not_collected', 'conflicting'].includes(status)) throw new Error(`unknown status ${status} for ${category}`);
+    return {
+      category, status, ...(c.sentence ? { sentence: String(c.sentence) } : {}), ...(c.quote ? { quote: String(c.quote) } : {}), ...(c.source ? { source: String(c.source) as LineSource } : {}),
+      ...(c.against_quote ? { against: { sentence: String(c.against_sentence ?? ''), quote: String(c.against_quote) } } : {}),
+      ...(Array.isArray(c.scope) ? { scope: c.scope.map(String) } : {}),
+    };
   });
   const purposes = ((Array.isArray(d.purposes) ? d.purposes : []) as Record<string, unknown>[]).map((u) => ({ purpose: String(u.purpose), ...(u.sentence ? { sentence: String(u.sentence) } : {}) }));
   const sentences = ((Array.isArray(d.sentences) ? d.sentences : []) as Record<string, unknown>[]).map((s) => ({ id: String(s.id), paragraph: Number(s.paragraph ?? 1), text: String(s.text) }));

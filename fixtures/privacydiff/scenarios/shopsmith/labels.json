@@ -37,7 +37,7 @@
   },
   "orders.ship_zip": {
     "category": "user.contact.address.postal_code",
-    "cls": "vague"
+    "cls": "disclosed"
   },
   "orders.card_number": {
     "category": "user.financial",
