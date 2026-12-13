@@ -25,11 +25,12 @@ Before you join two tables, see what the join costs: rows dropped, rows doubled,
 - **Try it:** [join-receipt.vercel.app](https://join-receipt.vercel.app), with the sample data or your own. Your files stay in your browser unless you turn on the optional AI helper.
 - **Code, accuracy and how it decides:** [`packages/join-receipt`](packages/join-receipt)
 
-## Coming next
+## Determinism Profiler
 
-Built and in review, not on `main` yet:
+Your analysis gave a different answer this time, and nobody changed the code. Run a notebook, a folder of SQL or a dbt project through Determinism Profiler three times. It points at the one step that started the difference and names the likely cause with a file and line, like an unseeded sample or a tie in a ranking. Nothing about your data leaves your machine.
 
-- **Determinism Profiler.** Finds the step in a pipeline that changed your answer.
+- **Try it:** clone this repo, then in `packages/determinism-profiler` run `npm install && npm run build && npm link`, then `determinism-profiler --demo`. The demo finds a tie in a SQL ranking, fixes it and runs again.
+- **Code, accuracy and how it decides:** [`packages/determinism-profiler`](packages/determinism-profiler)
 
 ## How they're built
 
