@@ -15,7 +15,7 @@ On an API it has never seen, expect it to map about half the fields on its own a
 
 - **Mapped**: it's sure. It scored at least 60, beat the runner-up by 10 points or more, and its values pass your rules. Open the score to see why.
 - **Your call**: it isn't sure, and it says why in a few words ("two close matches", "unit unclear", "too few samples"). Most come with a best guess you can take in one click. In a cold trial on four APIs it had never seen, the best guess was right 9 times out of 10.
-- **Nothing fits**: no source in your samples, with the closest misses and why each one fails.
+- **Nothing fits**: no source in your samples, with the closest misses and why each one fails. It only says this when nothing comes close. When something half fits, it asks instead ("maybe nothing fits"), because a field that's there under another name (`strMeal` for a title, `symbol` for a ticker) looks a lot like a field that isn't there.
 
 So the work left is reviewing a short list, not mapping from scratch. "Show only the ones left for you" gives you exactly that list.
 
@@ -43,7 +43,7 @@ For each target field it scores every source path out of 100 on four parts, and 
 - **Evidence**: what the values look like (email, URL, UUID, date, epoch time, ID) against what the field needs, weighted by how often the path is present.
 - **Rules**: the share of mapped sample values that pass the target's own type, format, enum, pattern and range checks, with the same ajv the final validation uses.
 
-It's a heuristic, not a probability, and the page says so. Under **60**, or within **10** points of the runner-up, it asks instead of picking. Both numbers were fixed before any fixture was scored. Under 35 it says nothing fits and lists the closest three with why each one fails. It also asks about cents vs dollars, epoch readings outside 1990 to 2040, 20-digit IDs that a number would round, and samples too thin to confirm anything.
+It's a heuristic, not a probability, and the page says so. Under **60**, or within **10** points of the runner-up, it asks instead of picking. Both numbers were fixed before any fixture was scored. Under 25 it says nothing fits and lists the closest three with why each one fails. Between 25 and 35 it asks whether it's one of those three or nothing at all. It also asks about cents vs dollars, epoch readings outside 1990 to 2040, 20-digit IDs that a number would round, and samples too thin to confirm anything.
 
 Every candidate, including a model's draft and your own edit, is compiled to JSONata and run on your samples before it's scored or shown.
 
@@ -59,9 +59,11 @@ The number that matters is how it does on APIs nobody tuned it on, so there are 
 
 Both confident mistakes were on TVMaze: a search-relevance `score` taken for the show's `rating`, and a web-page link taken for a poster image. Both causes are fixed (the second one was a synonym added in the round before), which means this set has now been seen too. The records are in `docs/reviews/field-map-cold-trials/`.
 
-**Cold trial 1, kept as a regression set** (`fixtures/tasks-unseen.ts`). GitHub issues, Hacker News, Open Library and PokeAPI, 44 fields. Its first run was 87% precision and 52% coverage (`fixtures/accuracy-unseen-first-run.json`). The scorer was then fixed with those results in view, and it now scores 100% and 66% (`fixtures/accuracy-unseen.json`), so treat that as a regression check, not a measurement.
+**Cold trial 1, kept as a regression set** (`fixtures/tasks-unseen.ts`). GitHub issues, Hacker News, Open Library and PokeAPI, 44 fields. Its first run was 87% precision and 52% coverage (`fixtures/accuracy-unseen-first-run.json`). The scorer was then fixed with those results in view, and it now scores 100% and 57% (`fixtures/accuracy-unseen.json`), so treat that as a regression check, not a measurement.
 
-**The tuned set** (`fixtures/tasks.ts`). 17 tasks, 95 fields, five public APIs and four made-up vendor payloads. The scorer was developed against it: 100% confident precision, 82% coverage with JSON Schema targets. The untuned first run was 95.8% and 74.7% (`fixtures/accuracy-first-run.json`).
+**The tuned set** (`fixtures/tasks.ts`). 17 tasks, 95 fields, five public APIs and four made-up vendor payloads. The scorer was developed against it: 100% confident precision, 78% coverage with JSON Schema targets. The untuned first run was 95.8% and 74.7% (`fixtures/accuracy-first-run.json`).
+
+**Cold trial 2 is now a regression set too** (`fixtures/tasks-trial2.ts`): 100% and 44% today, with nothing confidently wrong and no wrong "nothing fits". Coverage dropped on all three sets on 2026-12-13, when "nothing fits" became a question whenever something came close. That traded a few automatic fields for zero wrong answers; `experiments/decision-models/` has the numbers behind the trade.
 
 Confident precision is the promise and coverage keeps it honest: a tool can be 100% precise by asking about everything. A fresh cold trial, on APIs none of the above used, is the only number worth quoting next.
 

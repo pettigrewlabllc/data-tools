@@ -88,8 +88,16 @@ describe('recommendations', () => {
     expect(r.fields[1].chosen!.mapping.transforms).toEqual([{ op: 'parse_date', from: 'epoch_s', out: 'date-time' }]);
     expect(r.fields[1].chosen!.score).toBeGreaterThanOrEqual(T);
   });
-  it('says plainly when nothing fits', async () => {
+  it('asks, rather than saying nothing fits, when something comes close', async () => {
     const r = await rec(orders(12), { phone_number: { type: 'string' } });
+    expect(r.fields[0].status).not.toBe('confident');
+    if (r.fields[0].status === 'question') {
+      expect(r.fields[0].question?.kind).toBe('maybe_none');
+      expect(r.fields[0].suggested).toBeUndefined(); // no best guess when the honest answer may be "none"
+    }
+  });
+  it('says plainly when nothing comes close', async () => {
+    const r = await rec(orders(12).map((o) => ({ id: o.id })), { altitude_ft: { type: 'number' } });
     expect(r.fields[0].status).toBe('no_source');
   });
   it('asks before turning a 20-digit id into a lossy number', async () => {

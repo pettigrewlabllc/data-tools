@@ -345,7 +345,7 @@ function Chips({ c }: { c: Candidate }) {
 
 const ASK_LABEL: Record<string, string> = {
   close_call: 'two close matches', low_score: 'weak match', unit: 'unit unclear', epoch: 'time unit unclear', big_integer: 'number too big',
-  thin: 'too few samples', weak: 'name only partly matches', empty: 'gives no values', rules: 'values break the rules', date_order: 'day or month first',
+  thin: 'too few samples', weak: 'name only partly matches', empty: 'gives no values', rules: 'values break the rules', date_order: 'day or month first', maybe_none: 'maybe nothing fits',
 };
 
 function StatusChip({ rec }: { rec: FieldRec }) {
@@ -370,7 +370,7 @@ function Overview({ recs, decisions, onlyOpen, setOnlyOpen, approveConfident }: 
       </div>
       <ul className="legend small">
         <li><span className="dot ok" /> {mapped} mapped. Each has a score out of 100; open it to see why.</li>
-        {ask > 0 && <li><span className="dot ask" /> {ask} {ask === 1 ? 'needs' : 'need'} a quick look. Each shows a best guess and why it isn't sure.</li>}
+        {ask > 0 && <li><span className="dot ask" /> {ask} {ask === 1 ? 'needs' : 'need'} a quick look. Each says why it isn't sure, and most come with a best guess.</li>}
         {none > 0 && <li><span className="dot none" /> {none} {none === 1 ? 'has' : 'have'} nothing in the samples that fits. That's a real answer too: you'll see the closest misses.</li>}
       </ul>
       <p className="small muted">Mapped means it scored at least {T}, beat the runner-up by {G} or more, and its values pass your rules. Anything less, it asks.</p>
@@ -429,7 +429,7 @@ function FieldRow({ rec, decision, parentApproved, onDecide, onEdit }: { rec: Fi
           {rec.question.options.map((o, i) => (
             <label key={i} className="option">
               <input type="radio" name={`q-${f.id}`} checked={decision.candidate === o.candidate} onChange={() => onDecide({ candidate: o.candidate, by: 'user', answer: `${rec.question!.text} → ${o.label}` })} />
-              <span><strong>{o.label}</strong>{rec.suggested && o.candidate.sourceId === rec.suggested.sourceId && JSON.stringify(o.candidate.mapping) === JSON.stringify(rec.suggested.mapping) && <span className="tag">best guess</span>} <span className="muted small">({o.candidate.score})</span><span className="values small"> {o.samples.map((s) => <code key={s}>{s}</code>)}</span></span>
+              <span><strong>{o.label}</strong>{rec.suggested && o.candidate.sourceId === rec.suggested.sourceId && JSON.stringify(o.candidate.mapping) === JSON.stringify(rec.suggested.mapping) && <span className="tag">best guess</span>} <span className="muted small">({o.candidate.score})</span><span className="values small"> {o.samples.map((s, j) => <code key={j}>{s}</code>)}</span></span>
             </label>
           ))}
         </fieldset>

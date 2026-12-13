@@ -20,6 +20,12 @@ export const T = 60;
 export const G = 10;
 /** Below this, nothing fits (F8). */
 export const NO_SOURCE = 35;
+/**
+ * Between this and NO_SOURCE, "nothing fits" is a guess, so it's asked instead (2026-12-13). On the second cold
+ * trial six of the scorer's seven wrong answers were "nothing fits" for fields that were there under another
+ * name (`strMeal` for a title, `symbol` for a ticker); scores capped at 30 by the name and format rules land here.
+ */
+export const MAYBE_NONE = 25;
 const SCORE_RECORDS = 200;
 
 export interface ScorePart { name: 'name' | 'type' | 'evidence' | 'rules'; points: number; of: number; why: string }
@@ -45,7 +51,7 @@ export interface Candidate {
   ruleShare?: number;
 }
 
-export type QuestionKind = 'close_call' | 'low_score' | 'unit' | 'epoch' | 'big_integer' | 'thin' | 'weak' | 'empty' | 'rules' | 'date_order';
+export type QuestionKind = 'close_call' | 'low_score' | 'unit' | 'epoch' | 'big_integer' | 'thin' | 'weak' | 'empty' | 'rules' | 'date_order' | 'maybe_none';
 
 export interface QuestionOption { label: string; candidate: Candidate; samples: string[] }
 export interface Question { kind: QuestionKind; text: string; options: QuestionOption[] }
@@ -419,7 +425,13 @@ const hasRealRules = (f: TargetField) => !!(f.enum || f.format || f.pattern || f
 
 function questionFor(f: TargetField, cands: Candidate[], profile: SourceProfile, items: Json[]): { status: Status; question?: Question; suggested?: Candidate; note?: string; chosen: Candidate | null } {
   let top = cands[0];
-  if (!top || top.score < NO_SOURCE) return { status: 'no_source', chosen: null, note: `Nothing in the samples fits ${f.id}.` };
+  if (!top || top.score < MAYBE_NONE) return { status: 'no_source', chosen: null, note: `Nothing in the samples fits ${f.id}.` };
+  if (top.score < NO_SOURCE) {
+    const names = cands.slice(0, 3).map((c) => c.sourceId);
+    return { status: 'question', chosen: null, question: { kind: 'maybe_none',
+      text: `Nothing is a clear match for ${f.id}. The closest ${names.length === 1 ? 'is' : 'are'} ${names.length > 2 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names.join(' and ')}. Is it one of these? If not, reject the field and it stays out.`,
+      options: optionsFrom(cands) } };
+  }
   const p = profile.paths.find((x) => x.id === top.sourceId);
   // `null` means no best guess on purpose; leaving the argument out means the top candidate.
   const ask = (kind: QuestionKind, text: string, options = optionsFrom(cands), suggested: Candidate | null = top) =>
