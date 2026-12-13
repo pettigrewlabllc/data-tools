@@ -1,0 +1,1442 @@
+{
+ "numFound": 1130,
+ "start": 0,
+ "numFoundExact": true,
+ "num_found": 1130,
+ "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+ "q": "the lord of the rings",
+ "offset": null,
+ "docs": [
+  {
+   "author_key": [
+    "OL26320A"
+   ],
+   "author_name": [
+    "J.R.R. Tolkien"
+   ],
+   "cover_edition_key": "OL51694024M",
+   "cover_height": 731,
+   "cover_i": 14625765,
+   "cover_width": 394,
+   "ebook_access": "borrowable",
+   "edition_count": 253,
+   "first_publish_year": 1954,
+   "has_fulltext": true,
+   "ia": [
+    "twotowersbeingse00tolk_7",
+    "lordofrings00tolk_5",
+    "yzklerinefendisi0000jrrt",
+    "hobbitguildpubli0000jrrt",
+    "lordofrings0000tolk_k7n1",
+    "lordofrings0000jrrt",
+    "lordofrings0000tolk_o3c6",
+    "lordofrings0000tolk_n6w1",
+    "osenordosaneis0000tolk",
+    "lordofrings0000tolk_d5h0",
+    "lordofrings00tolk_2",
+    "isbn_9780618343997",
+    "snj.lordofrings0000jrrt_y7c7",
+    "lordofringstrilo00jrrt",
+    "derherrderringed0000jrrt",
+    "lordofrings0000tolk_b2r2",
+    "lordofringsfello0000jrrt",
+    "isbn_9027456836",
+    "lordofringsbcaed0000jrrt",
+    "lordofrings0000tolk_y0v8",
+    "lordofrings00tolk_3",
+    "isbn_9780618640157",
+    "lordofrings00tolk_1",
+    "lordofringsonevo00jrrt",
+    "lordofrings00tolk_0"
+   ],
+   "ia_collection": [
+    "JaiGyan",
+    "ServantsOfKnowledge-Print",
+    "americana",
+    "bannedbooks",
+    "barryuniversity-ol",
+    "binghamton-ol",
+    "bostonpubliclibrary",
+    "bplhoughton",
+    "bpljordan-ol",
+    "cnusd-ol",
+    "cua-ol",
+    "delawarecountydistrictlibrary",
+    "inlibrary",
+    "internetarchivebooks",
+    "printdisabled",
+    "riceuniversity-ol",
+    "rochester-ol",
+    "the-claremont-colleges-ol",
+    "uiucdisabilityresources",
+    "unb-ol",
+    "uni-ol"
+   ],
+   "key": "/works/OL27448W",
+   "language": [
+    "fre",
+    "tur",
+    "slo",
+    "jpn",
+    "cat",
+    "dut",
+    "spa",
+    "por",
+    "eng",
+    "swe",
+    "bul",
+    "rus",
+    "pol",
+    "glg",
+    "ger",
+    "ita",
+    "cze",
+    "kor"
+   ],
+   "lending_edition_s": "OL23274300M",
+   "lending_identifier_s": "twotowersbeingse00tolk_7",
+   "public_scan_b": false,
+   "series_key": [
+    "OL330052L"
+   ],
+   "series_name": [
+    "The Lord of the Rings"
+   ],
+   "series_position": [
+    "1-3"
+   ],
+   "title": "The Lord of the Rings"
+  },
+  {
+   "author_key": [
+    "OL26320A"
+   ],
+   "author_name": [
+    "J.R.R. Tolkien"
+   ],
+   "cover_edition_key": "OL51708686M",
+   "cover_height": 765,
+   "cover_i": 14627060,
+   "cover_width": 462,
+   "ebook_access": "borrowable",
+   "edition_count": 319,
+   "first_publish_year": 1954,
+   "has_fulltext": true,
+   "ia": [
+    "tabinonakamaseta0000tolk",
+    "triloginomharska0000tolk",
+    "indebanvandering0000tolk",
+    "fellowshipofring00tolk_4",
+    "fellowshipofring00tolk_3",
+    "fellowshipofring00tolk_6",
+    "lordofrings3volu0000unse",
+    "dereisgenoten0000tolk",
+    "leseigneurdesann0000tolk_n8i4",
+    "leseigneurdesann0000tolk_v3l9",
+    "mojiezhihuanwang0001tolk",
+    "bwb_W9-DFW-842",
+    "bwb_S0-AWJ-105",
+    "bwb_P9-EAQ-059",
+    "fellowshipofring0000jrrt_c3h9",
+    "fellowshipofring0000unse_p3h6",
+    "isbn_9780007770120",
+    "ilsignoredeglian0000jrrt",
+    "isbn_9787806572504",
+    "leseigneurdesann0000fled",
+    "wadcapierscieni0000tolk",
+    "fellowshipofring0000tolk_i9r0",
+    "fellowshipofring0001tolk",
+    "fellowshipofring0000unse_q0c4",
+    "elsenordelosanil00jrrt",
+    "lacommunautedela0000jrrt",
+    "fellowshipofring0000unse_n8n1",
+    "authorizededitio00tolk",
+    "fellowshipofring0000tolk_v2u3",
+    "lccn_0345253434195",
+    "fellowshipofring00jrrt",
+    "lordofrings0000tolk_k7e8",
+    "fellowshipofring0000tolk_v0i6",
+    "fellowshipofring00tolk_0",
+    "lordofrings00jrrt",
+    "fellowshipofring0000tolk_o5y1",
+    "lordofringsco00jrrt",
+    "fellowshipofring0000tolk_a9s7",
+    "elsenordelosanil0000tolk_t3e6",
+    "mojieshoubuqumoj00tolk",
+    "lesdeuxtours0000tolk",
+    "lordofrings0000tolk_j8x1",
+    "isbn_9780965307758",
+    "lordofrings0000tolk_u6z3",
+    "fellowshipofring00tolk",
+    "fellowshipofring1973tolk",
+    "fellowshipofring01tolk",
+    "lordofrings0001tolk",
+    "lasociedadelanie0000tolk",
+    "derherrderringe0000tolk",
+    "fellowshipofring0000tolk_a6j1",
+    "lordofrings00tolk",
+    "lordofrings00tolk_4",
+    "fellowshipofringtol00tolk",
+    "fellowshipofring0000tolk",
+    "isbn_9788702347036",
+    "sociedadedoanel0000tolk",
+    "mojiexianshenfel0001tolk",
+    "lacomunidaddelan0000tolk",
+    "bwb_P8-AET-369",
+    "twotowersbeingse00tolk_0",
+    "lordofrings0000tolk_s0o3",
+    "fellowshipofring00tolkrich",
+    "fellowshipofring0001tolk_q5s5",
+    "fellowshipofring0000jrrt",
+    "fellowshipofring0000unse_l5a0",
+    "fellowshipofring0000tolk_r2o4",
+    "fellowshipofring0000tolk_s5l8",
+    "lordofringsfello0000unse",
+    "fellowshipofring0001unse",
+    "fellowshipofring0000tolk_z8w3",
+    "bwb_KS-490-629",
+    "jrrtolkienboxbox0000jrrt_c8i4",
+    "fellowshipofring0000unse_j7u2",
+    "osenhordosanisso0000unse",
+    "leseigneurdesann0000tolk",
+    "leseigneurdesann0000tolk_l0f7",
+    "leseigneurdesann0000tolk_m4u0",
+    "fellowshipofrin00tolk"
+   ],
+   "ia_collection": [
+    "americana",
+    "americanuniversity-ol",
+    "bannedbooks",
+    "belmont-ol",
+    "binghamton-ol",
+    "bostonpubliclibrary",
+    "bplhoughton",
+    "cnusd-ol",
+    "cua-ol",
+    "dartmouthlibrary-ol",
+    "delawarecountydistrictlibrary",
+    "delawarecountydistrictlibrary-ol",
+    "denverpubliclibrary-ol",
+    "drakeuniversity-ol",
+    "goffstownlibrary-ol",
+    "gwulibraries-ol",
+    "hamiltonpubliclibrary-ol",
+    "inlibrary",
+    "internetarchivebooks",
+    "johnshopkins-ol",
+    "library_of_atlantis",
+    "marygrovecollege",
+    "occidentalcollegelibrary-ol",
+    "openlibrary-d-ol",
+    "popularchinesebooks",
+    "printdisabled",
+    "randolph-macon-college-ol",
+    "riceuniversity-ol",
+    "rochester-ol",
+    "tulsacc-ol",
+    "udc-ol",
+    "uhmauicollege-ol",
+    "unb-ol",
+    "uni-ol",
+    "universityofarizona-ol",
+    "universityofcoloradoboulder-ol",
+    "uslprototype",
+    "wilsoncollege-ol",
+    "worthingtonlibraries-ol"
+   ],
+   "key": "/works/OL27513W",
+   "language": [
+    "eng",
+    "ast",
+    "jpn",
+    "hun",
+    "slv",
+    "ita",
+    "afr",
+    "swe",
+    "ind",
+    "hrv",
+    "ger",
+    "bul",
+    "chi",
+    "por",
+    "dut",
+    "rus",
+    "heb",
+    "yid",
+    "pol",
+    "nor",
+    "spa",
+    "dan",
+    "glg",
+    "cat",
+    "tur",
+    "fre"
+   ],
+   "lending_edition_s": "OL37028360M",
+   "lending_identifier_s": "tabinonakamaseta0000tolk",
+   "public_scan_b": false,
+   "series_key": [
+    "OL330052L"
+   ],
+   "series_name": [
+    "The Lord of the Rings"
+   ],
+   "series_position": [
+    "1"
+   ],
+   "title": "The Fellowship of the Ring"
+  },
+  {
+   "author_key": [
+    "OL26320A"
+   ],
+   "author_name": [
+    "J.R.R. Tolkien"
+   ],
+   "cover_edition_key": "OL51711454M",
+   "cover_height": 1572,
+   "cover_i": 14627564,
+   "cover_width": 965,
+   "ebook_access": "borrowable",
+   "edition_count": 291,
+   "first_publish_year": 1954,
+   "has_fulltext": true,
+   "ia": [
+    "twotowersbiengse0000jrrt",
+    "bwb_W9-DFW-845",
+    "bwb_W9-CLP-657",
+    "triloginomharska0000tolk_r6f9",
+    "lordofrings3volu0000unse_l4h4",
+    "indebanvandering0000tolk_m7c6",
+    "isbn_3608955372",
+    "elsenordelosanil0000tolk",
+    "dwiewieze0000tolk",
+    "lesdeuxtours0000tolk_g4t1",
+    "twotowersbeingse00tolk_6",
+    "twotowersbeingse00tolk_1",
+    "twotowersbeingse00tolk_5",
+    "bwb_P9-AFM-583",
+    "twotowers0000jrrt_w1z0",
+    "elseordelosanill0000jrrt",
+    "twotowers0000jrrt",
+    "twotowersbeingse0000jrrt",
+    "leseigneurdesann0000tolk_h4q2",
+    "twotowers0000jrrt_z2s3",
+    "xtwotowers50than0000jrrt",
+    "twotowerslordofr0000jrrt",
+    "twotowersbeingse0000tolk_z4n3",
+    "twotowersbeingse0000jrrt_d4b3",
+    "isbn_9780739478080",
+    "lordofrings2twot0000jrrt",
+    "jrrtolkienboxbox0000jrrt",
+    "bwb_P8-ATB-470",
+    "isbn_9788702347029",
+    "isbn_9788595084766",
+    "isbn_9788595084766_2",
+    "twotowersbeingse00jrrt",
+    "isbn_9782266132381",
+    "lordofrings0000tolk_j2h8",
+    "twotowersbeingse0002tolk",
+    "twotowersbeingse0000tolk_q1m5",
+    "twotowers0002tolk_r5g9",
+    "twotowersbeingse1970tolk",
+    "dietweetoringsdi0000tolk",
+    "lordofrings0000tolk_x6j5",
+    "twotowers0002unse",
+    "twotowersbeingse0002tolk_g0j1",
+    "twotowersbeingse0000tolk_j4r4",
+    "twotowersbeingse0000tolk",
+    "mojieerbuqushuan00tolk_0",
+    "twotowers00jrrt_1",
+    "twotowersbeingth00tolk",
+    "twotowersbeing00tolk",
+    "twotowers00tolk",
+    "dvetverdyni0000tolk",
+    "lccn_0345253442195",
+    "twotowers0002tolk",
+    "isbn_026110232",
+    "twotowersbeingse0000tolk_p1e4",
+    "lccn_34523510x",
+    "twotowersthelord00jrrt_0",
+    "twotowers00jrrt_0",
+    "twotowersbeingse0000tolk_i0j3",
+    "twotowersbeingse2002tolk",
+    "lordofringstolk00tolk",
+    "lordofrings0000tolk_y7f8",
+    "twotowerslordoft00jrrt",
+    "lordofrings0000tolk_a0b2",
+    "lesdeuxtours0002tolk",
+    "lordofrings0000tolk_m2o1",
+    "elseordelosanill00jrrt_1",
+    "jrrtolkienlordof00iiunse",
+    "bwb_P8-CEP-274",
+    "shuangtaqibing0000tolk",
+    "twotowersringsuk00jrrt",
+    "derherrderringeb0000tolk",
+    "lordofrings0002tolk",
+    "leseigneurdesann0000tolk_o9d8",
+    "leseigneurdesann0000tolk_w8u6",
+    "lesdeuxtours0000jrrt",
+    "lordofringspt2tw0000tolk",
+    "twotowersbeingse0000tolk_z5x6",
+    "twotowersthelord00jrrt",
+    "elsenordelosanil00tolk",
+    "lesdeuxtours0000tolk_j0m4",
+    "twotowersbeingse0000tolk_j7o8",
+    "twotowersbeingse0000tolk_a2j1",
+    "twotowersbeingse0000tolk_q2k4",
+    "twotowers0000tolk"
+   ],
+   "ia_collection": [
+    "americana",
+    "bannedbooks",
+    "belmont-ol",
+    "binghamton-ol",
+    "bostonpubliclibrary",
+    "bplhoughton",
+    "bpljordan-ol",
+    "cnusd-ol",
+    "danielsiders",
+    "delawarecountydistrictlibrary",
+    "delawarecountydistrictlibrary_201706",
+    "framingham-ol",
+    "inlibrary",
+    "internetarchivebookdrive",
+    "internetarchivebooks",
+    "marygrovecollege",
+    "miltonpubliclibrary-ol",
+    "nationaluniversity",
+    "openlibrary-d-ol",
+    "popularchinesebooks",
+    "printdisabled",
+    "randolph-macon-college-ol",
+    "riceuniversity-ol",
+    "rochester-ol",
+    "stmaryscountylibrary",
+    "the-claremont-colleges-ol",
+    "toronto",
+    "tulsacc-ol",
+    "unb-ol",
+    "uni-ol",
+    "universityofarizona-ol",
+    "universityofcoloradoboulder-ol",
+    "universityofthewest-ol",
+    "worthingtonlibraries-ol"
+   ],
+   "key": "/works/OL27479W",
+   "language": [
+    "yid",
+    "eng",
+    "dan",
+    "ger",
+    "ita",
+    "slv",
+    "ind",
+    "heb",
+    "afr",
+    "tur",
+    "bul",
+    "rus",
+    "cze",
+    "fre",
+    "cat",
+    "dut",
+    "spa",
+    "gre",
+    "swe",
+    "hrv",
+    "pol",
+    "chi",
+    "jpn",
+    "ast",
+    "por",
+    "hun",
+    "baq"
+   ],
+   "lending_edition_s": "OL59087758M",
+   "lending_identifier_s": "twotowersbiengse0000jrrt",
+   "public_scan_b": false,
+   "series_key": [
+    "OL330052L"
+   ],
+   "series_name": [
+    "The Lord of the Rings"
+   ],
+   "series_position": [
+    "2"
+   ],
+   "title": "The Two Towers"
+  },
+  {
+   "author_key": [
+    "OL26320A"
+   ],
+   "author_name": [
+    "J.R.R. Tolkien"
+   ],
+   "cover_edition_key": "OL51708706M",
+   "cover_height": 742,
+   "cover_i": 14627062,
+   "cover_width": 447,
+   "ebook_access": "borrowable",
+   "edition_count": 287,
+   "first_publish_year": 1950,
+   "has_fulltext": true,
+   "ia": [
+    "returnofking00tolk_2",
+    "leretourduroi0000jrrt",
+    "elsenordelosanil0003tolk",
+    "osenhordosanisor0000unse",
+    "returnofkingbein00tolk_4",
+    "powrotkrola0000tolk",
+    "isbn_9788595084773",
+    "elretornodelrey0000tolk",
+    "lccn_0345253450195",
+    "lordofrings3volu0000unse_k1e5",
+    "returnofking0000unse_a6e7",
+    "bwb_P7-EMU-554",
+    "bwb_S0-ATZ-375",
+    "isbn_9782266108003",
+    "elseordelosanill0000jrrt_n4m9",
+    "returnofking0000tolk_t1r7",
+    "mojiesanbuquwang0000tolk",
+    "returnofkingbe00tolk",
+    "returnofkingbeintolk00tolk",
+    "returnofkingbein03tolk",
+    "returnofkingbein1965tolk",
+    "returnofkingbeintol00tolk",
+    "returnofkingbein00tolk_0",
+    "returnofking00tolk",
+    "returnoftheking0000unse",
+    "returnofking03tolk",
+    "returnofkingbein0000tolk_r5w8",
+    "returnofkingbein00tolk_1",
+    "returnofkingbein0000tolk",
+    "returnofking0003unse",
+    "lordofrings56tolk",
+    "returnofkingbein1994tolk",
+    "lordofringspartt00jrrt",
+    "returnofking00tolk_0",
+    "lordofring00tolk",
+    "leretourduroi00jrrt",
+    "returnofkingthel00jrrt",
+    "returnofkingbein0003tolk",
+    "yuzuklerinefendi0000tolk",
+    "returnofkingthel00jrrt_0",
+    "leretourduroi0000tolk",
+    "wangzhewudi0000tolk",
+    "returnofking00jrrt_2",
+    "elretornodelrey0000jrrt",
+    "leseigneurdesann0000tolk_e6i0",
+    "returnofkingbein0000tolk_j1m4",
+    "returnofkingbeintolkien00tolk",
+    "returnofkingbeintolkie00tolk",
+    "lordofrings0000tolk_d6c9",
+    "lccn_345235118125",
+    "mojiexianshenfel0003tolk",
+    "lordofrings0003tolk",
+    "lordofrings5hard00jrrt",
+    "returnofkingbein1993tolk",
+    "returnofking0000tolk_r4w6",
+    "panprstenov0000tolk",
+    "lordofrings0000tolk_n6x8",
+    "returnofkingbein0000tolk_e4y6",
+    "returnofkingbein0000tolk_w4t4",
+    "returnofking0000tolk",
+    "returnofkingbein0000tolk_l8w2",
+    "lordofringsretur0000jrrt",
+    "returnofkingbein0003tolk_m6s4",
+    "leseigneurdesann0000tolk_k6z7",
+    "returnofkingbei00tolk",
+    "returnofking00tolk_1",
+    "returnofking00jrrt",
+    "lccn_345247868100",
+    "lordofrings0000tolk",
+    "isbn_9788595084773_q6a3",
+    "returnofkingbein0000tolk_p3y3",
+    "lordofrings0000tolk_i6c9",
+    "returnofking0000jrrt",
+    "returnofking0000jrrt_f3k1",
+    "returnofking0000jrrt_k3d3",
+    "returnofking0000jrrt_n9b7",
+    "returnofking0000jrrt_y6p0",
+    "leretourduroiles00jrrt",
+    "returnofkingtolk00tolk",
+    "isbn_9782266132398_3",
+    "lordofrings0000tolk_r3e9",
+    "isbn_034533938",
+    "returnofking0000jrrt_r6w9",
+    "isbn_9780329278052",
+    "returnofking0000tolk_y5o9",
+    "returnofking0000jrrt_i6m3",
+    "jrrtolkienboxbox0000jrrt_z4a7",
+    "heerservandierin0000jrrt"
+   ],
+   "ia_collection": [
+    "americana",
+    "bannedbooks",
+    "bostonpubliclibrary",
+    "bplhoughton",
+    "bpljordan-ol",
+    "cnusd-ol",
+    "danielsiders",
+    "delawarecountydistrictlibrary",
+    "drakeuniversity-ol",
+    "gwulibraries-ol",
+    "hamiltonpubliclibrary-ol",
+    "inlibrary",
+    "internetarchivebookdrive",
+    "internetarchivebooks",
+    "johnshopkins-ol",
+    "library_of_atlantis",
+    "marygrovecollege",
+    "miltonpubliclibrary-ol",
+    "nationaluniversity",
+    "openlibrary-d-ol",
+    "popularchinesebooks",
+    "printdisabled",
+    "riceuniversity-ol",
+    "rochester-ol",
+    "stmaryscountylibrary",
+    "tulsacc-ol",
+    "unb-ol"
+   ],
+   "key": "/works/OL27455W",
+   "language": [
+    "pol",
+    "dut",
+    "tur",
+    "cze",
+    "por",
+    "hrv",
+    "ind",
+    "rus",
+    "heb",
+    "chi",
+    "ita",
+    "bul",
+    "slv",
+    "ger",
+    "cat",
+    "kor",
+    "vie",
+    "slo",
+    "baq",
+    "srp",
+    "gre",
+    "fre",
+    "afr",
+    "spa",
+    "eng",
+    "yid"
+   ],
+   "lending_edition_s": "OL59016902M",
+   "lending_identifier_s": "returnofking00tolk_2",
+   "public_scan_b": false,
+   "series_key": [
+    "OL330052L"
+   ],
+   "series_name": [
+    "The Lord of the Rings"
+   ],
+   "series_position": [
+    "3"
+   ],
+   "title": "The Return of the King"
+  },
+  {
+   "author_key": [
+    "OL26320A"
+   ],
+   "author_name": [
+    "J.R.R. Tolkien"
+   ],
+   "cover_edition_key": "OL7466533M",
+   "cover_height": 475,
+   "cover_i": 255844,
+   "cover_width": 299,
+   "ebook_access": "no_ebook",
+   "edition_count": 27,
+   "first_publish_year": 1979,
+   "has_fulltext": false,
+   "key": "/works/OL14926019W",
+   "language": [
+    "rus",
+    "spa",
+    "eng"
+   ],
+   "public_scan_b": false,
+   "title": "The Hobbit & The Lord of the Rings [collection/set]"
+  },
+  {
+   "author_key": [
+    "OL232748A",
+    "OL2689079A",
+    "OL2725410A",
+    "OL27452A",
+    "OL9100884A"
+   ],
+   "author_name": [
+    "Henry Beard",
+    "Harvard Lampoon",
+    "Douglas C. Kenney",
+    "Jean Little",
+    "Jim Meskimen"
+   ],
+   "cover_edition_key": "OL7878776M",
+   "cover_height": 475,
+   "cover_i": 380223,
+   "cover_width": 345,
+   "ebook_access": "borrowable",
+   "edition_count": 26,
+   "first_publish_year": 1969,
+   "has_fulltext": true,
+   "ia": [
+    "isbn_0451126548",
+    "boredofringsparobear00bear",
+    "boredofringsparo0000bear_f9s1",
+    "boredofringsparo0000bear",
+    "boredofrings0000unse",
+    "boredofringsparo00harv"
+   ],
+   "ia_collection": [
+    "americana",
+    "inlibrary",
+    "internetarchivebooks",
+    "openlibrary-d-ol",
+    "printdisabled"
+   ],
+   "key": "/works/OL1939708W",
+   "language": [
+    "fin",
+    "eng"
+   ],
+   "lending_edition_s": "OL7571399M",
+   "lending_identifier_s": "isbn_0451126548",
+   "public_scan_b": false,
+   "title": "Bored of the Rings"
+  },
+  {
+   "author_key": [
+    "OL26320A",
+    "OL2623360A"
+   ],
+   "author_name": [
+    "J.R.R. Tolkien",
+    "Christopher Tolkien"
+   ],
+   "cover_height": 561,
+   "cover_i": 8220055,
+   "cover_width": 360,
+   "ebook_access": "borrowable",
+   "edition_count": 14,
+   "first_publish_year": 1988,
+   "has_fulltext": true,
+   "ia": [
+    "returnofshadowhi0000tolk",
+    "returnofshadow00tolk"
+   ],
+   "ia_collection": [
+    "americana",
+    "bannedbooks",
+    "delawarecountydistrictlibrary",
+    "inlibrary",
+    "internetarchivebooks",
+    "printdisabled"
+   ],
+   "key": "/works/OL27508W",
+   "language": [
+    "spa",
+    "eng"
+   ],
+   "lending_edition_s": "OL22855921M",
+   "lending_identifier_s": "returnofshadowhi0000tolk",
+   "public_scan_b": false,
+   "series_key": [
+    "OL339710L"
+   ],
+   "series_name": [
+    "The History of Middle-earth"
+   ],
+   "series_position": [
+    "6"
+   ],
+   "title": "The Return of the Shadow"
+  },
+  {
+   "author_key": [
+    "OL26320A",
+    "OL2623360A"
+   ],
+   "author_name": [
+    "J.R.R. Tolkien",
+    "Christopher Tolkien"
+   ],
+   "cover_edition_key": "OL7603614M",
+   "cover_height": 733,
+   "cover_i": 14625634,
+   "cover_width": 478,
+   "ebook_access": "borrowable",
+   "edition_count": 15,
+   "first_publish_year": 1990,
+   "has_fulltext": true,
+   "ia": [
+    "warofringhistory00tolk",
+    "warofring0000tolk"
+   ],
+   "ia_collection": [
+    "americana",
+    "bostonpubliclibrary",
+    "bplhoughton",
+    "inlibrary",
+    "internetarchivebooks",
+    "printdisabled"
+   ],
+   "key": "/works/OL27491W",
+   "language": [
+    "eng"
+   ],
+   "lending_edition_s": "OL1853065M",
+   "lending_identifier_s": "warofringhistory00tolk",
+   "public_scan_b": false,
+   "series_key": [
+    "OL339710L"
+   ],
+   "series_name": [
+    "The History of Middle-earth"
+   ],
+   "series_position": [
+    "8"
+   ],
+   "title": "The War of the Ring"
+  },
+  {
+   "author_key": [
+    "OL26320A",
+    "OL2623360A"
+   ],
+   "author_name": [
+    "J.R.R. Tolkien",
+    "Christopher Tolkien"
+   ],
+   "cover_height": 550,
+   "cover_i": 8220122,
+   "cover_width": 352,
+   "ebook_access": "printdisabled",
+   "edition_count": 13,
+   "first_publish_year": 1989,
+   "has_fulltext": true,
+   "ia": [
+    "treasonofisengar0000tolk",
+    "isbn_9780395515624"
+   ],
+   "ia_collection": [
+    "binghamton-ol",
+    "dartmouthlibrary-ol",
+    "denverpubliclibrary-ol",
+    "gwulibraries-ol",
+    "internetarchivebooks",
+    "printdisabled",
+    "riceuniversity-ol",
+    "rochester-ol",
+    "the-claremont-colleges-ol",
+    "unb-ol",
+    "uni-ol",
+    "universityofcoloradoboulder-ol",
+    "universityofoklahoma-ol",
+    "wrlc-ol"
+   ],
+   "key": "/works/OL27478W",
+   "language": [
+    "eng"
+   ],
+   "public_scan_b": false,
+   "series_key": [
+    "OL339710L"
+   ],
+   "series_name": [
+    "The History of Middle-earth"
+   ],
+   "series_position": [
+    "7"
+   ],
+   "title": "The Treason of Isengard"
+  },
+  {
+   "author_key": [
+    "OL475982A"
+   ],
+   "author_name": [
+    "Brian Sibley"
+   ],
+   "cover_edition_key": "OL3953584M",
+   "cover_height": 475,
+   "cover_i": 393721,
+   "cover_width": 313,
+   "ebook_access": "borrowable",
+   "edition_count": 3,
+   "first_publish_year": 2001,
+   "has_fulltext": true,
+   "ia": [
+    "lordofringsmakin00sibl",
+    "lordofringsinsid00sibl"
+   ],
+   "ia_collection": [
+    "inlibrary",
+    "internetarchivebooks",
+    "printdisabled"
+   ],
+   "key": "/works/OL3062799W",
+   "language": [
+    "eng"
+   ],
+   "lending_edition_s": "OL23247000M",
+   "lending_identifier_s": "lordofringsmakin00sibl",
+   "public_scan_b": false,
+   "title": "The lord of the rings"
+  },
+  {
+   "author_key": [
+    "OL1399851A"
+   ],
+   "author_name": [
+    "Jude Fisher"
+   ],
+   "cover_edition_key": "OL3670507M",
+   "cover_height": 475,
+   "cover_i": 393983,
+   "cover_width": 326,
+   "ebook_access": "borrowable",
+   "edition_count": 3,
+   "first_publish_year": 2001,
+   "has_fulltext": true,
+   "ia": [
+    "lordofringsfello00fish",
+    "lordofringstwoto00fish_0"
+   ],
+   "ia_collection": [
+    "americana",
+    "bostonpubliclibrary",
+    "bplhoughton",
+    "bpljordan-ol",
+    "inlibrary",
+    "internetarchivebooks",
+    "printdisabled"
+   ],
+   "key": "/works/OL5753836W",
+   "language": [
+    "eng"
+   ],
+   "lending_edition_s": "OL3949131M",
+   "lending_identifier_s": "lordofringsfello00fish",
+   "public_scan_b": false,
+   "title": "The lord of the rings"
+  },
+  {
+   "author_key": [
+    "OL26320A"
+   ],
+   "author_name": [
+    "J.R.R. Tolkien"
+   ],
+   "cover_edition_key": "OL51711263M",
+   "cover_height": 611,
+   "cover_i": 14627509,
+   "cover_width": 368,
+   "ebook_access": "borrowable",
+   "edition_count": 483,
+   "first_publish_year": 1937,
+   "has_fulltext": true,
+   "ia": [
+    "hobbitortherebac00tolk_4",
+    "annotatedhobbith00tolk_1",
+    "hobbitortherebac00tolk_3",
+    "hobbitortherebac00tolk_5",
+    "hobbitortherebac00tolk_7",
+    "hobbitortherebac00tolk_2",
+    "annotatedhobbith00tolk_0",
+    "hobbitalbotamizp0000tolk",
+    "derkleinehobbit0000tolk",
+    "elhobbitohistori0000tolk_c5o2",
+    "chatcuanhungchic0000tolk",
+    "elhobbitohistori0000tolk",
+    "bilboenhobbitsav0000tolk",
+    "hobbitortherebac0000tolk_g4l2",
+    "hobbitczylitamiz0000tolk",
+    "elhobbit0000tolk",
+    "bilbolehobbit0000tolk_p8p7",
+    "hobbitenchanting0000jrrt",
+    "bilbolehobbit0000jrrt",
+    "derhobitoderahin0000jrrt",
+    "vlastelinkolets0000tolk_w7m9",
+    "isbn_9788595086081",
+    "kahopitaioleilai0000tolk",
+    "isbn_9780547928227",
+    "hobbitortherebc00tolk",
+    "hobbitortherebac0000tolk_s7i1",
+    "lehobbit0000tolk",
+    "hobbit0000tolk",
+    "hobbit00jrrt",
+    "hobbitortherebac0000tolk",
+    "hobbitortherebac0000tolk_n8h0",
+    "huobiterenquerfu0000tolk",
+    "hobbit0000tolk_d7o7",
+    "elhobbit00jrrt",
+    "bilbolehobbit0000tolk_h6b2",
+    "hobbitortherebac00tolk_0",
+    "hobbitortherebac0000tolk_c1w4",
+    "mojieqianzhuanhu0000tolk",
+    "mojieqianzhuanha00tolk",
+    "hobbitpart2tolk",
+    "bwb_KQ-385-673",
+    "hobbit0000jrrt_b4t8",
+    "annotatedhobbith0000tolk",
+    "snj.hobbitortherebac0000tolk_d7v1",
+    "bilbolehobbit0000tolk_z5o6",
+    "hobbitortherebla0000jrrt",
+    "khobbitilitudaio0000tolk",
+    "hobbitortherebac00tolk",
+    "hobbitortherebactolk00tolk",
+    "hobbitortherebac0000tolk_b5p9",
+    "hobbitortherebac0000tolk_b9p5",
+    "hobbitorthereand00tolk",
+    "dehobbit0000tolk_h5i8",
+    "lohobbitolaricon0000tolk",
+    "isbn_9788595084742",
+    "elhobbit0000jrrt",
+    "hobbitczylitamiz0000tolk_r8i7",
+    "hobbitczylitamiz0000tolk_r8i7",
+    "derhobbitoderhin0000tolk",
+    "derkleinehobbit0000jrrt",
+    "bilbolehobbit0000tolk_s8c3",
+    "isbn_9782013235327",
+    "bilbolehobbit0000jrrt_t2a7",
+    "bilbolehobbittex0000jrrt",
+    "bilbolehobbitfre0000jrrt",
+    "annotatedhobbith00tolk",
+    "hobbit0000jrrt_d9x3",
+    "hobbit0000jrrt_j8p8",
+    "hobbit00jrrt_1",
+    "hobbit0000jrrt_i7m0",
+    "hobbitortherebac0000tolk_b6i8",
+    "hobbitortherebactolk",
+    "hobbitjrrt00jrrt",
+    "lccn_0345253426195",
+    "lccn_345248260175",
+    "hobbitortherebac0000tolk_c9d1",
+    "hobbit0000jrrt_n0j5",
+    "hobbit0000tolk_o9y4",
+    "hobbit0000tolk_r0y9",
+    "hobbit0000jrrt_l2o3",
+    "hobbitortherebac0000jrrt",
+    "bwb_P8-CED-692",
+    "hobbitortherebac0000jrrt_n7e5",
+    "bwb_W7-BSZ-467",
+    "hobbit0000jrrt",
+    "hobbit0000jrrt_n0s0",
+    "hobbitortherebac0000tolk_a2n1",
+    "hobbitortherebac0000tolk_t0g2",
+    "hobbitortherebac0000tolk_y8a9",
+    "hobbitortherebac0000tolk_x2n1",
+    "hobbitortherebac00tolk_1"
+   ],
+   "ia_collection": [
+    "JaiGyan",
+    "ServantsOfKnowledge-Print",
+    "americana",
+    "americanuniversity-ol",
+    "belmont-ol",
+    "binghamton-ol",
+    "bostonpubliclibrary",
+    "bplhoughton",
+    "bpljordan-ol",
+    "cnusd-ol",
+    "cua-ol",
+    "danielsiders",
+    "dartmouthlibrary-ol",
+    "delawarecountydistrictlibrary",
+    "delawarecountydistrictlibrary-ol",
+    "denverpubliclibrary-ol",
+    "drakeuniversity-ol",
+    "framingham-ol",
+    "goffstownlibrary-ol",
+    "gwulibraries-ol",
+    "hamiltonpubliclibrary-ol",
+    "inlibrary",
+    "internetarchivebookdrive",
+    "internetarchivebooks",
+    "ithacacollege-ol",
+    "kalamazoocollege-ol",
+    "marymount-ol",
+    "occidentalcollegelibrary-ol",
+    "openlibrary-d-ol",
+    "popularchinesebooks",
+    "printdisabled",
+    "randolph-macon-college-ol",
+    "rochester-ol",
+    "salisburyfreelibrary-ol",
+    "schroederlibrary-ol",
+    "spokanepubliclibrary-ol",
+    "the-claremont-colleges-ol",
+    "tulsacc-ol",
+    "udc-ol",
+    "unb-ol",
+    "uni-ol",
+    "universityofarizona-ol",
+    "universityofcoloradoboulder-ol",
+    "universityofoklahoma-ol",
+    "wilsoncollege-ol",
+    "worthingtonlibraries-ol"
+   ],
+   "key": "/works/OL27482W",
+   "language": [
+    "heb",
+    "slv",
+    "chi",
+    "por",
+    "lat",
+    "fin",
+    "epo",
+    "nob",
+    "rum",
+    "cat",
+    "tur",
+    "fre",
+    "haw",
+    "ger",
+    "yid",
+    "cor",
+    "srd",
+    "gle",
+    "dut",
+    "spa",
+    "ita",
+    "bre",
+    "swe",
+    "vie",
+    "eng",
+    "cze",
+    "rus",
+    "ukr",
+    "jpn",
+    "lez",
+    "bul",
+    "dan",
+    "pol"
+   ],
+   "lending_edition_s": "OL18291983M",
+   "lending_identifier_s": "hobbitortherebac00tolk_4",
+   "public_scan_b": false,
+   "title": "The Hobbit"
+  },
+  {
+   "author_key": [
+    "OL39015A",
+    "OL2623691A"
+   ],
+   "author_name": [
+    "Wayne G. Hammond",
+    "Christina Scull"
+   ],
+   "cover_edition_key": "OL3410671M",
+   "cover_height": 500,
+   "cover_i": 395072,
+   "cover_width": 312,
+   "ebook_access": "borrowable",
+   "edition_count": 4,
+   "first_publish_year": 2005,
+   "has_fulltext": true,
+   "ia": [
+    "lordofringsreade00hamm",
+    "lordofringsreade0000hamm"
+   ],
+   "ia_collection": [
+    "americana",
+    "bostonpubliclibrary",
+    "bplhoughton",
+    "inlibrary",
+    "internetarchivebooks",
+    "nationaluniversity",
+    "printdisabled"
+   ],
+   "key": "/works/OL548432W",
+   "language": [
+    "eng"
+   ],
+   "lending_edition_s": "OL3410671M",
+   "lending_identifier_s": "lordofringsreade00hamm",
+   "public_scan_b": false,
+   "subtitle": "A Reader's Companion",
+   "title": "The lord of the rings"
+  },
+  {
+   "author_key": [
+    "OL26320A"
+   ],
+   "author_name": [
+    "J.R.R. Tolkien"
+   ],
+   "cover_edition_key": "OL9131861M",
+   "cover_i": 8406792,
+   "ebook_access": "printdisabled",
+   "edition_count": 9,
+   "first_publish_year": 1999,
+   "has_fulltext": true,
+   "ia": [
+    "isbn_9783608987027",
+    "elseordelosanill00jrrt_0"
+   ],
+   "ia_collection": [
+    "bannedbooks",
+    "internetarchivebooks",
+    "printdisabled"
+   ],
+   "key": "/works/OL27438W",
+   "language": [
+    "eng",
+    "ger",
+    "spa"
+   ],
+   "public_scan_b": false,
+   "title": "The Lord of the Rings. Appendices"
+  },
+  {
+   "author_key": [
+    "OL1813446A",
+    "OL3259719A"
+   ],
+   "author_name": [
+    "Lin Carter",
+    "Lyn Carter"
+   ],
+   "cover_edition_key": "OL8942947M",
+   "cover_i": 988471,
+   "ebook_access": "borrowable",
+   "edition_count": 14,
+   "first_publish_year": 1969,
+   "has_fulltext": true,
+   "ia": [
+    "tolkienlookbehin00cartrich",
+    "tolkienlookbehin00cart",
+    "tolkienlookbehin0000cart",
+    "tolkien0000linc",
+    "tolkien01cart"
+   ],
+   "ia_collection": [
+    "americana",
+    "clean_list",
+    "duke_libraries",
+    "inlibrary",
+    "internetarchivebooks",
+    "printdisabled"
+   ],
+   "key": "/works/OL6704339W",
+   "language": [
+    "eng",
+    "spa"
+   ],
+   "lending_edition_s": "OL24222113M",
+   "lending_identifier_s": "tolkienlookbehin00cartrich",
+   "public_scan_b": false,
+   "subtitle": "A Look Behind the Lord of the Rings",
+   "title": "Tolkien"
+  },
+  {
+   "author_key": [
+    "OL257300A",
+    "OL1194589A"
+   ],
+   "author_name": [
+    "Phil Anderson",
+    "Philip A. Anderson"
+   ],
+   "cover_edition_key": "OL8184572M",
+   "cover_i": 1576186,
+   "ebook_access": "borrowable",
+   "edition_count": 3,
+   "first_publish_year": 2006,
+   "has_fulltext": true,
+   "ia": [
+    "lordofring0000ande"
+   ],
+   "ia_collection": [
+    "inlibrary",
+    "internetarchivebooks",
+    "printdisabled"
+   ],
+   "key": "/works/OL2089932W",
+   "language": [
+    "eng"
+   ],
+   "lending_edition_s": "OL8184572M",
+   "lending_identifier_s": "lordofring0000ande",
+   "public_scan_b": false,
+   "title": "The Lord of the Ring"
+  },
+  {
+   "author_key": [
+    "OL26320A",
+    "OL2623360A"
+   ],
+   "author_name": [
+    "J.R.R. Tolkien",
+    "Christopher Tolkien"
+   ],
+   "cover_edition_key": "OL1712510M",
+   "cover_height": 539,
+   "cover_i": 9158610,
+   "cover_width": 338,
+   "ebook_access": "printdisabled",
+   "edition_count": 9,
+   "first_publish_year": 1992,
+   "has_fulltext": true,
+   "ia": [
+    "saurondefeateden00tolk"
+   ],
+   "ia_collection": [
+    "internetarchivebooks",
+    "printdisabled"
+   ],
+   "key": "/works/OL27475W",
+   "language": [
+    "eng"
+   ],
+   "public_scan_b": false,
+   "series_key": [
+    "OL339710L"
+   ],
+   "series_name": [
+    "The History of Middle-earth"
+   ],
+   "series_position": [
+    "9"
+   ],
+   "title": "Sauron Defeated"
+  },
+  {
+   "author_key": [
+    "OL26320A",
+    "OL2623360A"
+   ],
+   "author_name": [
+    "J.R.R. Tolkien",
+    "Christopher Tolkien"
+   ],
+   "cover_edition_key": "OL17345578M",
+   "cover_height": 2735,
+   "cover_i": 10564282,
+   "cover_width": 1670,
+   "ebook_access": "borrowable",
+   "edition_count": 10,
+   "first_publish_year": 1987,
+   "has_fulltext": true,
+   "ia": [
+    "lostroadotherwri0000tolk",
+    "lostroadotherwri00tolk_0",
+    "lostroadotherwri00jrrt"
+   ],
+   "ia_collection": [
+    "americana",
+    "bostonpubliclibrary",
+    "bplhoughton",
+    "inlibrary",
+    "internetarchivebooks",
+    "printdisabled"
+   ],
+   "key": "/works/OL27485W",
+   "language": [
+    "eng"
+   ],
+   "lending_edition_s": "OL17345578M",
+   "lending_identifier_s": "lostroadotherwri0000tolk",
+   "public_scan_b": false,
+   "series_key": [
+    "OL339710L"
+   ],
+   "series_name": [
+    "The History of Middle-earth"
+   ],
+   "series_position": [
+    "5"
+   ],
+   "title": "The Lost Road and Other Writings"
+  },
+  {
+   "author_key": [
+    "OL578238A",
+    "OL7798802A"
+   ],
+   "author_name": [
+    "Jane Chance",
+    "Jane Chance"
+   ],
+   "cover_edition_key": "OL1700996M",
+   "cover_i": 583487,
+   "ebook_access": "borrowable",
+   "edition_count": 5,
+   "first_publish_year": 1992,
+   "has_fulltext": true,
+   "ia": [
+    "lordofringst00chan",
+    "isbn_9780813190174"
+   ],
+   "ia_collection": [
+    "inlibrary",
+    "internetarchivebooks",
+    "printdisabled"
+   ],
+   "key": "/works/OL3469307W",
+   "language": [
+    "eng"
+   ],
+   "lending_edition_s": "OL1700996M",
+   "lending_identifier_s": "lordofringst00chan",
+   "public_scan_b": false,
+   "title": "The Lord of the Rings"
+  },
+  {
+   "author_key": [
+    "OL29809A"
+   ],
+   "author_name": [
+    "Harold Bloom"
+   ],
+   "cover_edition_key": "OL8159083M",
+   "cover_height": 475,
+   "cover_i": 555542,
+   "cover_width": 318,
+   "ebook_access": "borrowable",
+   "edition_count": 3,
+   "first_publish_year": 2000,
+   "has_fulltext": true,
+   "ia": [
+    "jrrtolkienslord00bloo",
+    "jrrtolkienslordo0000unse"
+   ],
+   "ia_collection": [
+    "binghamton-ol",
+    "bpljordan-ol",
+    "cnusd-ol",
+    "dartmouthlibrary-ol",
+    "delawarecountydistrictlibrary-ol",
+    "inlibrary",
+    "internetarchivebooks",
+    "johnshopkins-ol",
+    "printdisabled",
+    "riceuniversity-ol",
+    "rochester-ol",
+    "stmaryscountylibrary",
+    "udc-ol"
+   ],
+   "key": "/works/OL14933408W",
+   "language": [
+    "eng"
+   ],
+   "lending_edition_s": "OL49430M",
+   "lending_identifier_s": "jrrtolkienslord00bloo",
+   "public_scan_b": false,
+   "title": "J. R. R. Tolkien's The Lord of the Rings"
+  }
+ ]
+}

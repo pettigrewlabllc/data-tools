@@ -1,0 +1,199 @@
+
+===== meals: 25 records, root ["meals"]
+--- schema
+id                     confident idMeal (85) ex: {"before":"52795","after":"52795"}
+title                  no_source closest: dateModified(30), idMeal(30), strArea(30)
+   note: Nothing in the samples fits title.
+category               confident strCategory (79) ex: {"before":"Chicken","after":"Chicken"}
+cuisine                no_source closest: dateModified(30), idMeal(30), strArea(30)
+   note: Nothing in the samples fits cuisine.
+instructions           confident strInstructions (76) ex: {"before":"Take a large pot or wok, big enough to cook all the chicken, and heat the oil in it. Once the oil is hot, add sliced onion and fry them until deep golden brown. Then take them out on a plate and set aside.\r\nTo the same pot, add the chopped garlic and sauté for a minute. Then add the chopped tomatoes and cook until tomatoes turn soft. This would take about 5 minutes.\r\nThen return the fried onion to the pot and stir. Add ginger paste and sauté well.\r\nNow add the cumin seeds, half of the coriander seeds and chopped green chillies. Give them a quick stir.\r\nNext goes in the spices – turmeric powder and red chilli powder. Sauté the spices well for couple of minutes.\r\nAdd the chicken pieces to the wok, season it with salt to taste and cook the chicken covered on medium-low heat until the chicken is almost cooked through. This would take about 15 minutes. Slowly sautéing the chicken will enhance the flavor, so do not expedite this step by putting it on high heat.\r\nWhen the oil separates from the spices, add the beaten yogurt keeping the heat on lowest so that the yogurt doesn’t split. Sprinkle the remaining coriander seeds and add half of the dried fenugreek leaves. Mix well.\r\nFinally add the cream and give a final mix to combine everything well.\r\nSprinkle the remaining kasuri methi and garam masala and serve the chicken handi hot with naan or rotis. Enjoy!","after":"Take a large pot or wok, big enough to cook all the chicken, and heat the oil in it. Once the oil is hot, add sliced onion and fry them until deep golden brown. Then take them out on a plate and set aside.\r\nTo the same pot, add the chopped garlic and sauté for a minute. Then add the chopped tomatoes and cook until tomatoes turn soft. This would take about 5 minutes.\r\nThen return the fried onion to the pot and stir. Add ginger paste and sauté well.\r\nNow add the cumin seeds, half of the coriander seeds and chopped green chillies. Give them a quick stir.\r\nNext goes in the spices – turmeric powder and red chilli powder. Sauté the spices well for couple of minutes.\r\nAdd the chicken pieces to the wok, season it with salt to taste and cook the chicken covered on medium-low heat until the chicken is almost cooked through. This would take about 15 minutes. Slowly sautéing the chicken will enhance the flavor, so do not expedite this step by putting it on high heat.\r\nWhen the oil separates from the spices, add the beaten yogurt keeping the heat on lowest so that the yogurt doesn’t split. Sprinkle the remaining coriander seeds and add half of the dried fenugreek leaves. Mix well.\r\nFinally add the cream and give a final mix to combine everything well.\r\nSprinkle the remaining kasuri methi and garam masala and serve the chicken handi hot with naan or rotis. Enjoy!"}
+photoUrl               confident strMealThumb (60) ex: {"before":"https://www.themealdb.com/images/media/meals/wyxwsp1486979827.jpg","after":"https://www.themealdb.com/images/media/meals/wyxwsp1486979827.jpg"}
+videoUrl               question  [close_call] opts: strSource(58), strYoutube(57) | suggested: -
+   q: Which one is videoUrl? strSource and strYoutube are tied, and the values don't settle it.
+updatedAt              confident dateModified (81) ex: {"before":"null","after":"(missing)"}
+caloriesPerServing     no_source closest: idMeal(30), strArea(10), strCategory(10)
+   note: Nothing in the samples fits caloriesPerServing.
+ingredients[]          no_source closest: 
+   note: Nothing in the samples fits ingredients[].
+ingredients[].name     no_source closest: 
+   note: No array in the samples fills ingredients[].
+ingredients[].quantity no_source closest: 
+   note: No array in the samples fills ingredients[].
+mapped record[1]: {"id":53358,"category":"Chicken","instructions":"1. Clean and cut the chicken; marinate briefly with salt, turmeric and a little oil.\r\n2. Rinse and soak basmati rice 20–30 minutes.\r\n3. In a large pot, heat ghee/oil. Fry chopped onion until golden. Add minced garlic and green chillies and fry 1–2 min.\r\n4. Add whole spices (cardamom, cloves, cinnamon, bay leaves) and ground spices (coriander, cumin). Stir until fragrant.\r\n5. Add chicken pieces, brown lightly and add enough water/chicken stock to cover. Simmer until chicken is nearly cooked.\r\n6. Remove chicken; measure remaining liquid and add soaked rice. Bring to a boil, then reduce heat, cover and cook rice until almost done.\r\n7.
+--- example
+id                     confident idMeal (85) ex: {"before":"52795","after":"52795"}
+title                  no_source closest: dateModified(30), idMeal(30), strArea(30)
+category               confident strCategory (79) ex: {"before":"Chicken","after":"Chicken"}
+cuisine                no_source closest: dateModified(30), idMeal(30), strArea(30)
+instructions           confident strInstructions (76) ex: {"before":"Take a large pot or wok, big enough to cook all the chicken, and heat the oil in it. Once the oil is hot, add sliced onion and fry them until deep golden brown. Then take them out on a plate and set aside.\r\nTo the same pot, add the chopped garlic and sauté for a minute. Then add the chopped tomatoes and cook until tomatoes turn soft. This would take about 5 minutes.\r\nThen return the fried onion to the pot and stir. Add ginger paste and sauté well.\r\nNow add the cumin seeds, half of the coriander seeds and chopped green chillies. Give them a quick stir.\r\nNext goes in the spices – turmeric powder and red chilli powder. Sauté the spices well for couple of minutes.\r\nAdd the chicken pieces to the wok, season it with salt to taste and cook the chicken covered on medium-low heat until the chicken is almost cooked through. This would take about 15 minutes. Slowly sautéing the chicken will enhance the flavor, so do not expedite this step by putting it on high heat.\r\nWhen the oil separates from the spices, add the beaten yogurt keeping the heat on lowest so that the yogurt doesn’t split. Sprinkle the remaining coriander seeds and add half of the dried fenugreek leaves. Mix well.\r\nFinally add the cream and give a final mix to combine everything well.\r\nSprinkle the remaining kasuri methi and garam masala and serve the chicken handi hot with naan or rotis. Enjoy!","after":"Take a large pot or wok, big enough to cook all the chicken, and heat the oil in it. Once the oil is hot, add sliced onion and fry them until deep golden brown. Then take them out on a plate and set aside.\r\nTo the same pot, add the chopped garlic and sauté for a minute. Then add the chopped tomatoes and cook until tomatoes turn soft. This would take about 5 minutes.\r\nThen return the fried onion to the pot and stir. Add ginger paste and sauté well.\r\nNow add the cumin seeds, half of the coriander seeds and chopped green chillies. Give them a quick stir.\r\nNext goes in the spices – turmeric powder and red chilli powder. Sauté the spices well for couple of minutes.\r\nAdd the chicken pieces to the wok, season it with salt to taste and cook the chicken covered on medium-low heat until the chicken is almost cooked through. This would take about 15 minutes. Slowly sautéing the chicken will enhance the flavor, so do not expedite this step by putting it on high heat.\r\nWhen the oil separates from the spices, add the beaten yogurt keeping the heat on lowest so that the yogurt doesn’t split. Sprinkle the remaining coriander seeds and add half of the dried fenugreek leaves. Mix well.\r\nFinally add the cream and give a final mix to combine everything well.\r\nSprinkle the remaining kasuri methi and garam masala and serve the chicken handi hot with naan or rotis. Enjoy!"}
+photoUrl               confident strMealThumb (60) ex: {"before":"https://www.themealdb.com/images/media/meals/wyxwsp1486979827.jpg","after":"https://www.themealdb.com/images/media/meals/wyxwsp1486979827.jpg"}
+videoUrl               question  [close_call] opts: strSource(58), strYoutube(57) | suggested: -
+updatedAt              confident dateModified (76) ex: {"before":"null","after":"(missing)"}
+caloriesPerServing     no_source closest: idMeal(30), strArea(10), strCategory(10)
+ingredients[]          no_source closest: 
+ingredients[].name     no_source closest: 
+ingredients[].quantity no_source closest: 
+--- columns
+id                     confident idMeal (82) ex: {"before":"52795","after":"52795"}
+title                  no_source closest: idMeal(17), strArea(17), strCategory(17)
+category               confident strCategory (65) ex: {"before":"Chicken","after":"Chicken"}
+cuisine                no_source closest: idMeal(17), strArea(17), strCategory(17)
+instructions           confident strInstructions (60) ex: {"before":"Take a large pot or wok, big enough to cook all the chicken, and heat the oil in it. Once the oil is hot, add sliced onion and fry them until deep golden brown. Then take them out on a plate and set aside.\r\nTo the same pot, add the chopped garlic and sauté for a minute. Then add the chopped tomatoes and cook until tomatoes turn soft. This would take about 5 minutes.\r\nThen return the fried onion to the pot and stir. Add ginger paste and sauté well.\r\nNow add the cumin seeds, half of the coriander seeds and chopped green chillies. Give them a quick stir.\r\nNext goes in the spices – turmeric powder and red chilli powder. Sauté the spices well for couple of minutes.\r\nAdd the chicken pieces to the wok, season it with salt to taste and cook the chicken covered on medium-low heat until the chicken is almost cooked through. This would take about 15 minutes. Slowly sautéing the chicken will enhance the flavor, so do not expedite this step by putting it on high heat.\r\nWhen the oil separates from the spices, add the beaten yogurt keeping the heat on lowest so that the yogurt doesn’t split. Sprinkle the remaining coriander seeds and add half of the dried fenugreek leaves. Mix well.\r\nFinally add the cream and give a final mix to combine everything well.\r\nSprinkle the remaining kasuri methi and garam masala and serve the chicken handi hot with naan or rotis. Enjoy!","after":"Take a large pot or wok, big enough to cook all the chicken, and heat the oil in it. Once the oil is hot, add sliced onion and fry them until deep golden brown. Then take them out on a plate and set aside.\r\nTo the same pot, add the chopped garlic and sauté for a minute. Then add the chopped tomatoes and cook until tomatoes turn soft. This would take about 5 minutes.\r\nThen return the fried onion to the pot and stir. Add ginger paste and sauté well.\r\nNow add the cumin seeds, half of the coriander seeds and chopped green chillies. Give them a quick stir.\r\nNext goes in the spices – turmeric powder and red chilli powder. Sauté the spices well for couple of minutes.\r\nAdd the chicken pieces to the wok, season it with salt to taste and cook the chicken covered on medium-low heat until the chicken is almost cooked through. This would take about 15 minutes. Slowly sautéing the chicken will enhance the flavor, so do not expedite this step by putting it on high heat.\r\nWhen the oil separates from the spices, add the beaten yogurt keeping the heat on lowest so that the yogurt doesn’t split. Sprinkle the remaining coriander seeds and add half of the dried fenugreek leaves. Mix well.\r\nFinally add the cream and give a final mix to combine everything well.\r\nSprinkle the remaining kasuri methi and garam masala and serve the chicken handi hot with naan or rotis. Enjoy!"}
+photoUrl               no_source closest: strMealThumb(30), idMeal(17), strArea(17)
+videoUrl               no_source closest: strSource(30), strYoutube(30), idMeal(17)
+updatedAt              confident dateModified (78) ex: {"before":"null","after":"(missing)"}
+caloriesPerServing     no_source closest: idMeal(17), strArea(17), strCategory(17)
+ingredients[]          no_source closest: 
+ingredients[]          no_source closest: 
+ingredients[].name     no_source closest: 
+ingredients[].quantity no_source closest: 
+
+===== artic: 20 records, root ["data"]
+--- schema
+artworkId              question  [close_call] opts: id(87), image_id(80) | suggested: id
+   q: Which one is artworkId? id and image_id score within 10 points of each other.
+title                  confident title (90) ex: {"before":"Scene from Bohemian Life","after":"Scene from Bohemian Life"}
+artist                 question  [close_call] opts: artist_title(79), artist_display(76) | suggested: artist_title
+   q: Which one is artist? artist_title and artist_display score within 10 points of each other.
+yearStart              question  [weak] opts: date_start(70), date_end(30), id(30) | suggested: date_start
+   q: date_start is the closest match for yearStart, but only part of the name matches and the values don't confirm it.
+publicDomain           confident is_public_domain (90) ex: {"before":"true","after":"true"}
+insuranceValueUsd      no_source closest: date_end(30), date_start(30), id(30)
+   note: Nothing in the samples fits insuranceValueUsd.
+lastModified           confident updated_at (90) ex: {"before":"2026-12-13T03:36:30-06:00","after":"2026-12-13T09:36:30.000Z"}
+tags[]                 no_source closest: dimensions_detail[].clarification(30), dimensions_detail[].depth(30), dimensions_detail[].height(30)
+   note: Nothing in the samples fits tags[].
+sizes[]                question  [low_score] opts: dimensions_detail[](42) | suggested: dimensions_detail[]
+   q: The best match for sizes[] scores 42, under 60. Is it one of these?
+sizes[].widthCm        question  [unit] opts: dimensions_detail[].width(90), dimensions_detail[].width(90), dimensions_detail[].width(90), dimensions_detail[].width(90) | suggested: -
+   q: Is dimensions_detail[].width already in centimetres? sizes[].widthCm says centimetres, and nothing says what unit dimensions_detail[].width uses.
+sizes[].heightCm       question  [unit] opts: dimensions_detail[].height(90), dimensions_detail[].height(90), dimensions_detail[].height(90), dimensions_detail[].height(90) | suggested: -
+   q: Is dimensions_detail[].height already in centimetres? sizes[].heightCm says centimetres, and nothing says what unit dimensions_detail[].height uses.
+sizes[].label          no_source closest: dimensions_detail[].clarification(30), dimensions_detail[].height(30), dimensions_detail[].width(30)
+   note: Nothing in the samples fits sizes[].label.
+mapped record[1]: {"title":"Alfred Stieglitz and Georgia O'Keeffe, New York City","publicDomain":false,"lastModified":"2026-12-13T09:36:29.000Z"}
+--- example
+artworkId              question  [close_call] opts: id(87), image_id(80) | suggested: id
+title                  confident title (90) ex: {"before":"Scene from Bohemian Life","after":"Scene from Bohemian Life"}
+artist                 question  [close_call] opts: artist_title(78), artist_display(76) | suggested: -
+yearStart              question  [weak] opts: date_start(69), date_end(30), id(30) | suggested: date_start
+publicDomain           confident is_public_domain (90) ex: {"before":"true","after":"true"}
+insuranceValueUsd      no_source closest: date_end(30), date_start(30), id(30)
+lastModified           confident updated_at (90) ex: {"before":"2026-12-13T03:36:30-06:00","after":"2026-12-13T09:36:30.000Z"}
+tags[]                 no_source closest: dimensions_detail[].clarification(30), dimensions_detail[].depth(30), dimensions_detail[].height(30)
+sizes[]                question  [low_score] opts: dimensions_detail[](42) | suggested: dimensions_detail[]
+sizes[].widthCm        question  [unit] opts: dimensions_detail[].width(89), dimensions_detail[].width(89), dimensions_detail[].width(89), dimensions_detail[].width(89) | suggested: -
+sizes[].heightCm       question  [unit] opts: dimensions_detail[].height(90), dimensions_detail[].height(90), dimensions_detail[].height(90), dimensions_detail[].height(90) | suggested: -
+sizes[].label          no_source closest: dimensions_detail[].clarification(30), dimensions_detail[].height(30), dimensions_detail[].width(30)
+--- columns
+artworkId              confident id (82) ex: {"before":"2848","after":"2848"}
+title                  confident title (83) ex: {"before":"Scene from Bohemian Life","after":"Scene from Bohemian Life"}
+artist                 question  [close_call] opts: artist_title(65), artist_display(60) | suggested: artist_title
+yearStart              question  [low_score] opts: date_start(50), updated_at(30), artist_title(17) | suggested: date_start
+publicDomain           confident is_public_domain (83) ex: {"before":"true","after":"true"}
+insuranceValueUsd      no_source closest: artist_title(17), date_display(17), date_end(17)
+lastModified           confident updated_at (83) ex: {"before":"2026-12-13T03:36:30-06:00","after":"2026-12-13T03:36:30-06:00"}
+tags[]                 no_source closest: dimensions_detail[].height(17), dimensions_detail[].width(17), term_titles[](17)
+sizes[]                no_source closest: dimensions_detail[].height(17), dimensions_detail[].width(17), term_titles[](17)
+sizes[]                question  [low_score] opts: dimensions_detail[](37) | suggested: dimensions_detail[]
+sizes[].widthCm        question  [unit] opts: dimensions_detail[].width(83), dimensions_detail[].width(83), dimensions_detail[].width(83), dimensions_detail[].width(83) | suggested: -
+sizes[].heightCm       question  [unit] opts: dimensions_detail[].height(83), dimensions_detail[].height(83), dimensions_detail[].height(83), dimensions_detail[].height(83) | suggested: -
+sizes[].label          no_source closest: dimensions_detail[].height(17), dimensions_detail[].width(17), dimensions_detail[].clarification(10)
+
+===== tvmaze: 10 records, root null
+--- schema
+showId                 confident show.id (94) ex: {"before":"2746","after":"2746"}
+title                  question  [close_call] opts: show.name(80), show._links.previousepisode.name(78), show.network.country.name(72) | suggested: -
+   q: Which one is title? show.name, show._links.previousepisode.name and show.network.country.name are tied, and the values don't settle it.
+genres[]               confident show.genres[] (65) ex: {"before":"[\"Drama\",\"Music\"]","after":"[\"Drama\",\"Music\"]"}
+airDays[]              question  [low_score] opts: show.schedule.days[](57), show.genres[](30) | suggested: show.schedule.days[]
+   q: The best match for airDays[] scores 57, under 60. Is it one of these?
+network                question  [low_score] opts: show.network.name(55), show.network.id(42), score(30) | suggested: show.network.name
+   q: The best match for network scores 55, under 60. Is it one of these?
+countryCode            confident show.network.country.code (80) ex: {"before":"US","after":"US"}
+premieredOn            confident show.premiered (89) ex: {"before":"2016-12-14","after":"2016-12-14"}
+episodeMinutes         no_source closest: show.averageRuntime(30), show.externals.thetvdb(30), show.externals.tvrage(30)
+   note: Nothing in the samples fits episodeMinutes.
+rating                 confident score (84) ex: {"before":"0.8698486","after":"0.8698486"}
+posterUrl              confident show.url (89) ex: {"before":"https://www.tvmaze.com/shows/2746/star","after":"https://www.tvmaze.com/shows/2746/star"}
+updatedAt              confident show.updated (91) ex: {"before":"1742588708","after":"2025-03-21T20:25:08.000Z"}
+seasonCount            no_source closest: score(15), show.network.country.code(14), show.network.country.name(14)
+   note: Nothing in the samples fits seasonCount.
+mapped record[1]: {"showId":76191,"genres":["Drama","Science-Fiction","Thriller"],"premieredOn":"2026-05-29","rating":0.6774982,"posterUrl":"https://www.tvmaze.com/shows/76191/star-city","updatedAt":"2026-07-10T07:34:07.000Z"}
+--- example
+showId                 confident show.id (94) ex: {"before":"2746","after":"2746"}
+title                  question  [close_call] opts: show.name(80), show._links.previousepisode.name(78) | suggested: -
+genres[]               confident show.genres[] (65) ex: {"before":"[\"Drama\",\"Music\"]","after":"[\"Drama\",\"Music\"]"}
+airDays[]              question  [low_score] opts: show.schedule.days[](57), show.genres[](30) | suggested: show.schedule.days[]
+network                question  [low_score] opts: show.network.name(51), show.network.id(38), score(30) | suggested: show.network.name
+countryCode            confident show.network.country.code (76) ex: {"before":"US","after":"US"}
+premieredOn            confident show.premiered (89) ex: {"before":"2016-12-14","after":"2016-12-14"}
+episodeMinutes         no_source closest: show.averageRuntime(30), show.externals.thetvdb(30), show.externals.tvrage(30)
+rating                 confident score (84) ex: {"before":"0.8698486","after":"0.8698486"}
+posterUrl              confident show.url (89) ex: {"before":"https://www.tvmaze.com/shows/2746/star","after":"https://www.tvmaze.com/shows/2746/star"}
+updatedAt              confident show.updated (91) ex: {"before":"1742588708","after":"2025-03-21T20:25:08.000Z"}
+seasonCount            no_source closest: score(15), show.network.country.code(14), show.network.country.name(14)
+--- columns
+showId                 question  [close_call] opts: show.id(90), show.network.id or show.webChannel.id(85) | suggested: show.id
+title                  question  [close_call] opts: show.name(67), show._links.previousepisode.name(63), show.network.country.name(60) | suggested: show.name
+genres[]               confident show.genres[] (75) ex: {"before":"[\"Drama\",\"Music\"]","after":"[\"Drama\",\"Music\"]"}
+airDays[]              question  [weak] opts: show.schedule.days[](62), show.genres[](17) | suggested: show.schedule.days[]
+network                no_source closest: show.network.id(32), show.network.name(32), show.network.country.code(28)
+countryCode            confident show.network.country.code (73) ex: {"before":"US","after":"US"}
+premieredOn            confident show.premiered (65) ex: {"before":"2016-12-14","after":"2016-12-14"}
+episodeMinutes         no_source closest: score(17), show._links.previousepisode.name(17), show.averageRuntime(17)
+rating                 confident score (73) ex: {"before":"0.8698486","after":"0.8698486"}
+posterUrl              confident show.url (82) ex: {"before":"https://www.tvmaze.com/shows/2746/star","after":"https://www.tvmaze.com/shows/2746/star"}
+updatedAt              confident show.updated (85) ex: {"before":"1742588708","after":"1742588708"}
+seasonCount            no_source closest: show.network.country.code(23), show.network.country.name(23), show.network.country.timezone(23)
+
+===== coingecko: 20 records, root null
+--- schema
+coinId                 confident id (89) ex: {"before":"bitcoin","after":"bitcoin"}
+ticker                 no_source closest: ath(30), ath_change_percentage(30), ath_date(30)
+   note: Nothing in the samples fits ticker.
+name                   confident name (90) ex: {"before":"Bitcoin","after":"Bitcoin"}
+priceUsd               question  [close_call] opts: current_price(79), price_change_24h(77), price_change_percentage_24h(77) | suggested: -
+   q: Which one is priceUsd? current_price, price_change_24h and price_change_percentage_24h are tied, and the values don't settle it.
+marketCapUsd           confident market_cap (90) ex: {"before":"960622292797","after":"960622292797"}
+change24hPct           no_source closest: ath(30), ath_change_percentage(30), atl(30)
+   note: Nothing in the samples fits change24hPct.
+rank                   question  [weak] opts: market_cap_rank(77), fully_diluted_valuation(30), circulating_supply(17) | suggested: market_cap_rank
+   q: market_cap_rank is the closest match for rank, but only part of the name matches and the values don't confirm it.
+allTimeHighOn          question  [close_call] opts: ath_date(69), atl_date(69), last_updated(60) | suggested: -
+   q: Which one is allTimeHighOn? ath_date, atl_date and last_updated are tied, and the values don't settle it.
+updatedAt              question  [thin] opts: last_updated(80), ath_date(77), atl_date(77) | suggested: last_updated
+   q: Every value of last_updated is the same, so the values can't confirm it. Best guess for updatedAt: last_updated.
+logoUrl                confident image (60) ex: {"before":"https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400","after":"https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400"}
+priceHistory7d[]       question  [low_score] opts: sparkline_in_7d.price[](57) | suggested: sparkline_in_7d.price[]
+   q: The best match for priceHistory7d[] scores 57, under 60. Is it one of these?
+holderCount            question  [weak] opts: total_volume(67), total_supply(37), fully_diluted_valuation(30) | suggested: total_volume
+   q: total_volume is the closest match for holderCount, but only part of the name matches and the values don't confirm it.
+mapped record[1]: {"coinId":"ethereum","name":"Ethereum","marketCapUsd":180067373176,"logoUrl":"https://coin-images.coingecko.com/coins/images/279/large/ethereum.png?1696501628"}
+--- example
+coinId                 confident id (89) ex: {"before":"bitcoin","after":"bitcoin"}
+ticker                 no_source closest: ath(30), ath_change_percentage(30), ath_date(30)
+name                   confident name (90) ex: {"before":"Bitcoin","after":"Bitcoin"}
+priceUsd               question  [close_call] opts: current_price(79), price_change_24h(77), price_change_percentage_24h(77) | suggested: -
+marketCapUsd           confident market_cap (90) ex: {"before":"960622292797","after":"960622292797"}
+change24hPct           no_source closest: ath(30), ath_change_percentage(30), atl(30)
+rank                   question  [weak] opts: market_cap_rank(77), fully_diluted_valuation(30), circulating_supply(17) | suggested: market_cap_rank
+allTimeHighOn          question  [close_call] opts: ath_date(69), atl_date(69), last_updated(60) | suggested: -
+updatedAt              question  [thin] opts: last_updated(80), ath_date(77), atl_date(77) | suggested: last_updated
+logoUrl                confident image (60) ex: {"before":"https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400","after":"https://coin-images.coingecko.com/coins/images/1/large/bitcoin.png?1696501400"}
+priceHistory7d[]       question  [low_score] opts: sparkline_in_7d.price[](57) | suggested: sparkline_in_7d.price[]
+holderCount            question  [weak] opts: total_volume(67), total_supply(37), fully_diluted_valuation(30) | suggested: total_volume
+--- columns
+coinId                 confident id (82) ex: {"before":"bitcoin","after":"bitcoin"}
+ticker                 no_source closest: ath(17), ath_change_percentage(17), ath_date(17)
+name                   confident name (83) ex: {"before":"Bitcoin","after":"Bitcoin"}
+priceUsd               question  [close_call] opts: current_price(65), price_change_24h(62), price_change_percentage_24h(62) | suggested: current_price
+marketCapUsd           confident market_cap (83) ex: {"before":"960622292797","after":"960622292797"}
+change24hPct           no_source closest: ath_change_percentage(30), atl_change_percentage(30), price_change_24h(30)
+rank                   question  [weak] opts: market_cap_rank(62), ath(17), ath_change_percentage(17) | suggested: market_cap_rank
+allTimeHighOn          no_source closest: high_24h(33), ath_date(30), atl_date(30)
+updatedAt              question  [thin] opts: last_updated(67), ath_date(62), atl_date(62) | suggested: last_updated
+logoUrl                no_source closest: image(30), ath(17), ath_change_percentage(17)
+priceHistory7d[]       question  [weak] opts: sparkline_in_7d.price[](62) | suggested: sparkline_in_7d.price[]
+holderCount            question  [close_call] opts: total_supply(45), total_volume(45) | suggested: -

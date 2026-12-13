@@ -1,0 +1,36 @@
+Northwind Outfitters Privacy Policy
+
+Last updated March 3, 2026
+
+1. Information We Collect
+
+We collect personal information that you provide to us, that we collect automatically when you use our Services, and that we receive from third parties.
+
+Information you provide. When you create an account, place an order, or contact customer support, we may collect the following categories of personal information:
+
+- Identifiers, such as your name, email address, telephone number, billing address, shipping address, and account username.
+- Financial information, such as the last four digits of your payment card. We do not store your full payment card number; payments are handled by our payment processor.
+- Demographic information, such as your date of birth and gender, if you choose to provide them.
+- Commercial information, including records of products purchased and your order history.
+
+Information collected automatically. Like most websites, we and our service providers use cookies, pixels, and similar technologies to collect information about your device and how you interact with our Services, including your IP address, browser type, device identifiers, the pages you view, and the approximate location derived from your IP address.
+
+2. Sensitive Personal Information
+
+We do not collect sensitive personal information such as Social Security numbers, biometric information, or precise geolocation, and we do not use or disclose sensitive personal information for the purpose of inferring characteristics about you.
+
+3. Sale and Sharing
+
+We do not sell your personal information for money. We may share identifiers and internet activity information with advertising partners, which may be considered a "sale" or "sharing" under California law.
+
+4. Do Not Track
+
+Some browsers transmit "Do Not Track" signals. Because there is no common industry standard, our cookies do not currently respond to Do Not Track signals.
+
+5. Children
+
+Our Services are not directed to children under 16, and we do not knowingly collect personal information from children under 13.
+
+6. Your State Privacy Rights
+
+Depending on the state in which you reside, you may have the right to request access to the personal information we hold about you. We may ask for your email address and the name on your account to verify your request.

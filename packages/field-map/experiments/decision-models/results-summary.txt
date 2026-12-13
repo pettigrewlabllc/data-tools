@@ -1,0 +1,238 @@
+
+=== trial2: 48 fields
+  scorer today             76.7% prec   62.5% auto (23/30 of 48)
+  scorer best guess right on its questions: 10/11 offered (18 questions)
+  kev: top-1 right 39/48 (81%)   [48 answered]
+    alone, p>=0.9       100.0% prec   50.0% auto (24/24 of 48)
+    alone, p>=0.8       100.0% prec   58.3% auto (28/28 of 48)
+    alone, p>=0.7       100.0% prec   70.8% auto (34/34 of 48)
+    scorer + rescue 0.9    81.6% prec   79.2% auto (31/38 of 48)
+    scorer + rescue + veto  81.6% prec   79.2% auto (31/38 of 48)
+    scorer + rescue 0.8    82.5% prec   83.3% auto (33/40 of 48)
+    scorer + rescue + veto  82.5% prec   83.3% auto (33/40 of 48)
+    model's pick right on the scorer's questions: 15/18
+  kev-0.8b: top-1 right 28/48 (58%)   [48 answered]
+    alone, p>=0.9       100.0% prec    6.2% auto (3/3 of 48)
+    alone, p>=0.8       100.0% prec    6.2% auto (3/3 of 48)
+    alone, p>=0.7        75.0% prec   16.7% auto (6/8 of 48)
+    scorer + rescue 0.9    76.7% prec   62.5% auto (23/30 of 48)
+    scorer + rescue + veto  75.9% prec   60.4% auto (22/29 of 48)
+    scorer + rescue 0.8    76.7% prec   62.5% auto (23/30 of 48)
+    scorer + rescue + veto  75.9% prec   60.4% auto (22/29 of 48)
+    model's pick right on the scorer's questions: 10/18
+  laya: top-1 right 26/48 (54%)   [48 answered]
+    alone, p>=0.9       100.0% prec    6.2% auto (3/3 of 48)
+    alone, p>=0.8       100.0% prec   14.6% auto (7/7 of 48)
+    alone, p>=0.7        80.0% prec   20.8% auto (8/10 of 48)
+    scorer + rescue 0.9    76.7% prec   62.5% auto (23/30 of 48)
+    scorer + rescue + veto  73.1% prec   54.2% auto (19/26 of 48)
+    scorer + rescue 0.8    78.8% prec   68.8% auto (26/33 of 48)
+    scorer + rescue + veto  75.9% prec   60.4% auto (22/29 of 48)
+    model's pick right on the scorer's questions: 12/18
+  laya-fit: top-1 right 18/48 (38%)   [48 answered]
+    alone, p>=0.9        75.0% prec    8.3% auto (3/4 of 48)
+    alone, p>=0.8        60.0% prec   10.4% auto (3/5 of 48)
+    alone, p>=0.7        66.7% prec   12.5% auto (4/6 of 48)
+    scorer + rescue 0.9    74.2% prec   64.6% auto (23/31 of 48)
+    scorer + rescue + veto  71.4% prec   58.3% auto (20/28 of 48)
+    scorer + rescue 0.8    71.9% prec   66.7% auto (23/32 of 48)
+    scorer + rescue + veto  69.0% prec   60.4% auto (20/29 of 48)
+    model's pick right on the scorer's questions: 4/18
+
+=== trial1: 44 fields
+  scorer today            100.0% prec   61.4% auto (27/27 of 44)
+  scorer best guess right on its questions: 12/12 offered (17 questions)
+  kev: top-1 right 37/42 (88%)   [44 answered]
+    alone, p>=0.9       100.0% prec   29.5% auto (13/13 of 44)
+    alone, p>=0.8        95.7% prec   52.3% auto (22/23 of 44)
+    alone, p>=0.7        93.1% prec   65.9% auto (27/29 of 44)
+    scorer + rescue 0.9   100.0% prec   68.2% auto (30/30 of 44)
+    scorer + rescue + veto 100.0% prec   68.2% auto (30/30 of 44)
+    scorer + rescue 0.8    97.0% prec   75.0% auto (32/33 of 44)
+    scorer + rescue + veto  97.0% prec   75.0% auto (32/33 of 44)
+    model's pick right on the scorer's questions: 10/15
+  kev-0.8b: top-1 right 27/42 (64%)   [44 answered]
+    alone, p>=0.9         0.0% prec    0.0% auto (0/0 of 44)
+    alone, p>=0.8       100.0% prec    6.8% auto (3/3 of 44)
+    alone, p>=0.7       100.0% prec   18.2% auto (8/8 of 44)
+    scorer + rescue 0.9   100.0% prec   61.4% auto (27/27 of 44)
+    scorer + rescue + veto 100.0% prec   56.8% auto (25/25 of 44)
+    scorer + rescue 0.8   100.0% prec   61.4% auto (27/27 of 44)
+    scorer + rescue + veto 100.0% prec   56.8% auto (25/25 of 44)
+    model's pick right on the scorer's questions: 6/15
+  laya: top-1 right 20/42 (48%)   [44 answered]
+    alone, p>=0.9        75.0% prec    9.1% auto (3/4 of 44)
+    alone, p>=0.8        66.7% prec   13.6% auto (4/6 of 44)
+    alone, p>=0.7        63.6% prec   25.0% auto (7/11 of 44)
+    scorer + rescue 0.9   100.0% prec   63.6% auto (28/28 of 44)
+    scorer + rescue + veto 100.0% prec   47.7% auto (21/21 of 44)
+    scorer + rescue 0.8   100.0% prec   63.6% auto (28/28 of 44)
+    scorer + rescue + veto 100.0% prec   47.7% auto (21/21 of 44)
+    model's pick right on the scorer's questions: 7/15
+
+=== tuned: 95 fields
+  scorer today             98.7% prec   83.2% auto (78/79 of 95)
+  scorer best guess right on its questions: 8/8 offered (16 questions)
+  kev: top-1 right 87/95 (92%)   [95 answered]
+    alone, p>=0.9       100.0% prec   49.5% auto (47/47 of 95)
+    alone, p>=0.8       100.0% prec   63.2% auto (60/60 of 95)
+    alone, p>=0.7       100.0% prec   75.8% auto (72/72 of 95)
+    scorer + rescue 0.9    98.8% prec   85.3% auto (80/81 of 95)
+    scorer + rescue + veto  98.8% prec   84.2% auto (79/80 of 95)
+    scorer + rescue 0.8    98.8% prec   87.4% auto (82/83 of 95)
+    scorer + rescue + veto  98.8% prec   86.3% auto (81/82 of 95)
+    model's pick right on the scorer's questions: 13/16
+  kev-0.8b: top-1 right 72/95 (76%)   [95 answered]
+    alone, p>=0.9         0.0% prec    0.0% auto (0/0 of 95)
+    alone, p>=0.8       100.0% prec   10.5% auto (10/10 of 95)
+    alone, p>=0.7       100.0% prec   21.1% auto (20/20 of 95)
+    scorer + rescue 0.9    98.7% prec   83.2% auto (78/79 of 95)
+    scorer + rescue + veto  98.7% prec   82.1% auto (77/78 of 95)
+    scorer + rescue 0.8    98.7% prec   83.2% auto (78/79 of 95)
+    scorer + rescue + veto  98.7% prec   82.1% auto (77/78 of 95)
+    model's pick right on the scorer's questions: 8/16
+  laya: top-1 right 47/95 (49%)   [95 answered]
+    alone, p>=0.9        20.0% prec    5.3% auto (1/5 of 95)
+    alone, p>=0.8        25.0% prec   12.6% auto (3/12 of 95)
+    alone, p>=0.7        35.3% prec   17.9% auto (6/17 of 95)
+    scorer + rescue 0.9    97.5% prec   84.2% auto (78/80 of 95)
+    scorer + rescue + veto  96.5% prec   60.0% auto (55/57 of 95)
+    scorer + rescue 0.8    96.3% prec   85.3% auto (78/81 of 95)
+    scorer + rescue + veto  94.8% prec   61.1% auto (55/58 of 95)
+    model's pick right on the scorer's questions: 5/16
+
+
+=== combinations and mistakes
+  kev trial2  agree-or-sure hi=0.7:  97.0% prec   68.8% auto (32/33 of 48)
+  kev trial2  agree-or-sure hi=0.8:  96.8% prec   64.6% auto (30/31 of 48)
+  kev trial2  agree-or-sure hi=0.9:  96.6% prec   60.4% auto (28/29 of 48)
+  kev trial1  agree-or-sure hi=0.7:  94.1% prec   77.3% auto (32/34 of 44)
+  kev trial1  agree-or-sure hi=0.8:  96.9% prec   72.7% auto (31/32 of 44)
+  kev trial1  agree-or-sure hi=0.9: 100.0% prec   65.9% auto (29/29 of 44)
+     wrong at p>=0.7: unseen-pokemon height_m: picked height (0.71), label ['height'], scorer question None
+     wrong at p>=0.7: unseen-pokemon weight_kg: picked weight (0.80), label ['weight'], scorer question None
+  kev tuned   agree-or-sure hi=0.7: 100.0% prec   84.2% auto (80/80 of 95)
+  kev tuned   agree-or-sure hi=0.8: 100.0% prec   80.0% auto (76/76 of 95)
+  kev tuned   agree-or-sure hi=0.9: 100.0% prec   76.8% auto (73/73 of 95)
+  kev-0.8b trial2  agree-or-sure hi=0.7:  75.0% prec   41.7% auto (15/20 of 48)
+  kev-0.8b trial2  agree-or-sure hi=0.8:  83.3% prec   37.5% auto (15/18 of 48)
+  kev-0.8b trial2  agree-or-sure hi=0.9:  83.3% prec   37.5% auto (15/18 of 48)
+     wrong at p>=0.7: trial2-artic sizes[]: picked none of these (0.72), label ['dimensions_detail[]'], scorer question dimensions_detail[]
+     wrong at p>=0.7: trial2-coingecko priceHistory7d[]: picked none of these (0.72), label ['sparkline_in_7d.price[]'], scorer question sparkline_in_7d.price[]
+  kev-0.8b trial1  agree-or-sure hi=0.7: 100.0% prec   40.9% auto (18/18 of 44)
+  kev-0.8b trial1  agree-or-sure hi=0.8: 100.0% prec   38.6% auto (17/17 of 44)
+  kev-0.8b trial1  agree-or-sure hi=0.9: 100.0% prec   38.6% auto (17/17 of 44)
+  kev-0.8b tuned   agree-or-sure hi=0.7: 100.0% prec   48.4% auto (46/46 of 95)
+  kev-0.8b tuned   agree-or-sure hi=0.8: 100.0% prec   48.4% auto (46/46 of 95)
+  kev-0.8b tuned   agree-or-sure hi=0.9: 100.0% prec   48.4% auto (46/46 of 95)
+  laya trial2  agree-or-sure hi=0.7:  76.9% prec   27.1% auto (10/13 of 48)
+  laya trial2  agree-or-sure hi=0.8:  90.0% prec   20.8% auto (9/10 of 48)
+  laya trial2  agree-or-sure hi=0.9:  85.7% prec   14.6% auto (6/7 of 48)
+     wrong at p>=0.7: trial2-meals videoUrl: picked strSource (0.71), label ['strYoutube'], scorer question None
+     wrong at p>=0.7: trial2-tvmaze title: picked none of these (0.76), label ['show.name'], scorer question None
+  laya trial1  agree-or-sure hi=0.7:  80.0% prec   34.1% auto (12/15 of 44)
+  laya trial1  agree-or-sure hi=0.8:  91.7% prec   27.3% auto (11/12 of 44)
+  laya trial1  agree-or-sure hi=0.9: 100.0% prec   25.0% auto (11/11 of 44)
+     wrong at p>=0.7: unseen-github thumbs_up: picked none of these (0.80), label ['reactions.+1'], scorer confident reactions.+1
+     wrong at p>=0.7: unseen-hn domain: picked author (1.00), label None, scorer no_source None
+     wrong at p>=0.7: unseen-openlibrary authors[]: picked author_key[] (0.73), label ['author_name[]'], scorer question None
+     wrong at p>=0.7: unseen-openlibrary cover_url: picked cover_edition_key (0.76), label None, scorer no_source None
+  laya tuned   agree-or-sure hi=0.7:  65.5% prec   30.5% auto (19/29 of 95)
+  laya tuned   agree-or-sure hi=0.8:  79.2% prec   25.3% auto (19/24 of 95)
+  laya tuned   agree-or-sure hi=0.9:  95.0% prec   21.1% auto (19/20 of 95)
+     wrong at p>=0.7: usgs-quakes occurred_at: picked none of these (0.97), label ['properties.time'], scorer confident properties.time
+     wrong at p>=0.7: usgs-quakes updated_at: picked none of these (0.83), label ['properties.updated'], scorer confident properties.updated
+     wrong at p>=0.7: nobel-prizes laureates[].portion: picked none of these (0.73), label ['laureates[].portion'], scorer confident laureates[].portion
+     wrong at p>=0.7: openalex-works citations: picked none of these (0.83), label ['cited_by_count'], scorer question cited_by_count
+     wrong at p>=0.7: openalex-works authors[].orcid: picked none of these (0.95), label ['authorships[].author.orcid'], scorer confident authorships[].author.orcid
+     wrong at p>=0.7: orders-three-prices price: picked list_price (0.79), label ['sale_price'], scorer question None
+     wrong at p>=0.7: orders-sometimes-present reference: picked none of these (0.85), label ['ref'], scorer confident ref
+     wrong at p>=0.7: orders-sometimes-present email: picked none of these (0.91), label ['email or contact.email'], scorer question None
+     wrong at p>=0.7: orders-sometimes-present phone: picked none of these (0.90), label ['phone'], scorer confident phone
+     wrong at p>=0.7: accounts-big-ints id: picked score (0.85), label ['id'], scorer confident id
+     wrong at p>=0.7: accounts-big-ints display_name: picked score (0.84), label ['name'], scorer confident name
+  laya-fit trial2  agree-or-sure hi=0.7:  66.7% prec   25.0% auto (8/12 of 48)
+  laya-fit trial2  agree-or-sure hi=0.8:  66.7% prec   25.0% auto (8/12 of 48)
+  laya-fit trial2  agree-or-sure hi=0.9:  72.7% prec   22.9% auto (8/11 of 48)
+     wrong at p>=0.7: trial2-artic sizes[]: picked none of these (0.81), label ['dimensions_detail[]'], scorer question dimensions_detail[]
+     wrong at p>=0.7: trial2-coingecko priceHistory7d[]: picked none of these (0.93), label ['sparkline_in_7d.price[]'], scorer question sparkline_in_7d.price[]
+  laya-fit trial1  agree-or-sure hi=0.7:   0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit trial1  agree-or-sure hi=0.8:   0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit trial1  agree-or-sure hi=0.9:   0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit tuned   agree-or-sure hi=0.7:   0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit tuned   agree-or-sure hi=0.8:   0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit tuned   agree-or-sure hi=0.9:   0.0% prec    0.0% auto (0/0 of 0)
+
+=== the design to ship: the model picks the source, the scorer still asks about conversions
+  kev trial2  model p>=0.6:               94.1% prec   70.8% auto (32/34 of 48)
+  kev trial2  model p>=0.6 or both agree:  94.1% prec   70.8% auto (32/34 of 48)
+  kev trial2  model p>=0.7:              100.0% prec   66.7% auto (32/32 of 48)
+  kev trial2  model p>=0.7 or both agree: 100.0% prec   66.7% auto (32/32 of 48)
+  kev trial2  model p>=0.8:              100.0% prec   54.2% auto (26/26 of 48)
+  kev trial2  model p>=0.8 or both agree: 100.0% prec   58.3% auto (28/28 of 48)
+  kev trial1  model p>=0.6:               96.9% prec   72.7% auto (31/32 of 44)
+  kev trial1  model p>=0.6 or both agree:  97.0% prec   75.0% auto (32/33 of 44)
+  kev trial1  model p>=0.7:              100.0% prec   61.4% auto (27/27 of 44)
+  kev trial1  model p>=0.7 or both agree: 100.0% prec   72.7% auto (32/32 of 44)
+  kev trial1  model p>=0.8:              100.0% prec   50.0% auto (22/22 of 44)
+  kev trial1  model p>=0.8 or both agree: 100.0% prec   63.6% auto (28/28 of 44)
+  kev tuned   model p>=0.6:               97.3% prec   78.9% auto (73/75 of 95)
+  kev tuned   model p>=0.6 or both agree:  97.5% prec   85.3% auto (79/81 of 95)
+  kev tuned   model p>=0.7:              100.0% prec   73.7% auto (70/70 of 95)
+  kev tuned   model p>=0.7 or both agree: 100.0% prec   82.1% auto (78/78 of 95)
+  kev tuned   model p>=0.8:              100.0% prec   62.1% auto (59/59 of 95)
+  kev tuned   model p>=0.8 or both agree: 100.0% prec   78.9% auto (75/75 of 95)
+  kev-0.8b trial2  model p>=0.6:               72.2% prec   37.5% auto (13/18 of 48)
+  kev-0.8b trial2  model p>=0.6 or both agree:  78.3% prec   47.9% auto (18/23 of 48)
+  kev-0.8b trial2  model p>=0.7:               75.0% prec   16.7% auto (6/8 of 48)
+  kev-0.8b trial2  model p>=0.7 or both agree:  88.9% prec   37.5% auto (16/18 of 48)
+  kev-0.8b trial2  model p>=0.8:              100.0% prec    6.2% auto (3/3 of 48)
+  kev-0.8b trial2  model p>=0.8 or both agree: 100.0% prec   31.2% auto (15/15 of 48)
+  kev-0.8b trial1  model p>=0.6:               92.3% prec   29.5% auto (12/13 of 44)
+  kev-0.8b trial1  model p>=0.6 or both agree:  95.0% prec   45.5% auto (19/20 of 44)
+  kev-0.8b trial1  model p>=0.7:              100.0% prec   18.2% auto (8/8 of 44)
+  kev-0.8b trial1  model p>=0.7 or both agree: 100.0% prec   38.6% auto (17/17 of 44)
+  kev-0.8b trial1  model p>=0.8:              100.0% prec    6.8% auto (3/3 of 44)
+  kev-0.8b trial1  model p>=0.8 or both agree: 100.0% prec   36.4% auto (16/16 of 44)
+  kev-0.8b tuned   model p>=0.6:               97.0% prec   34.7% auto (32/33 of 95)
+  kev-0.8b tuned   model p>=0.6 or both agree:  98.4% prec   65.3% auto (61/62 of 95)
+  kev-0.8b tuned   model p>=0.7:              100.0% prec   21.1% auto (20/20 of 95)
+  kev-0.8b tuned   model p>=0.7 or both agree: 100.0% prec   64.2% auto (61/61 of 95)
+  kev-0.8b tuned   model p>=0.8:              100.0% prec   10.5% auto (10/10 of 95)
+  kev-0.8b tuned   model p>=0.8 or both agree: 100.0% prec   63.2% auto (60/60 of 95)
+  laya trial2  model p>=0.6:               73.3% prec   31.2% auto (11/15 of 48)
+  laya trial2  model p>=0.6 or both agree:  81.8% prec   45.8% auto (18/22 of 48)
+  laya trial2  model p>=0.7:               80.0% prec   20.8% auto (8/10 of 48)
+  laya trial2  model p>=0.7 or both agree:  88.9% prec   37.5% auto (16/18 of 48)
+  laya trial2  model p>=0.8:              100.0% prec   14.6% auto (7/7 of 48)
+  laya trial2  model p>=0.8 or both agree: 100.0% prec   31.2% auto (15/15 of 48)
+  laya trial1  model p>=0.6:               66.7% prec   34.1% auto (10/15 of 44)
+  laya trial1  model p>=0.6 or both agree:  75.0% prec   45.5% auto (15/20 of 44)
+  laya trial1  model p>=0.7:               63.6% prec   25.0% auto (7/11 of 44)
+  laya trial1  model p>=0.7 or both agree:  78.9% prec   43.2% auto (15/19 of 44)
+  laya trial1  model p>=0.8:               66.7% prec   13.6% auto (4/6 of 44)
+  laya trial1  model p>=0.8 or both agree:  87.5% prec   36.4% auto (14/16 of 44)
+  laya tuned   model p>=0.6:               38.7% prec   32.6% auto (12/31 of 95)
+  laya tuned   model p>=0.6 or both agree:  68.3% prec   63.2% auto (41/60 of 95)
+  laya tuned   model p>=0.7:               35.3% prec   17.9% auto (6/17 of 95)
+  laya tuned   model p>=0.7 or both agree:  78.8% prec   54.7% auto (41/52 of 95)
+  laya tuned   model p>=0.8:               25.0% prec   12.6% auto (3/12 of 95)
+  laya tuned   model p>=0.8 or both agree:  82.0% prec   52.6% auto (41/50 of 95)
+  laya-fit trial2  model p>=0.6:               60.0% prec   20.8% auto (6/10 of 48)
+  laya-fit trial2  model p>=0.6 or both agree:  75.0% prec   33.3% auto (12/16 of 48)
+  laya-fit trial2  model p>=0.7:               66.7% prec   12.5% auto (4/6 of 48)
+  laya-fit trial2  model p>=0.7 or both agree:  84.6% prec   27.1% auto (11/13 of 48)
+  laya-fit trial2  model p>=0.8:               60.0% prec   10.4% auto (3/5 of 48)
+  laya-fit trial2  model p>=0.8 or both agree:  84.6% prec   27.1% auto (11/13 of 48)
+  laya-fit trial1  model p>=0.6:                0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit trial1  model p>=0.6 or both agree:   0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit trial1  model p>=0.7:                0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit trial1  model p>=0.7 or both agree:   0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit trial1  model p>=0.8:                0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit trial1  model p>=0.8 or both agree:   0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit tuned   model p>=0.6:                0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit tuned   model p>=0.6 or both agree:   0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit tuned   model p>=0.7:                0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit tuned   model p>=0.7 or both agree:   0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit tuned   model p>=0.8:                0.0% prec    0.0% auto (0/0 of 0)
+  laya-fit tuned   model p>=0.8 or both agree:   0.0% prec    0.0% auto (0/0 of 0)
