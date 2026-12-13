@@ -17,7 +17,7 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install nbconvert ipykernel pandas numpy dbt-core dbt-duckdb
+      - run: pip install nbconvert ipykernel pandas numpy scikit-learn matplotlib dbt-core dbt-duckdb
       - run: npm install
       - run: npm run typecheck
       - run: DP_JUPYTER=$(which jupyter) DP_DBT=$(which dbt) npm test
