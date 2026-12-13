@@ -21,7 +21,7 @@ On 20 pairs of real Census and BLS files, it picked the right key every time. Th
 
 ## Run it
 
-There's no hosted version yet. To run it on your own machine:
+Try it at [join-receipt.vercel.app](https://join-receipt.vercel.app). To run it on your own machine:
 
 ```bash
 npm install
