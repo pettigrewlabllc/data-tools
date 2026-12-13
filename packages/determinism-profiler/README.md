@@ -1,10 +1,53 @@
 # Determinism Profiler
 
-Run your analysis three times. See which steps give the same answer, and why the others don't.
+**Your analysis gave a different answer this time. This finds the step that did it.**
 
-It runs a Jupyter notebook, a folder of SQL, or a dbt project several times and compares what every step produced. Steps that always match are marked as the same. For the ones that moved, it tells you which step started it, which ones only moved because of that step, and the likely cause with file and line: a sample with no seed, a timestamp, a tie in a ranking, a LIMIT with no ORDER BY, a set iterated in whatever order Python feels like that day, or an AI step.
+Run a notebook, a folder of SQL or a dbt project three times. It points at the one step that started the difference, files everything downstream under that step instead of flagging it too, and tells you the likely cause with a file and line. Nothing about your data leaves your machine.
 
-Nothing about your data leaves your machine. The report and traces hold hashes and row counts, never values or your code.
+Here's a four-cell notebook. Cell 2 takes half the orders at random and prints nothing. Cell 4 is the table you'd look at.
+
+```python
+orders = pd.read_csv('data/orders.csv')                               # cell 1
+sample = orders.sample(frac=0.5)                                      # cell 2, prints nothing
+by_region = sample.groupby('region', as_index=False)['amount'].sum()  # cell 3
+by_region.sort_values('region')                                       # cell 4, the table you see
+```
+
+Compare the outputs and you'd see cell 4 change, two cells after the cause. The profiler goes straight to cell 2:
+
+```
+Determinism Profiler · analysis.ipynb · 3 runs
+1 of 4 steps gave the same answer in all 3 runs (25%). One step starts the differences.
+
+Where it starts
+These steps changed even though their inputs didn't. Fix these first.
+  • cell 2 (sample) · analysis.ipynb, cell 2
+      sample: different values (order_id, customer, region, amount)
+      analysis.ipynb, cell 2, line 2  unseeded sample: Takes a random sample with no seed. Pass a seed: random_state=42 or similar.
+
+Moved because of an earlier step
+These changed because something upstream did. They'll settle once that's fixed.
+  • cell 3 (by_region) · analysis.ipynb, cell 3
+      from cell 2 (sample)
+  • cell 4 · analysis.ipynb, cell 4
+      from cell 2 (sample)
+```
+
+One fix, in one cell, and the other two settle.
+
+## What it's good at
+
+**Finding where it started.** One unseeded sample changes everything after it, and the cell that caused it usually prints nothing. The profiler only blames a step when its inputs were the same in every run and its output still changed. Everything that moved because of it is listed under it, so you fix one thing instead of chasing four.
+
+**Telling you whether it matters.** A table that came back in a different order looks just as alarming in a diff as one with wrong numbers. It says which it was: same rows in a different order, a different row count, different values, or only the last few digits moving (that's decimals added up in a different order).
+
+**Naming the cause before you go looking.** A sample with no seed, a tie in a ranking, a `string_agg` with no ORDER BY, `list(set(...))`, the current time. It reads your code for these first, then checks them against the runs: confirmed, or "could vary, didn't this time". Three clean runs aren't proof, and it says so.
+
+The report holds hashes and row counts, never your data or your code, so you can paste it into a PR or a public issue.
+
+On real public data it found a genre list that came back in a different order on every run (Chinook), and the one unseeded `.sample()` behind a whole MovieLens model: the train/test split, the predictions and the error score all moved because of that one line.
+
+## Try it
 
 ```bash
 npx determinism-profiler analysis.ipynb
@@ -12,7 +55,7 @@ npx determinism-profiler sql/
 npx determinism-profiler my_dbt_project/
 ```
 
-To see it work before pointing it at your own analysis, run it on the sample notebook in this repo. Its second cell takes a sample with no seed and prints nothing, and the report blames that cell, not the chart two cells later:
+Or run it on the notebook above, which is in this repo:
 
 ```bash
 npx determinism-profiler fixtures/determinism-profiler/nb-sample/analysis.ipynb
@@ -21,7 +64,7 @@ npx determinism-profiler fixtures/determinism-profiler/sql-ties
 
 ![The HTML report for the dbt fixture](../../docs/screens/report-1280-light.png)
 
-## What you get
+## A SQL example
 
 This is the SQL ties fixture: a table that arrives in a different order every run, then `ROW_NUMBER()` picks the best player per team when lots of players share the top score.
 
@@ -124,14 +167,14 @@ Sixteen fixtures in [`fixtures/determinism-profiler`](../../fixtures/determinism
 | Fixtures where the blame landed on the right step | 16 of 16 |
 | Causes reported on the clean fixtures | 0 |
 
-Fixtures only prove it finds what I planted, so it also runs against real public data, written the way people actually write analyses ([`real/`](../../fixtures/determinism-profiler/real), `npm run accuracy:real`):
+Fixtures only prove it finds what I planted, so it also runs against real public data, written the way people write analyses ([`real/`](../../fixtures/determinism-profiler/real), `npm run accuracy:real`):
 
 - **Chinook:** a genre list built with `string_agg(DISTINCT ...)` came back in a different order every run.
 - **NYC taxi, 2.96 million rows:** an unseeded `USING SAMPLE 1%`. Three runs take about a second and a half.
 - **MovieLens, in a Kaggle-style notebook:** `list(set(...))` and an unseeded `.sample()` are the two places it starts. The train/test split, the random forest and the MAE all move because of the sample, and the forest's missing `random_state` shows up as "also check".
 - **Pagila's Postgres dump:** three views that build actor lists with `array_agg` and `group_concat` and no ORDER BY. Nothing flagged from the 3,000 lines of DDL around them.
 
-Real data also showed the limit of three runs. Chinook's "best customer per country" ranks on total spent, and some countries have customers who spent exactly the same. Three runs catch that tie some of the time, not every time. Same with averages over the 3 million taxi rows, which DuckDB adds in parallel: the last digits move on some runs. That's why tie warnings stay on the report as "worth a look" even when the runs matched. Matching three times isn't proof.
+Real data also showed the limit of three runs. Chinook's "best customer per country" ranks on total spent, and some countries have customers who spent exactly the same. Three runs catch that tie some of the time, not every time. Same with averages over the 3 million taxi rows, which DuckDB adds in parallel: the last digits move on some runs. That's why tie warnings stay on the report as "worth a look" even when the runs matched.
 
 A test plants made-up values in the data, in SQL and code literals, in a failing `CAST` and in a cell that raises on one, then checks that none of them shows up in anything the profiler writes.
 
