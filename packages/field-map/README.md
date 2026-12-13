@@ -2,6 +2,8 @@
 
 Paste a few responses from an API and the shape your app needs. Field Map maps one to the other for you: every field in your shape gets a source, the conversion it needs, and a transform you can run anywhere.
 
+Try it at [pettigrewlab.com/tools/field-map/try](https://www.pettigrewlab.com/tools/field-map/try/) with the sample data or your own. Nothing is uploaded.
+
 ```text
 What the vendor sends                               What you get
 line_items[].unit_price_cents: 499             ->   items[].unit_price: 4.99
@@ -11,10 +13,10 @@ placed_at: "2025-11-14T06:06:25Z"              ->   placed_at: "2025-11-14T06:06
 
 On the sample orders it maps 8 of 9 fields with nothing from you, including the line items, a name split across two fields and a price stored in cents. The ninth is `price`, and the payload has three of them (list, sale and unit). It doesn't pick one by name. It shows you all three with real values and you choose.
 
-On an API it has never seen, expect it to map about half the fields on its own and hand you the rest. That's the design, not a shortfall. Every field comes back in one of three states, and the page says which:
+On an API it has never seen, expect it to map a little over half the fields on its own and hand you the rest. That's the design, not a shortfall. Every field comes back in one of three states, and the page says which:
 
 - **Mapped**: it's sure. It scored at least 60, beat the runner-up by 10 points or more, and its values pass your rules. Open the score to see why.
-- **Your call**: it isn't sure, and it says why in a few words ("two close matches", "unit unclear", "too few samples"). Most come with a best guess you can take in one click. In a cold trial on four APIs it had never seen, the best guess was right 9 times out of 10.
+- **Your call**: it isn't sure, and it says why in a few words ("two close matches", "unit unclear", "too few samples"). Most come with a best guess you can take in one click. Across two cold trials on APIs it had never seen, the best guess was right 11 times out of 13.
 - **Nothing fits**: no source in your samples, with the closest misses and why each one fails. It only says this when nothing comes close. When something half fits, it asks instead ("maybe nothing fits"), because a field that's there under another name (`strMeal` for a title, `symbol` for a ticker) looks a lot like a field that isn't there.
 
 So the work left is reviewing a short list, not mapping from scratch. "Show only the ones left for you" gives you exactly that list.
@@ -84,6 +86,6 @@ Off by default. Use your own key or a local model through an OpenAI-compatible e
 - A timestamp with no time zone is read as UTC, and the field says so.
 - No drift check, CLI or OpenAPI input yet (v1.1).
 - No `each` (one row per array item) for tabular targets yet.
-- Built standalone for now. A few helpers (the state and country crosswalks, the model provider) are copied from Join Receipt's core library in `src/shared/`, each with the commit it came from, until that library is on `main`.
+- Built standalone for now. A few helpers (the state and country crosswalks, the model provider) are copied from `packages/core` into `src/shared/`, each with the commit it came from. Core is on `main` now, so the next step is importing it instead.
 
 Decisions are in `docs/adr/field-map-*.md`. The PRD, its review and the build plan are in `docs/specs`, `docs/reviews` and `docs/plans`.
