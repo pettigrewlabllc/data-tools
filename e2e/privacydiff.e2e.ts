@@ -26,6 +26,8 @@ test('sample: draft the policy, confirm it, see the planted findings, take an op
   await page.goto('/');
   await page.getByRole('button', { name: 'Try the sample' }).click();
   await loaded(page);
+  // The sample takes you straight to the confirm button.
+  await expect(page.getByRole('button', { name: 'Confirm this policy' })).toBeInViewport();
 
   // Step 1: nothing is compared until the policy is confirmed, and each line points at its sentence.
   await expect(page.locator('#s3-h')).toBeVisible();
@@ -36,6 +38,27 @@ test('sample: draft the policy, confirm it, see the planted findings, take an op
   await expect(page.locator('.sentences mark')).toHaveText('We collect your approximate location to show you trails near you.');
   await page.getByRole('button', { name: 'Confirm this policy' }).click();
   await expect(page.getByText(/Policy confirmed/)).toBeVisible();
+
+  // Confirming takes you to the one finding to look at first: the notice sentence against the column, why the column
+  // looks like precise location, the rule, and an option that flips it.
+  const headline = page.getByTestId('headline');
+  await expect(headline).toBeInViewport();
+  await expect(headline).toContainText('Contradicted');
+  await expect(headline).toContainText('trail_logs.lat');
+  await expect(headline).toContainText('We collect your approximate location to show you trails near you.');
+  await expect(headline).toContainText('precise location');
+  await expect(headline).toContainText('decimal places');
+  await expect(headline).toContainText('Cal. Civ. Code');
+  await headline.getByRole('button', { name: 'Generalise' }).click();
+  await expect(page.getByTestId('headline-after')).toContainText('Before: Contradicted. After: Disclosed.');
+  await page.getByTestId('headline-after').getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByTestId('headline-after')).toHaveCount(0);
+
+  // Step 2 folds its column tables away once the policy is confirmed.
+  await expect(page.getByTestId('columns-summary')).toHaveText(/^\d+ columns, \d+ need confirming$/);
+  await expect(page.locator('#column-tables')).toBeHidden();
+  await page.getByRole('button', { name: 'Show the columns' }).click();
+  await expect(page.locator('#column-tables')).toBeVisible();
 
   // Step 2: a column that needs confirming is flagged, then confirmed in one go.
   await page.getByRole('button', { name: /^Confirm the \d+ proposals/ }).click();
@@ -92,6 +115,15 @@ test('sample: draft the policy, confirm it, see the planted findings, take an op
   const text = (await page.locator('body').innerText()).toLowerCase();
   for (const w of ['compliant', 'compliance', 'violates', 'violation', 'identifiable', 're-identified', 'illegal', 'lawful']) expect(text, w).not.toContain(w);
   check();
+});
+
+test('notice step: sentences that talk about collecting but gave no line are marked', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Notice text').fill('We collect your email address. We also collect your shoe size.');
+  await page.getByRole('button', { name: 'Draft the policy' }).click();
+  await expect(page.getByTestId('unparsed-summary')).toBeVisible();
+  await expect(page.locator('.sentences p', { has: page.getByTestId('unparsed') })).toHaveCount(1);
+  await expect(page.locator('.sentences p', { has: page.getByTestId('unparsed') })).toContainText('shoe size');
 });
 
 test('DDL only: pasted CREATE TABLE gives category findings with no data loaded', async ({ page }) => {

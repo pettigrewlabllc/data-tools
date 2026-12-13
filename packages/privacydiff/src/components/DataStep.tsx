@@ -5,6 +5,8 @@ import { SAMPLE_DDL_HINT } from '../samples';
 import { colKey, finalCategory, kindOf, type Confirmed, type Overrides, type TableState } from '../analysis';
 
 interface Props {
+  /** Once the policy is confirmed the column tables fold away behind a one-line summary. */
+  collapsed: boolean;
   tables: TableState[]; overrides: Overrides; confirmed: Confirmed;
   setOverride: (key: string, category: string | null) => void; confirm: (keys: string[]) => void;
   onFiles: (files: FileList | null) => void; onDdl: (text: string) => void;
@@ -16,6 +18,9 @@ const KIND = { direct: C.kindDirect, quasi: C.kindQuasi, other: C.kindOther } as
 export function DataStep(p: Props) {
   const [ddl, setDdl] = useState('');
   const [dragging, setDragging] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const showColumns = !p.collapsed || expanded;
+  const columnCount = p.tables.reduce((n, t) => n + t.columns.length, 0);
   const pending = p.tables.flatMap((t) => t.columns.filter((c) => {
     const k = colKey(t.name, c.name);
     return c.proposal.category && !(k in p.overrides) && !p.confirmed[k];
@@ -44,9 +49,15 @@ export function DataStep(p: Props) {
         {p.ddlMessage && <span className="errors" role="status">{p.ddlMessage}</span>}
       </div>
 
+      {p.collapsed && p.tables.length > 0 && (
+        <div className="row columns-summary">
+          <strong data-testid="columns-summary">{C.columnsSummary(columnCount, pending.length)}</strong>
+          <button className="quiet" aria-expanded={expanded} aria-controls="column-tables" onClick={() => setExpanded((x) => !x)}>{expanded ? C.hideColumns : C.showColumns}</button>
+        </div>
+      )}
       {pending.length > 0 && <div className="row"><button onClick={() => p.confirm(pending)}>{C.confirmAll(pending.length)}</button></div>}
 
-      <div className="tables">
+      <div className="tables" id="column-tables" hidden={!showColumns}>
         {p.tables.map((t) => (
           <article key={t.name} className="file" aria-labelledby={`t-${t.name}`}>
             <h3 id={`t-${t.name}`}>{t.file}</h3>

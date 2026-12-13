@@ -15,7 +15,13 @@ interface Props {
 function Quote({ line, sentences, active }: { line: PolicyLine; sentences: Policy['sentences']; active: boolean }) {
   if (!line.quote) return <span className="muted">{C.noSentence}</span>;
   const s = sentences.find((x) => x.id === line.sentence);
-  return <span className={active ? 'quote is-active' : 'quote'}>{s ? <small className="muted">{C.paragraphLabel(s.paragraph)}. </small> : null}{line.quote}</span>;
+  return (
+    <>
+      {line.scope && <small className="chip">{C.scopedNote}</small>}{' '}
+      <span className={active ? 'quote is-active' : 'quote'}>{s ? <small className="muted">{C.paragraphLabel(s.paragraph)}. </small> : null}{line.quote}</span>
+      {line.against && <span className="against"><small className="muted">{C.againstLabel}: </small>{line.against.quote}</span>}
+    </>
+  );
 }
 
 export function NoticeStep(p: Props) {
@@ -25,6 +31,7 @@ export function NoticeStep(p: Props) {
   const policy = p.policy;
   const edit = (categories: PolicyLine[]) => policy && p.setPolicy({ ...policy, categories });
   const have = new Set(policy?.categories.map((l) => l.category));
+  const unparsed = new Set(policy?.unparsed ?? []);
   const activeSentence = policy?.categories.find((l) => l.category === active)?.sentence;
 
   return (
@@ -74,11 +81,11 @@ export function NoticeStep(p: Props) {
                 <thead><tr><th scope="col">{C.colCategory}</th><th scope="col">{C.colStatus}</th><th scope="col">{C.colSentence}</th><th scope="col">{C.colAction}</th></tr></thead>
                 <tbody>
                   {policy.categories.map((l) => (
-                    <tr key={l.category} className={l.category === active ? 'is-active' : ''} onMouseEnter={() => setActive(l.category)} onFocus={() => setActive(l.category)}>
+                    <tr key={`${l.category}|${(l.scope ?? []).join(',')}`} className={l.category === active ? 'is-active' : ''} onMouseEnter={() => setActive(l.category)} onFocus={() => setActive(l.category)}>
                       <th scope="row">{labelOf(l.category)}<br /><code>{l.category}</code></th>
                       <td>
                         <select aria-label={`${C.colStatus}: ${labelOf(l.category)}`} value={l.status} onChange={(e) => edit(policy.categories.map((x) => (x === l ? { ...x, status: e.target.value as Status } : x)))}>
-                          {(['disclosed', 'vague', 'not_collected'] as Status[]).map((s) => <option key={s} value={s}>{C.statusLabel(s)}</option>)}
+                          {(['disclosed', 'vague', 'conflicting', 'not_collected'] as Status[]).map((s) => <option key={s} value={s}>{C.statusLabel(s)}</option>)}
                         </select>
                       </td>
                       <td><Quote line={l} sentences={policy.sentences} active={l.category === active} /></td>
@@ -102,19 +109,21 @@ export function NoticeStep(p: Props) {
             <div><dt>{C.purposesHeading}</dt><dd>{policy.purposes.length ? policy.purposes.map((u) => PURPOSE_LABEL[u.purpose] ?? u.purpose).join(', ') : C.none}</dd></div>
             <div><dt>{C.sensitiveHeading}</dt><dd>{policy.sensitive.length ? policy.sensitive.map(labelOf).join(', ') : C.none}</dd></div>
           </dl>
+          {unparsed.size > 0 && <p className="warn" role="note" data-testid="unparsed-summary">{C.unparsedSummary(unparsed.size)}</p>}
           {policy.sentences.length > 0 && (
             <details className="sentences" open>
               <summary>{C.sentencesHeading}</summary>
               {policy.sentences.map((s) => (
-                <p key={s.id} id={`sentence-${s.id}`} className={s.id === activeSentence ? 'is-active' : ''}>
-                  <small className="muted">{s.id} · {C.paragraphLabel(s.paragraph)}</small><br />
+                <p key={s.id} id={`sentence-${s.id}`} className={[s.id === activeSentence ? 'is-active' : '', unparsed.has(s.id) ? 'is-unparsed' : ''].join(' ').trim() || undefined}>
+                  <small className="muted">{s.id} · {C.paragraphLabel(s.paragraph)}</small>
+                  {unparsed.has(s.id) && <> <small className="chip is-warn" data-testid="unparsed">{C.unparsedMarker}</small></>}<br />
                   {s.id === activeSentence ? <mark>{s.text}</mark> : s.text}
                 </p>
               ))}
             </details>
           )}
           <div className="row">
-            <button className="primary" onClick={p.onConfirm} disabled={p.confirmed}>{C.confirmPolicy}</button>
+            <button id="confirm-policy" className="primary" onClick={p.onConfirm} disabled={p.confirmed}>{C.confirmPolicy}</button>
             <button onClick={p.onDownload} disabled={!p.confirmed}>{C.downloadPolicy}</button>
           </div>
           <p className={p.confirmed ? 'ok' : 'hint'} role="status">{p.confirmed ? C.confirmedPolicy : C.needConfirm}</p>

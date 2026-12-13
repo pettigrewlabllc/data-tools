@@ -24,7 +24,10 @@ export function factsFor(tables: TableState[], o: Overrides, confirmed: Confirme
     if (!category) continue;
     const k = colKey(t.name, c.name);
     const changed = k in o;
-    out.push({ table: t.name, column: c.name, type: c.type, category, confidence: changed ? 1 : c.proposal.confidence, confirmed: changed || !!confirmed[k] });
+    out.push({
+      table: t.name, column: c.name, type: c.type, category, confidence: changed ? 1 : c.proposal.confidence, confirmed: changed || !!confirmed[k],
+      ...(!changed && c.proposal.reasons.length ? { reasons: c.proposal.reasons } : {}),
+    });
   }
   return out;
 }

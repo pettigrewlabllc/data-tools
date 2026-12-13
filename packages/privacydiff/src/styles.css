@@ -286,3 +286,25 @@ table.subsets { width: auto; max-width: 100%; }
   .facts > div { grid-template-columns: 1fr; gap: 2px; }
   table.lines, table.cols { font-size: 0.85rem; }
 }
+
+/* Conflicting findings, unparsed sentences, the headline card. */
+.count.c-conflicting { border-left-color: #b9770e; }
+.c-conflicting .finding { border-left-color: #b9770e; }
+.against { display: block; margin-top: 4px; }
+.sentences p.is-unparsed { border-left: 4px solid var(--bad); padding-left: 8px; }
+.columns-summary strong { overflow-wrap: anywhere; }
+.headline { margin: 16px 0; background: var(--surface); padding: 16px; border-left: 6px solid var(--bad); box-shadow: 0 1px 0 var(--line), 0 6px 18px var(--shadow); min-width: 0; }
+.headline.c-conflicting { border-left-color: #b9770e; }
+.headline h3 { margin: 0 0 10px; }
+.headline h3:focus { outline: none; }
+.headline h3:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.headline h4 { margin: 10px 0 4px; font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+.headline-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 720px) { .headline-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.headline blockquote { margin: 0; padding: 8px 12px; background: var(--paper); border-left: 4px solid var(--ink); overflow-wrap: anywhere; }
+.headline-data p { margin: 0 0 4px; overflow-wrap: anywhere; }
+.headline-options { margin-top: 12px; }
+.tables[hidden] { display: none; }
+/* "Add a category": the select is as wide as its longest option, so it must be allowed to shrink on a phone. */
+.draft .row label { display: grid; gap: 4px; min-width: 0; max-width: 100%; }
+.draft .row select { min-width: 0; width: 100%; }

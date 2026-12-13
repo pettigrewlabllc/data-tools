@@ -44,6 +44,10 @@ export const C = {
   downloadPolicy: 'Download policy.yml',
   unrecognised: (ids: string[]) => `These ids in the file are not in this taxonomy and were skipped: ${ids.join(', ')}.`,
   sentencesHeading: 'The notice, by sentence',
+  unparsedMarker: 'No line from this one',
+  unparsedSummary: (n: number) => `${n} ${n === 1 ? 'sentence talks' : 'sentences talk'} about collecting something but gave no line. Check ${n === 1 ? 'it' : 'them'} below before you confirm.`,
+  scopedNote: 'Only part of this category',
+  againstLabel: 'It also says',
   paragraphLabel: (n: number) => `Paragraph ${n}`,
 
   // ai
@@ -91,6 +95,9 @@ export const C = {
   kindQuasi: 'quasi-identifier',
   kindOther: 'other',
   confirmAll: (n: number) => `Confirm the ${n} proposals as they are`,
+  columnsSummary: (cols: number, pending: number) => `${cols} columns, ${pending} need confirming`,
+  showColumns: 'Show the columns',
+  hideColumns: 'Hide the columns',
   columnsOpen: (n: number) => `${n} columns`,
 
   // step 3
@@ -100,6 +107,14 @@ export const C = {
   findingsNoData: 'Add data or table definitions in step 2.',
   classLabel: (c: FindingClass) => ({ disclosed: 'Disclosed', vague: 'Disclosed only vaguely', conflicting: 'Notice says both, check it', not_disclosed: 'Not disclosed', contradicted: 'Contradicted' }[c]),
   classCount: (n: number) => `${n}`,
+  headlineHeading: 'Start here',
+  headlineNotice: 'Your notice says',
+  headlineData: 'Your data has',
+  headlineWhy: 'Why it looks like that',
+  headlineRule: 'Related rule',
+  headlineNoSentence: 'No sentence in your notice mentions it.',
+  headlineBefore: 'Before',
+  headlineAfter: 'After',
   provisionalHeading: 'Needs confirming first',
   provisionalHelp: "PrivacyDiff isn't sure what these columns are. They don't count until you confirm them in step 2.",
   noFindings: 'No personal-information columns confirmed yet.',

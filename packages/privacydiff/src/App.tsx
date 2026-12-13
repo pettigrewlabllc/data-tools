@@ -52,6 +52,8 @@ export function App() {
   const [unique, setUnique] = useState<UniqueOut>({ busy: false, error: '', entityLabel: C.uniqueEntityRows, qi: [], direct: [] });
   const [combination, setCombination] = useState<ReturnType<typeof checkCombination> | null>(null);
   const seenTables = useRef(new Set<string>());
+  // Where to take the person next: the confirm button after the sample loads, the headline finding after they confirm.
+  const [scrollTarget, setScrollTarget] = useState<'confirm' | 'headline' | null>(null);
 
   const db = async () => {
     if (!dbRef.current) { setStatus('Starting DuckDB in your browser...'); dbRef.current = await createWasmDb(); }
@@ -136,7 +138,17 @@ export function App() {
   const sample = async () => {
     setNotice(SAMPLE_NOTICE); setPolicy(draftPolicy(SAMPLE_NOTICE)); setUnrecognised([]); setPolicyError('');
     if (!tables.some((t) => t.file === 'members.csv')) await loadAll(sampleFiles());
+    setScrollTarget('confirm');
   };
+  useEffect(() => {
+    if (!scrollTarget) return;
+    const el = scrollTarget === 'confirm' ? document.getElementById('confirm-policy') : document.getElementById('headline-h');
+    if (!el) return;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    (el as HTMLElement).focus({ preventScroll: true });
+    setScrollTarget(null);
+  });
   const autoloaded = useRef(false);
   useEffect(() => {
     if (autoloaded.current || new URLSearchParams(location.search).get('sample') !== '1') return;
@@ -240,7 +252,7 @@ export function App() {
 
       <NoticeStep
         notice={notice} setNotice={setNotice} policy={policy} setPolicy={setPolicy}
-        confirmed={policyConfirmed} onConfirm={() => setPolicyConfirmed(true)}
+        confirmed={policyConfirmed} onConfirm={() => { setPolicyConfirmed(true); setScrollTarget('headline'); }}
         onDraft={draft} onImport={(f) => void importFile(f)} onOpenPolicy={(f) => void openPolicy(f)}
         onTick={(ids) => { setPolicy(policyFromTicked(ids)); setUnrecognised([]); }}
         unrecognised={unrecognised} error={policyError} onDownload={download}
@@ -248,6 +260,7 @@ export function App() {
       />
 
       <DataStep
+        collapsed={policyConfirmed}
         tables={tables} overrides={overrides} confirmed={confirmed} setOverride={setOverride} confirm={confirm}
         onFiles={(f) => void onFiles(f)} onDdl={onDdl} status={status} errors={errors} busy={busy} ddlMessage={ddlMessage}
       />
