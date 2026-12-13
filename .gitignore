@@ -7,3 +7,4 @@ fixtures/join-receipt/heldout-*/
 test-results/
 playwright-report/
 .jev/
+.vercel-stage/

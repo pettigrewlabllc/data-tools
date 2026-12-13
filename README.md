@@ -2,7 +2,7 @@
 
 Small tools for the moment before data goes somewhere it shouldn't. Each one runs in your browser, and your files never leave it.
 
-- **[PrivacyDiff](packages/privacydiff/README.md):** your privacy notice says "approximate location," your table has GPS to the metre. It reads the notice and the data and shows you where they disagree, quoting the sentence and citing the rule.
+- **[PrivacyDiff](packages/privacydiff/README.md)** ([try it](https://privacydiff.vercel.app)): your privacy notice says "approximate location," your table has GPS to the metre. It reads the notice and the data and shows you where they disagree, quoting the sentence and citing the rule.
 - **Join Receipt** (below): before you join two tables, see what the join costs: rows dropped, rows doubled, and why.
 
 ---

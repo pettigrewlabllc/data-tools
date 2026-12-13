@@ -14,6 +14,10 @@ PrivacyDiff finds all of that from the notice text and the files, in your browse
 
 ## Try it
 
+Open **[privacydiff.vercel.app](https://privacydiff.vercel.app)** and click "Try the sample". It runs in your browser, so your notice and your files stay on your computer.
+
+Or run it yourself:
+
 ```bash
 npm install
 npm run dev:privacydiff   # http://localhost:3068, click "Try the sample"
