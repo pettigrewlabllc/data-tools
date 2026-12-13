@@ -52,7 +52,8 @@ export function classifyColumn(c: ClassifyInput): FormatClass {
   const share = (pred: (v: string) => boolean) => (s.length ? s.filter(pred).length / s.length : 0);
   const most = (pred: (v: string) => boolean) => share(pred) >= 0.9;
   const hint = (...words: string[]) => words.some((w) => name.includes(w));
-  const isInt = INT_TYPES.test(c.type) || most((v) => /^-?\d+$/.test(v));
+  // Whole numbers stored as floats (5000.0) are how integer IDs come back from a pandas round trip. Treat them as integers.
+  const isInt = INT_TYPES.test(c.type) || most((v) => /^-?\d+$/.test(v)) || (NUMERIC_TYPES.test(c.type) && most((v) => /^-?\d+\.0+$/.test(v)));
   const isNum = NUMERIC_TYPES.test(c.type);
   if (s.length === 0) return 'unknown';
 

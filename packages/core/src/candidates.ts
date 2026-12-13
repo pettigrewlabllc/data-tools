@@ -28,6 +28,9 @@ export function normalisationChains(l: ColumnProfile, r: ColumnProfile): { left:
       out.push({ left: padL ? [{ op: 'lpad', width: w, fill: '0' }] : [], right: padR ? [{ op: 'lpad', width: w, fill: '0' }] : [] });
     }
   }
+  // 5000.0 on one side, 5000 on the other: read the float side as a whole number.
+  const wl = wholeFloat(l), wr = wholeFloat(r);
+  if (wl !== wr) out.push({ left: wl ? [{ op: 'cast', to: 'integer' }] : [], right: wr ? [{ op: 'cast', to: 'integer' }] : [] });
   if (textish(l) && textish(r) && !digitish(l)) out.push({ left: [{ op: 'trim' }, { op: 'lower' }], right: [{ op: 'trim' }, { op: 'lower' }] });
   const cl = CODE[l.format], cr = CODE[r.format];
   if (cl && cr && cl[0] === cr[0] && cl[1] !== cr[1]) {
@@ -41,6 +44,11 @@ export function normalisationChains(l: ColumnProfile, r: ColumnProfile): { left:
     out.push({ left: [{ op: 'date_trunc', unit: 'day' }], right: [{ op: 'date_trunc', unit: 'day' }] });
   }
   return out;
+}
+
+/** A float column whose values are all whole numbers, like IDs that went through pandas (5000.0). */
+export function wholeFloat(c: ColumnProfile): boolean {
+  return /^(DOUBLE|FLOAT|REAL|DECIMAL)/.test(c.type) && c.samples.length > 0 && c.samples.every((v) => /^-?\d+(\.0+)?$/.test(v));
 }
 
 /** Cheap filter before any query: is this column pair worth testing at all? */

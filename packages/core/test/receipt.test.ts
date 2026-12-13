@@ -6,20 +6,19 @@ const key = (table: string, column: string, transforms: Plan['join']['left']['tr
 
 describe('receipt', () => {
   it('names what the unmatched rows have in common', async () => {
-    const left = [
-      ...['AL', 'AL', 'AZ', 'AZ', 'CA', 'CA', 'CO'].map((s, i) => [`k${i}`, s]),
-      ['k7', 'AK'], ['k8', 'AK'], ['k9', 'AK'],
-    ];
+    // 36 rows across six states match; the 4 Alaska rows don't. Big enough that 4 of 4 can't be chance.
+    const states = ['AL', 'AZ', 'CA', 'CO', 'CT', 'DE'];
+    const left = [...Array.from({ length: 36 }, (_, i) => [`k${i}`, states[i % 6]]), ...[36, 37, 38, 39].map((i) => [`k${i}`, 'AK'])];
     const { db, profiles } = await setup({
       'l.csv': csv('id,state', left),
-      'r.csv': csv('id,v', left.slice(0, 7).map(([k], i) => [k, i])),
+      'r.csv': csv('id,v', left.slice(0, 36).map(([k], i) => [k, i])),
     });
     const r = await buildReceipt(db, profiles, { join: { op: 'join_on', how: 'left', left: key('l', 'id'), right: key('r', 'id') } });
-    expect(r.matchedLeft).toBe(7);
-    expect(r.unmatchedLeft).toBe(3);
-    expect(r.patternsLeft[0]).toMatchObject({ column: 'state', value: 'AK', unmatchedCount: 3 });
-    expect(r.patternsLeft[0].lift).toBeCloseTo(3.33, 1);
-    expect(describePattern(r.patternsLeft[0])).toBe('All 3 unmatched rows have state = AK (AK is 30% of the file).');
+    expect(r.matchedLeft).toBe(36);
+    expect(r.unmatchedLeft).toBe(4);
+    expect(r.patternsLeft[0]).toMatchObject({ column: 'state', value: 'AK', unmatchedCount: 4 });
+    expect(r.patternsLeft[0].lift).toBeCloseTo(10, 1);
+    expect(describePattern(r.patternsLeft[0])).toBe('All 4 unmatched rows have state = AK (AK is 10% of the file).');
     expect(r.patternsLeft).toHaveLength(1);
   });
 

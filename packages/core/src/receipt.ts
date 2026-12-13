@@ -23,6 +23,8 @@ export interface Receipt {
   samples: TransformSample[];
   collisions: Collision[];
   castFailures: CastFailure[];
+  /** Rows with no key at all (a blank in any key column), which can never match. */
+  emptyKeysLeft: number; emptyKeysRight: number;
   normalisations: string;
   proposedAggregate: Aggregate | null;
   sql: string;
@@ -36,6 +38,24 @@ export const PATTERN_MIN_DISTINCT = 3;
 // High enough for a state column once territories are in (57 values), which is what explains most real drops.
 export const PATTERN_MAX_DISTINCT = 100;
 export const FANOUT_WARN = 1.05;
+// A pattern has to be unlikely by chance. Scanning hundreds of values finds some "3 of 30 unmatched rows have
+// store = v36" in pure noise (2026-12-13 review: five of five random-drop seeds did). So each value's count among the
+// unmatched rows is tested against what its share of the file predicts: a Chernoff bound on the binomial tail,
+// multiplied by the number of values scanned (Bonferroni). Connecticut at 10 of 60 when it's 0.3% of the file passes;
+// a 2% value showing up 3 or 5 times in 30, among hundreds of values scanned, doesn't.
+export const PATTERN_MAX_CHANCE = 0.05;
+// A column with more values than PATTERN_MAX_DISTINCT is still worth one look: a single value covering nearly every
+// unmatched row (COUNTY = 000 on the Census state total rows) is the clearest explanation there is.
+export const PATTERN_DOMINANT_COVERAGE = 0.8;
+
+/** Upper bound on P(X >= k) for X ~ Binomial(n, p), k/n > p: exp(-n * KL(k/n || p)). */
+export function binomialTailBound(k: number, n: number, p: number): number {
+  const q = k / n;
+  if (q <= p) return 1;
+  if (p <= 0) return 0;
+  const kl = q * Math.log(q / p) + (q < 1 ? (1 - q) * Math.log((1 - q) / (1 - p)) : 0);
+  return Math.exp(-n * kl);
+}
 
 const n = (v: unknown) => Number(v ?? 0);
 
@@ -92,6 +112,14 @@ export async function buildReceipt(db: Db, profiles: TableProfile[], plan: Plan)
     }
   }
 
+  const emptyIn = async (side: 'left' | 'right') => {
+    const alias = side === 'left' ? 'l' : 'r', src = side === 'left' ? 'L' : 'R';
+    const cond = sideRefs(plan.join, side).map((k) => `${alias}.${ident(k.column)} IS NULL`).join(' OR ');
+    const [e] = await q(`SELECT count(*) AS n FROM ${src} AS ${alias} WHERE ${cond}`);
+    return n(e.n);
+  };
+  const emptyKeysLeft = await emptyIn('left'), emptyKeysRight = await emptyIn('right');
+
   // A cast step uses TRY_CAST, so a value it can't convert becomes NULL instead of stopping the join. Count them.
   const castFailures: CastFailure[] = [];
   for (const side of ['left', 'right'] as const) for (const ref of sideRefs(plan.join, side)) {
@@ -122,7 +150,7 @@ export async function buildReceipt(db: Db, profiles: TableProfile[], plan: Plan)
     matchedLeft, unmatchedLeft: leftRows - matchedLeft, matchedRight: n(c.matched_right), unmatchedRight,
     matchRateBefore, matchRateAfter: leftRows ? matchedLeft / leftRows : 0,
     fanout, maxPerKeyLeft: n(c.max_left), maxPerKeyRight, fanoutWarning,
-    patternsLeft, patternsRight, samples, collisions, castFailures,
+    patternsLeft, patternsRight, samples, collisions, castFailures, emptyKeysLeft, emptyKeysRight,
     normalisations: describeTransforms(allRefs.flatMap((k) => k.transforms)),
     proposedAggregate,
     sql: withCtes(p.ctes, p.select),
@@ -143,17 +171,26 @@ async function patterns(
   const prof = profiles.find((x) => x.table === table);
   if (!prof) return [];
   // Measures (rates, counts) are never the explanation for a drop, even when a value happens to repeat.
-  const cols = prof.columns.filter((c) => !keyCols.includes(c.name) && formatFamily(c.format) !== 'measure' && c.distinct >= PATTERN_MIN_DISTINCT && c.distinct <= PATTERN_MAX_DISTINCT);
+  const cols = prof.columns.filter((c) => !keyCols.includes(c.name) && formatFamily(c.format) !== 'measure' && c.distinct >= PATTERN_MIN_DISTINCT);
   const total = prof.rows;
   const found: Pattern[] = [];
+  const scanned: { col: typeof cols[number]; rows: Record<string, unknown>[] }[] = [];
   for (const col of cols) {
     const v = `CAST(${alias}.${ident(col.name)} AS VARCHAR)`;
-    const rows = await db.query(withCtes(ctes, `SELECT ${v} AS v, count(*) FILTER (WHERE coalesce(${key} IN (SELECT k FROM ${otherKeys}), false) = false) AS u, count(*) AS c FROM ${src} AS ${alias} GROUP BY 1`));
+    scanned.push({ col, rows: await db.query(withCtes(ctes, `SELECT ${v} AS v, count(*) FILTER (WHERE coalesce(${key} IN (SELECT k FROM ${otherKeys}), false) = false) AS u, count(*) AS c FROM ${src} AS ${alias} GROUP BY 1`)) });
+  }
+  // Every value that could have turned up by chance counts toward the correction: any value with at least
+  // PATTERN_MIN_COUNT rows in the file, whether or not it did. A value seen once or twice never could.
+  const tested = Math.max(1, scanned.reduce((a, x) => a + x.rows.filter((r) => n(r.c) >= PATTERN_MIN_COUNT).length, 0));
+  for (const { col, rows } of scanned) {
     for (const r of rows) {
       const u = n(r.u), cnt = n(r.c);
       if (u < PATTERN_MIN_COUNT || r.v == null) continue;
-      const lift = (u / unmatchedTotal) / (cnt / total);
-      if (lift >= LIFT_MIN) found.push({ column: col.name, value: String(r.v), unmatchedCount: u, unmatchedTotal, overallShare: cnt / total, lift });
+      const coverage = u / unmatchedTotal, share = cnt / total;
+      if (col.distinct > PATTERN_MAX_DISTINCT && coverage < PATTERN_DOMINANT_COVERAGE) continue;
+      if (tested * binomialTailBound(u, unmatchedTotal, share) > PATTERN_MAX_CHANCE) continue;
+      const lift = coverage / share;
+      if (lift >= LIFT_MIN) found.push({ column: col.name, value: String(r.v), unmatchedCount: u, unmatchedTotal, overallShare: share, lift });
     }
   }
   found.sort((a, b) => b.lift - a.lift || b.unmatchedCount - a.unmatchedCount || a.column.localeCompare(b.column));
@@ -168,6 +205,12 @@ const pct = (x: number) => (x < 0.01 && x > 0 ? '<1%' : `${Math.round(x * 100)}%
 export function describePattern(pt: Pattern): string {
   const who = pt.unmatchedCount === pt.unmatchedTotal ? `All ${pt.unmatchedTotal} unmatched rows` : `${pt.unmatchedCount} of ${pt.unmatchedTotal} unmatched rows`;
   return `${who} have ${pt.column} = ${pt.value} (${pt.value} is ${pct(pt.overallShare)} of the file).`;
+}
+
+/** "All 100 have no customer_id at all, so they had nothing to match on." Follows the unmatched count. */
+export function describeEmptyKeys(empty: number, unmatched: number, _file: string, column: string): string {
+  const who = empty >= unmatched ? `All ${unmatched}` : `${empty} of the ${unmatched}`;
+  return `${who} have no ${column} at all, so they had nothing to match on.`;
 }
 
 /** "2 l.csv zip values didn't convert to a whole number, like "n/a". Those rows have no key, so they can't match." */

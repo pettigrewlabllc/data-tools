@@ -10,8 +10,8 @@ const ajv = new Ajv2019({ strict: false, allErrors: true });
 const validate = ajv.compile(schema);
 
 const files = {
-  'counties.csv': csv('State FIPS Code,County FIPS Code,name,state', [[1, 1, 'Autauga', 'AL'], [1, 3, 'Baldwin', 'AL'], [2, 13, 'Aleutians', 'AK'], [2, 16, 'Aleutians W', 'AK'], [2, 20, 'Anchorage', 'AK'], [6, 37, 'LA', 'CA'], [1, 5, 'Barbour', 'AL'], [1, 7, 'Bibb', 'AL'], [6, 1, 'Alameda', 'CA'], [6, 3, 'Alpine', 'CA']]),
-  'pop.csv': csv('STATE,COUNTY,pop', [['01', 1, 5], ['01', 3, 7], ['06', 37, 9], ['01', 5, 2], ['01', 7, 3], ['06', 1, 8], ['06', 3, 1]]),
+  'counties.csv': csv('State FIPS Code,County FIPS Code,name,state', [[1, 1, 'Autauga', 'AL'], [1, 3, 'Baldwin', 'AL'], [2, 13, 'Aleutians', 'AK'], [2, 16, 'Aleutians W', 'AK'], [2, 20, 'Anchorage', 'AK'], [2, 50, 'Kodiak', 'AK'], [6, 37, 'LA', 'CA'], [1, 5, 'Barbour', 'AL'], [1, 7, 'Bibb', 'AL'], [6, 1, 'Alameda', 'CA'], [6, 3, 'Alpine', 'CA'], ...[9, 11, 13, 15, 17].map((c) => [1, c, `AL${c}`, 'AL']), ...[5, 7, 9, 11, 13].map((c) => [6, c, `CA${c}`, 'CA'])]),
+  'pop.csv': csv('STATE,COUNTY,pop', [['01', 1, 5], ['01', 3, 7], ['06', 37, 9], ['01', 5, 2], ['01', 7, 3], ['06', 1, 8], ['06', 3, 1], ...[9, 11, 13, 15, 17].map((c) => ['01', c, 4]), ...[5, 7, 9, 11, 13].map((c) => ['06', c, 6])]),
 };
 
 async function build(status: MappingJoin['status'] = 'approved') {
@@ -65,17 +65,17 @@ describe('contract.yml (ODCS 3.2.0)', () => {
   it('records the match rate as a SQL quality check, and the query reproduces it', async () => {
     const { db, r, text } = await build();
     const q = parse(text).schema.find((s: { name: string }) => s.name === 'counties').quality[0];
-    expect(q).toMatchObject({ type: 'sql', unit: 'percent', dimension: 'consistency', mustBeGreaterOrEqualTo: 70 });
-    expect(r.matchedLeft).toBe(7);
+    expect(q).toMatchObject({ type: 'sql', unit: 'percent', dimension: 'consistency', mustBeGreaterOrEqualTo: 80.9 });
+    expect(r.matchedLeft).toBe(17);
     const [row] = await db.query(q.query);
-    expect(Number(Object.values(row)[0])).toBeCloseTo(70, 5);
+    expect(Number(Object.values(row)[0])).toBeCloseTo((100 * 17) / 21, 5);
   });
 
   it('puts what the unmatched rows share in customProperties', async () => {
     const doc = parse((await build()).text);
     const rel = doc.schema.find((s: { name: string }) => s.name === 'counties').relationships[0];
     const pats = rel.customProperties.find((c: { property: string }) => c.property === 'unmatchedPatterns');
-    expect(pats.value.left[0]).toMatchObject({ column: 'state', value: 'AK', unmatchedRows: 3, ofUnmatched: 3 });
+    expect(pats.value.left[0]).toMatchObject({ column: 'state', value: 'AK', unmatchedRows: 4, ofUnmatched: 4 });
   });
 
   it('leaves out joins that were not approved, and still validates', async () => {

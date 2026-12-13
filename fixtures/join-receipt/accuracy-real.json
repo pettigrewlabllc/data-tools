@@ -27,8 +27,8 @@
           "78 of 100 unmatched rows have STATEFP = 72 (72 is 2% of the file)."
         ],
         "patternsRight": [
-          "10 of 60 unmatched rows have STATE = 09 (09 is <1% of the file).",
-          "10 of 60 unmatched rows have STNAME = Connecticut (Connecticut is <1% of the file)."
+          "51 of 60 unmatched rows have COUNTY = 000 (000 is 2% of the file).",
+          "10 of 60 unmatched rows have STATE = 09 (09 is <1% of the file)."
         ]
       }
     },
@@ -53,7 +53,9 @@
         "patternsLeft": [
           "All 78 unmatched rows have State FIPS Code = 72 (72 is 2% of the file)."
         ],
-        "patternsRight": []
+        "patternsRight": [
+          "51 of 52 unmatched rows have COUNTY = 000 (000 is 2% of the file)."
+        ]
       }
     },
     {
@@ -316,8 +318,7 @@
         "fanoutWarning": true,
         "cleanup": null,
         "patternsLeft": [
-          "9 of 15 unmatched rows have SUMLEV = 030 (030 is 14% of the file).",
-          "5 of 15 unmatched rows have DIVISION = 0 (0 is 8% of the file)."
+          "9 of 15 unmatched rows have SUMLEV = 030 (030 is 14% of the file)."
         ],
         "patternsRight": []
       }
@@ -368,8 +369,7 @@
           "135 of 279 unmatched rows have STATE = MP (MP is <1% of the file)."
         ],
         "patternsRight": [
-          "9 of 14 unmatched rows have SUMLEV = 030 (030 is 14% of the file).",
-          "5 of 14 unmatched rows have DIVISION = 0 (0 is 8% of the file)."
+          "9 of 14 unmatched rows have SUMLEV = 030 (030 is 14% of the file)."
         ]
       }
     },
@@ -437,8 +437,7 @@
         "fanoutWarning": true,
         "cleanup": null,
         "patternsLeft": [
-          "9 of 14 unmatched rows have SUMLEV = 030 (030 is 14% of the file).",
-          "5 of 14 unmatched rows have DIVISION = 0 (0 is 8% of the file)."
+          "9 of 14 unmatched rows have SUMLEV = 030 (030 is 14% of the file)."
         ],
         "patternsRight": []
       }
