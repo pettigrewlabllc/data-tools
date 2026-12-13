@@ -52,9 +52,9 @@ export const C = {
 
   // ai
   aiHeading: 'Draft the policy with a model (optional)',
-  aiHelp: "Off until you turn it on. The model only sees the notice text, never your data. It can only fill gaps: the draft above comes first, and the model adds lines only for categories the draft missed. Each line needs a quote that's in your notice word for word and names the category, or it's dropped. It never marks anything as not collected on its own. You still confirm every line.",
-  aiLocal: 'Local model (Ollama or another OpenAI-compatible server)',
-  aiModelHint: 'Type the name of a model you have pulled, like qwen3:30b. Run "ollama list" to see them.',
+  aiHelp: "Off until you turn it on. The model sees only the notice text, never your data. It fills gaps: the draft above comes first, and the model only adds categories the draft missed. Every line it adds has to quote your notice word for word and name the category, or we drop it. It never marks anything as not collected on its own, and you still confirm every line.",
+  aiLocal: 'A model on your computer (Ollama or another OpenAI-compatible server)',
+  aiModelHint: 'Type the name of a model you\'ve pulled, like qwen3:30b. Run "ollama list" to see yours.',
   aiEnable: 'Let me draft with a model',
   aiProvider: 'Provider',
   aiAnthropic: 'Anthropic (your API key)',
@@ -69,12 +69,12 @@ export const C = {
   aiRunning: 'Waiting for the model...',
   aiNoNotice: 'Paste a notice first.',
   aiFailed: (m: string) => `The model request failed: ${m}`,
-  aiResult: (added: number, suggested: number, dropped: number) => `The model added ${added} ${added === 1 ? 'line' : 'lines'}, suggested ${suggested}, and had ${dropped} dropped.`,
-  aiDroppedSummary: (n: number) => `${n} ${n === 1 ? 'line was' : 'lines were'} dropped. Why`,
+  aiResult: (added: number, suggested: number, dropped: number) => `The model added ${added} ${added === 1 ? 'line' : 'lines'}, suggested ${suggested}, and we dropped ${dropped}.`,
+  aiDroppedSummary: (n: number) => `We dropped ${n} ${n === 1 ? 'line' : 'lines'}. See why`,
   fromModel: 'From the model',
-  fromModelSuggestion: 'Model suggestion you accepted',
-  suggestionsHeading: 'The model thinks these are not collected',
-  suggestionsHelp: "The draft's own reading of the sentence agrees, but a \"not collected\" line changes findings, so none of these go in until you add them. Read the sentence first.",
+  fromModelSuggestion: 'Model suggestion, added by you',
+  suggestionsHeading: "The model thinks these aren't collected",
+  suggestionsHelp: 'The draft reads these sentences the same way. A "not collected" line changes your findings, though, so nothing goes in until you add it. Read the sentence first.',
   acceptSuggestion: 'Add as not collected',
 
   // step 2
