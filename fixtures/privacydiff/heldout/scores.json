@@ -1951,9 +1951,9 @@
       }
     },
     "latency_ms": {
-      "mean": 0.131,
-      "median": 0.111,
-      "max": 0.268
+      "mean": 0,
+      "median": 0,
+      "max": 0
     }
   },
   "proposer-replay-qwen-r2": {
@@ -2323,9 +2323,9 @@
       }
     },
     "latency_ms": {
-      "mean": 0.101,
-      "median": 0.088,
-      "max": 0.278
+      "mean": 0,
+      "median": 0,
+      "max": 0
     }
   },
   "proposer-replay-rules-only": {
@@ -2695,9 +2695,9 @@
       }
     },
     "latency_ms": {
-      "mean": 0.187,
-      "median": 0.039,
-      "max": 0.966
+      "mean": 0,
+      "median": 0,
+      "max": 0
     }
   },
   "qwen3-30b": {

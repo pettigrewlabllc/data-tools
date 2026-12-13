@@ -15,6 +15,7 @@
  * not scored as claims; they are counted separately below.
  * Writes runs/proposer-replay-rules-only.jsonl (step 1 alone, the fair baseline: same notice-level attribution),
  * runs/proposer-replay-qwen-r1.jsonl, runs/proposer-replay-qwen-r2.jsonl, and prints the check counts.
+ * latency_ms is written as 0 (not measured) so that rerunning it from eval:heldout leaves the files unchanged.
  * Run: npx tsx fixtures/privacydiff/heldout/run-proposer-replay.ts
  */
 import { writeFileSync } from 'node:fs';
@@ -58,7 +59,6 @@ function run(method: string | null, name: string): Tally {
   for (const co of companies) {
     const cRows = rows.filter((r) => r.company === co);
     const notice = cRows.map((r) => r.text).join('\n\n');
-    const t0 = performance.now();
     const rules = draftPolicy(notice);
     if (new Set(rules.sentences.map((s) => s.paragraph)).size !== cRows.length) throw new Error(`${co}: paragraphs do not line up with rows`);
     let policy = rules;
@@ -81,11 +81,10 @@ function run(method: string | null, name: string): Tally {
         if (suggested) t.inventedSuggested++; else t.inventedRemoved++;
       }
     }
-    const latency = performance.now() - t0;
     const lines = byRow(policy, cRows);
     for (const r of cRows) {
       const claims = toClaims(lines.get(r.id)!);
-      preds.push({ id: r.id, about_collection: claims.length > 0, claims, latency_ms: Math.round((latency / cRows.length) * 1000) / 1000, source: name });
+      preds.push({ id: r.id, about_collection: claims.length > 0, claims, latency_ms: 0, source: name });
     }
   }
   writeRun(name, preds);

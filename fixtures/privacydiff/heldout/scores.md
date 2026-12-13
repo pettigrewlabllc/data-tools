@@ -135,9 +135,9 @@ Claim ECE 0.290 over 470 emitted claims; negative-claim ECE 0.248 over 75; about
 | combined-fill | 3041.8 | 2979.0 | 5047.0 |
 | combined-union | 3041.8 | 2979.0 | 5047.0 |
 | jev-0.8b | 3039.4 | 2979.0 | 5047.0 |
-| proposer-replay-qwen-r1 | 0.1 | 0.1 | 0.3 |
-| proposer-replay-qwen-r2 | 0.1 | 0.1 | 0.3 |
-| proposer-replay-rules-only | 0.2 | 0.0 | 1.0 |
+| proposer-replay-qwen-r1 | 0.0 | 0.0 | 0.0 |
+| proposer-replay-qwen-r2 | 0.0 | 0.0 | 0.0 |
+| proposer-replay-rules-only | 0.0 | 0.0 | 0.0 |
 | qwen3-30b | 1037.7 | 819.0 | 5837.0 |
 | qwen3-30b-r2 | 1259.9 | 756.0 | 17482.0 |
 | rules | 2.4 | 0.1 | 214.1 |
