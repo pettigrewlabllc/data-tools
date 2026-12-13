@@ -28,6 +28,10 @@ jobs:
       - run: git diff --exit-code fixtures/accuracy.json
       - run: npm run accuracy -- --unseen
       - run: git diff --exit-code fixtures/accuracy-unseen.json
+      - run: npm run accuracy -- --trial2
+      - run: git diff --exit-code fixtures/accuracy-trial2.json
+      - run: npm run accuracy -- --trial3
+      - run: git diff --exit-code fixtures/accuracy-trial3.json
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit firefox
       - run: npx playwright test
