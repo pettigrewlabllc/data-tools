@@ -12,7 +12,7 @@ export function renderHtml(r: Report): string {
       ${s.lede ? `<p class="lede">${esc(s.lede)}</p>` : ''}
       <ul>${s.items.map((it) => `<li><strong>${esc(it.head)}</strong>${it.lines.length ? `<ul>${it.lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>
     </section>`).join('');
-  const pct = r.static_only ? '' : `<div class="score" aria-label="score">${r.score.percent}%</div>`;
+  const pct = r.static_only || !r.score.scored ? '' : `<div class="score" aria-label="score">${r.score.percent}%</div>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Determinism report · ${esc(r.input.name)}</title>

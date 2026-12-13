@@ -3,11 +3,13 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, accessSyn
 import { tmpdir } from 'node:os';
 import { basename, delimiter, dirname, join, resolve } from 'node:path';
 import { Fingerprinter, sourceHash, type Fingerprint } from '../fingerprint.js';
-import { checkCell } from '../static/python.js';
+import { checkCell, newPyState } from '../static/python.js';
 import type { Finding, TraceStep } from '../types.js';
 import { HELPER, PREFLIGHT } from './notebook-python.js';
 import { ADDRESS_MASK, DEFAULT_MASKS, applyMasks, type Mask } from '../masks.js';
 import { RAW } from '../compare.js';
+import { releaseDir, trackChild, trackDir } from '../cleanup.js';
+import { spawn } from 'node:child_process';
 
 export class EnvError extends Error {}
 
@@ -90,7 +92,7 @@ export function planNotebook(path: string, python: string, cellsArg?: string): N
   const funcCell = new Map<string, number>(); // function name → cell number that defined it
   const sources = new Set<string>();
   const findings: Finding[] = [];
-  const pyState = { seeded: false };
+  const pyState = newPyState();
   code.forEach(({ c, index }, i) => {
     const n = i + 1;
     const id = `cell-${n}`;
@@ -164,8 +166,8 @@ function hiddenCell(src: string): NbCell {
 }
 
 /** Builds the instrumented copy: setup cell, then pre/user/post for every included code cell. */
-function instrument(plan: NbPlan, logPath: string): Nb {
-  const setup = HELPER.replace('__DP_DIR__', py(plan.dir)).replace('__DP_LOG__', py(logPath));
+function instrument(plan: NbPlan, logPath: string, valuesPath: string | null): Nb {
+  const setup = HELPER.replace('__DP_DIR__', py(plan.dir)).replace('__DP_ROOT__', py(projectRoot(plan.dir))).replace('__DP_LOG__', py(logPath)).replace('__DP_VALLOG__', valuesPath ? py(valuesPath) : 'None');
   const cells: NbCell[] = [hiddenCell(setup)];
   const byIndex = new Map(plan.cells.map((c) => [c.index, c]));
   plan.nb.cells.forEach((c, index) => {
@@ -202,9 +204,9 @@ function displayFingerprint(outputs: NbOutput[], masks: Mask[]): { fp: Fingerpri
       lines.push(`error:${error}`);
     }
   }
-  const fp = new Fingerprinter(['line'], true);
+  const fp = new Fingerprinter(['line'], true, true);
   const masked: Record<string, number> = {};
-  const raw = new Fingerprinter(['line'], true);
+  const raw = new Fingerprinter(['line'], true, true);
   // The unmasked copy still masks memory addresses: they've always been noise, never an answer.
   for (const l of lines) { fp.addRow([applyMasks(l, masks, masked)]); raw.addRow([applyMasks(l, [ADDRESS_MASK], {})]); }
   const out = fp.finish();
@@ -213,28 +215,30 @@ function displayFingerprint(outputs: NbOutput[], masks: Mask[]): { fp: Fingerpri
   return { fp: out, raw: Object.keys(masked).length ? raw.finish() : undefined, error, masked };
 }
 
-interface LogRec { cell: number; phase: 'pre' | 'post'; t: number; vars: Record<string, Fingerprint>; files: Record<string, string | null> }
+interface LogRec { cell: number; phase: 'pre' | 'post'; t: number; vars: Record<string, Fingerprint>; files: Record<string, string | null>; io?: { r: Record<string, string | null>; w: Record<string, string | null> }; dbs?: Record<string, string | null> }
 
 const fileFp = (digest: string | null): Fingerprint =>
   digest
     ? { rows: 1, ordered: digest, unordered: digest, rounded: digest, columns: {}, order_matters: false }
     : { rows: 0, ordered: '', unordered: '', rounded: '', columns: {}, order_matters: false, skipped: 'file not there' };
 
-export interface NbRunOptions { jupyter: string; kernel?: string; timeoutSec?: number; masks?: Mask[] }
+export interface NbRunOptions { jupyter: string; kernel?: string; timeoutSec?: number; masks?: Mask[]; values?: boolean }
 
 /** One run: fresh kernel via the user's nbconvert, then read the log and the executed copy. */
-export function runNotebookOnce(plan: NbPlan, opts: NbRunOptions): { steps: TraceStep[]; notes: string[] } {
+export async function runNotebookOnce(plan: NbPlan, opts: NbRunOptions): Promise<{ steps: TraceStep[]; notes: string[]; values?: Map<string, number> }> {
   const tmp = mkdtempSync(join(tmpdir(), 'determinism-profiler-'));
+  trackDir(tmp);
   try {
     const logPath = join(tmp, 'log.jsonl');
     const nbPath = join(tmp, 'instrumented.ipynb');
-    writeFileSync(nbPath, JSON.stringify(instrument(plan, logPath)));
+    const valuesPath = opts.values ? join(tmp, 'values.jsonl') : null;
+    writeFileSync(nbPath, JSON.stringify(instrument(plan, logPath, valuesPath)));
     const args = ['nbconvert', '--to', 'notebook', '--execute', '--allow-errors', `--ExecutePreprocessor.timeout=${opts.timeoutSec ?? 1800}`,
       '--output-dir', tmp, '--output', 'executed.ipynb', nbPath];
     if (opts.kernel) args.splice(3, 0, `--ExecutePreprocessor.kernel_name=${opts.kernel}`);
     const env = { ...process.env };
     delete env.PYTHONHASHSEED; // a real rerun gets a fresh hash seed; so does this one
-    const r = spawnSync(opts.jupyter, args, { cwd: plan.dir, encoding: 'utf8', env, maxBuffer: 64 << 20 });
+    const r = await run(opts.jupyter, args, { cwd: plan.dir, env });
     if (r.status !== 0) {
       const kind = /No such kernel named (\S+)/.exec(r.stderr ?? '')?.[0] ?? (r.stderr ?? '').split('\n').filter((l) => /Error/.test(l)).pop()?.split(':')[0] ?? `exit ${r.status}`;
       throw new EnvError(`jupyter nbconvert couldn't run the notebook (${kind.trim()}).`);
@@ -256,14 +260,46 @@ export function runNotebookOnce(plan: NbPlan, opts: NbRunOptions): { steps: Trac
       const fp = fileFp(firstPre?.files[src] ?? null);
       steps.push({ step_id: `source:${src}`, kind: 'source', label: src, location: { file: src }, parents: [], input_hashes: {}, outputs: { file: fp }, duration_ms: 0, status: 'ok' });
     }
+    // Files the cells actually touched in this run (audit hook): who wrote each path last, and which reads
+    // had no writer (those are sources). This links a read to its writer even when the path was a variable.
+    const lastWriter = new Map<string, string>();
+    const runtimeSources = new Map<string, string | null>();
+    for (const c of plan.cells) {
+      const io = post.get(c.n)?.io;
+      for (const [p, d] of Object.entries(io?.r ?? {})) if (!lastWriter.has(p) && !plan.sources.includes(p) && !runtimeSources.has(p)) runtimeSources.set(p, d);
+      for (const p of Object.keys(io?.w ?? {})) lastWriter.set(p, c.id);
+    }
+    for (const [src, d] of runtimeSources) {
+      steps.push({ step_id: `source:${src}`, kind: 'source', label: src, location: { file: src }, parents: [], input_hashes: {}, outputs: { file: fileFp(d) }, duration_ms: 0, status: 'ok' });
+    }
+    const writerBefore = new Map<string, string>();
     for (const c of plan.cells) {
       const a = pre.get(c.n);
       const b = post.get(c.n);
       const input_hashes: Record<string, string> = {};
+      const io = b?.io;
+      const runtimeReads = new Set(Object.keys(io?.r ?? {}));
       for (const [id, what] of Object.entries(c.inputIds)) {
+        if (what.startsWith('file:') && runtimeReads.has(what.slice(5))) continue; // the runtime record below is better
         const fp = what.startsWith('var:') ? a?.vars[what.slice(4)] : a ? fileFp(a.files[what.slice(5)] ?? null) : undefined;
         if (fp) input_hashes[id] = fp.skipped ? 'skipped' : fp.order_matters ? fp.ordered : fp.unordered;
       }
+      for (const [p, d] of Object.entries(io?.r ?? {})) {
+        const w = writerBefore.get(p);
+        input_hashes[w ? `${w}#file:${p}` : `source:${p}#file`] = d ?? 'missing';
+      }
+      for (const p of Object.keys(io?.w ?? {})) writerBefore.set(p, c.id);
+      // sqlite files: a cell that changed one wrote it; a cell that queries one read it.
+      const dbWrites: Record<string, string | null> = {};
+      for (const [p, after] of Object.entries(b?.dbs ?? {})) {
+        const beforeDb = a?.dbs?.[p];
+        if (after !== beforeDb) { dbWrites[p] = after; continue; }
+        if (SQL_READ.test(c.source) || c.source.includes(basename(p))) {
+          const w = writerBefore.get(p);
+          input_hashes[w ? `${w}#file:${p}` : `source:${p}#file`] = beforeDb ?? 'missing';
+        }
+      }
+      for (const p of Object.keys(dbWrites)) writerBefore.set(p, c.id);
       const outputs: Record<string, Fingerprint> = {};
       for (const [k, v] of Object.entries(b?.vars ?? {})) {
         // A name the cell only read counts as an output only if the cell changed it (in-place mutation).
@@ -272,6 +308,8 @@ export function runNotebookOnce(plan: NbPlan, opts: NbRunOptions): { steps: Trac
         outputs[k] = v;
       }
       for (const [p, d] of Object.entries(b?.files ?? {})) outputs[`file:${p}`] = fileFp(d);
+      for (const [p, d] of Object.entries(io?.w ?? {})) outputs[`file:${p}`] = fileFp(d);
+      for (const [p, d] of Object.entries(dbWrites)) outputs[`file:${p}`] = fileFp(d);
       const disp = displayFingerprint(displays.get(c.n) ?? [], opts.masks ?? [ADDRESS_MASK, ...DEFAULT_MASKS]);
       if (disp.fp.rows > 0 || disp.fp.skipped) outputs.display = disp.fp;
       if (disp.raw) outputs[RAW] = disp.raw;
@@ -291,9 +329,18 @@ export function runNotebookOnce(plan: NbPlan, opts: NbRunOptions): { steps: Trac
         ...(Object.keys(disp.masked).length ? { masked: disp.masked } : {}),
       });
     }
-    return { steps, notes: [] };
+    // Numbers for --show-changed-rows: read here, kept in memory, deleted with tmp. Never part of a step.
+    let values: Map<string, number> | undefined;
+    if (valuesPath && existsSync(valuesPath)) {
+      values = new Map();
+      for (const l of readFileSync(valuesPath, 'utf8').split('\n').filter(Boolean)) {
+        const rec = JSON.parse(l) as { cell: number; values: Record<string, number> };
+        for (const [k, v] of Object.entries(rec.values)) values.set(`cell-${rec.cell}#${k}`, v);
+      }
+    }
+    return { steps, notes: [], values };
   } finally {
-    rmSync(tmp, { recursive: true, force: true });
+    releaseDir(tmp);
   }
 }
 
@@ -305,4 +352,27 @@ function cellLabel(n: number, names: string[]): string {
 function listOf(word: string, ns: number[]): string {
   if (ns.length === 1) return `${word} ${ns[0]}`;
   return `${word}s ${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}`;
+}
+
+const SQL_READ = /\bread_sql(?:_query|_table)?\s*\(|\.execute\s*\(|\.cursor\s*\(|\.fetch(?:all|one|many)\s*\(/;
+
+/** The project a notebook belongs to: its git root, or its own folder. Files anywhere under it are tracked. */
+export function projectRoot(dir: string): string {
+  const r = spawnSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' });
+  const top = r.status === 0 ? r.stdout.trim() : '';
+  return top && existsSync(top) ? top : dir;
+}
+
+/** Runs a command in its own process group (so Ctrl-C can stop Jupyter and its kernel together). */
+function run(cmd: string, args: string[], o: { cwd: string; env: NodeJS.ProcessEnv }): Promise<{ status: number | null; stdout: string; stderr: string }> {
+  return new Promise((done) => {
+    const child = spawn(cmd, args, { cwd: o.cwd, env: o.env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    trackChild(child);
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (d) => { stdout += d; });
+    child.stderr.on('data', (d) => { stderr += d; if (stderr.length > 1 << 20) stderr = stderr.slice(-(1 << 19)); });
+    child.on('error', () => done({ status: null, stdout, stderr }));
+    child.on('close', (status) => done({ status, stdout, stderr }));
+  });
 }

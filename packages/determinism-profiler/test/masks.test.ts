@@ -55,3 +55,11 @@ describe('masks after review', () => {
     expect(mask('DONE IN 80%', m).out).toBe('DONE');
   });
 });
+
+describe('%%time output', () => {
+  it("masks IPython's timings, which use a Greek mu for microseconds", () => {
+    expect(mask('CPU times: user 2 μs, sys: 1 μs, total: 3 μs').out).toBe('CPU times: user DURATION, sys: DURATION, total: DURATION');
+    expect(mask('Wall time: 4.05 μs').out).toBe('Wall time: DURATION');
+    expect(mask('Wall time: 1.2 ms').out).toBe('Wall time: DURATION');
+  });
+});

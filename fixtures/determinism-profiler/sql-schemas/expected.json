@@ -1,0 +1,18 @@
+{
+  "input": ".",
+  "origins": [
+    "01.sql:2"
+  ],
+  "inherited": [
+    "01.sql:3"
+  ],
+  "inconclusive": [],
+  "findings": [
+    {
+      "at": "01.sql:2",
+      "cause": "random",
+      "status": "confirmed"
+    }
+  ],
+  "score": 0
+}
