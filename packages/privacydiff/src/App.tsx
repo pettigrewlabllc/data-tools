@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  loadFile, profileTable, tableNameFor, parseDdl, classifyPersonal, draftPolicy, draftWithModel, importFides, importDpv,
+  loadFile, profileTable, tableNameFor, parseDdl, classifyPersonal, draftPolicy, draftWithModel, suggestionLine, importFides, importDpv,
   policyFromTicked, policyFromYaml, policyToYaml, checkCollection, applyToFacts, plannedNoticeCategories, checkCombination,
   createView, measureUniqueness, findRiskySubsets, suggestLink, CONFIRM_BELOW, getCategory, labelOf,
-  type Choices, type OptionId, type Policy, type LoadError, type TableProfile,
+  type Choices, type OptionId, type Policy, type LoadError, type TableProfile, type Rejection, type Suggestion,
 } from '@data-tools/core';
 import { createWasmDb, type WasmDb } from './wasmDb';
 import { C } from './copy';
@@ -37,6 +37,8 @@ export function App() {
   const [ai, setAi] = useState<AiState>(defaultAi);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiMessage, setAiMessage] = useState('');
+  const [aiRejected, setAiRejected] = useState<Rejection[]>([]);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   // step 2
   const [tables, setTables] = useState<TableState[]>([]);
   const [overrides, setOverrides] = useState<Overrides>({});
@@ -61,20 +63,22 @@ export function App() {
   };
 
   const setPolicy = (p: Policy) => { setPolicyRaw(p); setPolicyConfirmed(false); };
+  /** A new draft from anywhere but the model: the model's suggestions and dropped lines were about the old one. */
+  const setFreshPolicy = (p: Policy) => { setPolicy(p); setSuggestions([]); setAiRejected([]); setAiMessage(''); };
 
   // ---- step 1 actions ----
-  const draft = () => { setPolicy(draftPolicy(notice)); setUnrecognised([]); setPolicyError(''); };
+  const draft = () => { setFreshPolicy(draftPolicy(notice)); setUnrecognised([]); setPolicyError(''); };
   const importFile = async (f: File) => {
     try {
       const text = await f.text();
       const r = /\.(json|jsonld)$/i.test(f.name) || text.trim().startsWith('{') ? importDpv(text) : importFides(text);
-      setPolicy(r.policy); setUnrecognised(r.unrecognised); setPolicyError('');
+      setFreshPolicy(r.policy); setUnrecognised(r.unrecognised); setPolicyError('');
     } catch (e) { setPolicyError(`${f.name}: ${e instanceof Error ? e.message : String(e)}`); }
   };
   const openPolicy = async (f: File) => {
     try {
       const p = policyFromYaml(await f.text());
-      setPolicy(p); setUnrecognised([]); setPolicyError('');
+      setFreshPolicy(p); setUnrecognised([]); setPolicyError('');
       if (p.sentences.length) {
         const byPara = new Map<number, string[]>();
         for (const s of p.sentences) byPara.set(s.paragraph, [...(byPara.get(s.paragraph) ?? []), s.text]);
@@ -83,11 +87,12 @@ export function App() {
     } catch (e) { setPolicyError(`${f.name}: ${e instanceof Error ? e.message : String(e)}`); }
   };
   const runAi = async () => {
-    setAiBusy(true); setAiMessage('');
+    setAiBusy(true); setAiMessage(''); setAiRejected([]); setSuggestions([]);
     try {
       const r = await draftWithModel(ai, notice);
-      setPolicy(r.policy); setUnrecognised([]);
-      setAiMessage(r.rejected.join(' '));
+      setPolicy(r.policy); setUnrecognised([]); setPolicyError('');
+      setSuggestions(r.suggestions); setAiRejected(r.rejected);
+      setAiMessage(C.aiResult(r.added.length, r.suggestions.length, r.rejected.length));
     } catch (e) { setAiMessage(C.aiFailed(e instanceof Error ? e.message : String(e))); }
     setAiBusy(false);
   };
@@ -136,7 +141,7 @@ export function App() {
   const confirm = (keys: string[]) => setConfirmed((c) => ({ ...c, ...Object.fromEntries(keys.map((k) => [k, true as const])) }));
 
   const sample = async () => {
-    setNotice(SAMPLE_NOTICE); setPolicy(draftPolicy(SAMPLE_NOTICE)); setUnrecognised([]); setPolicyError('');
+    setNotice(SAMPLE_NOTICE); setFreshPolicy(draftPolicy(SAMPLE_NOTICE)); setUnrecognised([]); setPolicyError('');
     if (!tables.some((t) => t.file === 'members.csv')) await loadAll(sampleFiles());
     setScrollTarget('confirm');
   };
@@ -254,9 +259,11 @@ export function App() {
         notice={notice} setNotice={setNotice} policy={policy} setPolicy={setPolicy}
         confirmed={policyConfirmed} onConfirm={() => { setPolicyConfirmed(true); setScrollTarget('headline'); }}
         onDraft={draft} onImport={(f) => void importFile(f)} onOpenPolicy={(f) => void openPolicy(f)}
-        onTick={(ids) => { setPolicy(policyFromTicked(ids)); setUnrecognised([]); }}
+        onTick={(ids) => { setFreshPolicy(policyFromTicked(ids)); setUnrecognised([]); }}
         unrecognised={unrecognised} error={policyError} onDownload={download}
         ai={ai} setAi={setAi} aiBusy={aiBusy} aiMessage={aiMessage} onAi={() => void runAi()}
+        aiRejected={aiRejected} suggestions={suggestions}
+        onAcceptSuggestion={(x) => { if (policy) { setPolicy({ ...policy, categories: [...policy.categories, suggestionLine(x)] }); setSuggestions((all) => all.filter((y) => y !== x)); } }}
       />
 
       <DataStep

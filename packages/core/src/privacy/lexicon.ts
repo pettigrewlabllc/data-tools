@@ -42,7 +42,8 @@ export const LEXICON: Record<string, Words> = {
   'user.financial': { words: ['payment card', 'credit card', 'debit card', 'card number', 'payment information', 'payment details', 'billing information', 'financial information'] },
   'user.financial.bank_account': { words: ['bank account', 'bank details', 'routing number', 'iban'] },
   'user.demographic': { words: ['demographic', 'demographics'], umbrella: ['protected classification', 'protected classifications', 'characteristics'] },
-  'user.demographic.date_of_birth': { words: ['date of birth', 'birth', 'birthday', 'birthdate', 'dob', 'age'] },
+  // Not bare "age" or "birth": on the dev notices those let "year of birth" and "Age (40 or older)" pass as a date of birth.
+  'user.demographic.date_of_birth': { words: ['date of birth', 'birth date', 'birthday', 'birthdate', 'dob'] },
   'user.demographic.age_range': { words: ['age', 'age range', 'age group', 'year of birth', 'birth year'] },
   'user.demographic.gender': { words: ['gender', 'sex'] },
   'user.demographic.race_ethnicity': { words: ['race', 'racial', 'ethnic', 'ethnicity', 'ethnic origin'] },
@@ -67,8 +68,6 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s
 const wordsRe = (ws: string[]) => (ws.length ? new RegExp(String.raw`(?<![\w-])(?:${ws.map(esc).join('|')})(?:e?s)?(?![\w])`, 'i') : null);
 const RE = new Map(Object.entries(LEXICON).map(([id, w]) => [id, { words: wordsRe(w.words), umbrella: wordsRe(w.umbrella ?? []) }]));
 
-/** Broader ids, nearest first: user.contact.address.city -> user.contact.address, user.contact, user. */
-const ancestors = (id: string) => { const parts = id.split('.'); return parts.slice(1).map((_, i) => parts.slice(0, parts.length - 1 - i).join('.')); };
 const descendants = (id: string) => CATEGORIES.map((c) => c.id).filter((c) => c.startsWith(id + '.'));
 
 /** Does this text use the category's own words (its phrase-table entry or its word list)? */
@@ -86,13 +85,13 @@ function ownUmbrella(id: string, text: string): boolean {
  *  - `specific`: its own words, or a narrower category's words ("email address" names contact details);
  *  - `umbrella`: only loose words for it ("technical information", "identifiers");
  *  - null: nothing in the text names it.
- * With `forNegation`, the narrower categories' words do not count (not collecting GPS says nothing about all location),
- * but a broader category's own words do (not collecting location covers precise location). Umbrella words never count
- * for a negation, and neither does the root "personal information".
+ * With `forNegation`, only the category's own words count. A narrower category's words do not (not collecting GPS says
+ * nothing about all location), and neither do a broader one's: "we do not store your payment card number" is about
+ * cards, not the bank account the taxonomy files under the same parent. Umbrella words never count for a negation.
  */
 export function namesCategory(id: string, text: string, opts: { forNegation?: boolean } = {}): 'specific' | 'umbrella' | null {
   if (opts.forNegation) {
-    return [id, ...ancestors(id).filter((a) => a !== 'user')].some((c) => ownWords(c, text)) ? 'specific' : null;
+    return ownWords(id, text) ? 'specific' : null;
   }
   if ([id, ...descendants(id)].some((c) => ownWords(c, text))) return 'specific';
   if (ownUmbrella(id, text)) return 'umbrella';

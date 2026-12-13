@@ -82,9 +82,10 @@ describe('privacy model proposer', () => {
     expect(reasons(r)).toEqual([['user.location.precise', 'negation_not_confirmed_by_rules']]);
   });
 
-  it('a negation of a narrower category does not ground the broader one', () => {
+  it('a negation counts only the category\'s own words, never a narrower or broader one\'s', () => {
     expect(namesCategory('user.location', 'we do not collect gps', { forNegation: true })).toBeNull();
-    expect(namesCategory('user.location.precise', 'we do not collect location data', { forNegation: true })).toBe('specific');
+    expect(namesCategory('user.financial.bank_account', 'we do not store your payment card number', { forNegation: true })).toBeNull();
+    expect(namesCategory('user.location.precise', 'we do not collect your gps position', { forNegation: true })).toBe('specific');
     expect(namesCategory('user.location', 'we collect gps')).toBe('specific');
   });
 

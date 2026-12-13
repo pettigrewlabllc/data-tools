@@ -149,7 +149,48 @@ test('AI is off by default; turning it on shows exactly the notice text that wou
   await page.getByLabel('Notice text').fill('We collect your email address.');
   await page.getByLabel('Let me draft with a model').check();
   await expect(page.getByTestId('ai-notice')).toHaveText('We collect your email address.');
+  // The default provider is a local model, with no model name filled in, so nothing can be sent until one is typed.
+  await expect(page.getByLabel('Provider')).toHaveValue('openai-compatible');
+  await expect(page.getByLabel('Endpoint')).toHaveValue('http://127.0.0.1:11434/v1');
+  await expect(page.getByLabel('Model', { exact: true })).toHaveValue('');
+  await expect(page.getByRole('button', { name: 'Draft with the model' })).toBeDisabled();
   expect(sent).toEqual([]);
+});
+
+test('model helper (stubbed local model): fills a gap, marks it, keeps "not collected" as a suggestion, lists what it dropped', async ({ page }) => {
+  const NOTICE = 'We collect your email address. We keep your coordinates while you run. We do not collect your bank routing number.';
+  const bodies: string[] = [];
+  await page.route('http://127.0.0.1:11434/v1/chat/completions', async (route) => {
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    bodies.push(route.request().postData() ?? '');
+    const lines = [
+      { category: 'user.location.precise', status: 'collects', quote: 'your coordinates' },
+      { category: 'user.financial.bank_account', status: 'not_collected', quote: 'We do not collect your bank routing number.' },
+      { category: 'user.contact.phone_number', status: 'collects', quote: 'your email address' },
+    ];
+    return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ choices: [{ message: { content: JSON.stringify({ lines }) } }] }) });
+  });
+  await page.goto('/');
+  await page.getByLabel('Notice text').fill(NOTICE);
+  await page.getByLabel('Let me draft with a model').check();
+  await page.getByLabel('Model', { exact: true }).fill('qwen3:30b');
+  await page.getByRole('button', { name: 'Draft with the model' }).click();
+  await expect(page.locator('.ai [role="status"]')).toContainText('added 1');
+  // Only the notice went out.
+  expect(JSON.parse(JSON.parse(bodies[0]).messages[1].content)).toEqual({ notice: NOTICE });
+  const rows = page.locator('table.lines tbody tr');
+  await expect(rows.filter({ hasText: 'user.location.precise' }).getByTestId('from-model')).toBeVisible();
+  await expect(rows.filter({ hasText: 'user.contact.email' }).getByTestId('from-model')).toHaveCount(0);
+  await expect(rows.filter({ hasText: 'user.financial.bank_account' })).toHaveCount(0);
+  const sugg = page.getByTestId('ai-suggestions');
+  await expect(sugg).toContainText('We do not collect your bank routing number.');
+  await page.getByTestId('ai-rejected').locator('summary').click();
+  await expect(page.getByTestId('ai-rejected')).toContainText('phone number');
+  await sugg.getByRole('button').click();
+  await expect(rows.filter({ hasText: 'user.financial.bank_account' }).getByTestId('from-model')).toBeVisible();
+  await expect(page.getByTestId('ai-suggestions')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Confirm this policy' })).toBeEnabled();
 });
 
 for (const scheme of ['light', 'dark'] as const) {

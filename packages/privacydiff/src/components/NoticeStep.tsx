@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CATEGORIES, labelOf, PURPOSE_LABEL, tickGroups, type Policy, type PolicyLine, type Status } from '@data-tools/core';
+import { CATEGORIES, labelOf, PURPOSE_LABEL, tickGroups, type Policy, type PolicyLine, type Rejection, type Status, type Suggestion } from '@data-tools/core';
 import { C } from '../copy';
 import { AiPanel, type AiState } from './AiPanel';
 
@@ -10,6 +10,7 @@ interface Props {
   onDraft: () => void; onImport: (f: File) => void; onOpenPolicy: (f: File) => void; onTick: (ids: string[]) => void;
   unrecognised: string[]; error: string; onDownload: () => void;
   ai: AiState; setAi: (a: AiState) => void; aiBusy: boolean; aiMessage: string; onAi: () => void;
+  aiRejected: Rejection[]; suggestions: Suggestion[]; onAcceptSuggestion: (s: Suggestion) => void;
 }
 
 function Quote({ line, sentences, active }: { line: PolicyLine; sentences: Policy['sentences']; active: boolean }) {
@@ -82,7 +83,10 @@ export function NoticeStep(p: Props) {
                 <tbody>
                   {policy.categories.map((l) => (
                     <tr key={`${l.category}|${(l.scope ?? []).join(',')}`} className={l.category === active ? 'is-active' : ''} onMouseEnter={() => setActive(l.category)} onFocus={() => setActive(l.category)}>
-                      <th scope="row">{labelOf(l.category)}<br /><code>{l.category}</code></th>
+                      <th scope="row">{labelOf(l.category)}<br /><code>{l.category}</code>
+                        {(l.source === 'model' || l.source === 'ai') && <><br /><small className="chip" data-testid="from-model">{C.fromModel}</small></>}
+                        {l.source === 'model-suggestion' && <><br /><small className="chip" data-testid="from-model">{C.fromModelSuggestion}</small></>}
+                      </th>
                       <td>
                         <select aria-label={`${C.colStatus}: ${labelOf(l.category)}`} value={l.status} onChange={(e) => edit(policy.categories.map((x) => (x === l ? { ...x, status: e.target.value as Status } : x)))}>
                           {(['disclosed', 'vague', 'conflicting', 'not_collected'] as Status[]).map((s) => <option key={s} value={s}>{C.statusLabel(s)}</option>)}
@@ -94,6 +98,21 @@ export function NoticeStep(p: Props) {
                   ))}
                 </tbody>
               </table>
+            </div>
+          )}
+          {p.suggestions.filter((x) => !have.has(x.category)).length > 0 && (
+            <div className="suggestions" data-testid="ai-suggestions">
+              <h4>{C.suggestionsHeading}</h4>
+              <p className="hint">{C.suggestionsHelp}</p>
+              <ul>
+                {p.suggestions.filter((x) => !have.has(x.category)).map((x) => (
+                  <li key={x.category}>
+                    <strong>{labelOf(x.category)}</strong> <code>{x.category}</code><br />
+                    <span className="quote">{x.quote}</span><br />
+                    <button onClick={() => p.onAcceptSuggestion(x)}>{C.acceptSuggestion}</button>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
           <div className="row">
@@ -130,7 +149,7 @@ export function NoticeStep(p: Props) {
         </div>
       )}
 
-      <AiPanel ai={p.ai} setAi={p.setAi} notice={p.notice} busy={p.aiBusy} message={p.aiMessage} onRun={p.onAi} />
+      <AiPanel ai={p.ai} setAi={p.setAi} notice={p.notice} busy={p.aiBusy} message={p.aiMessage} rejected={p.aiRejected} onRun={p.onAi} />
     </section>
   );
 }

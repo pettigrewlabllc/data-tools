@@ -52,11 +52,12 @@ export const C = {
 
   // ai
   aiHeading: 'Draft the policy with a model (optional)',
-  aiHelp: 'Off until you turn it on. The model only sees the notice text, never your data. Every line it sends back gets checked: the category has to exist and the quote has to be in your notice, or the line is dropped. You still confirm each one.',
+  aiHelp: "Off until you turn it on. The model only sees the notice text, never your data. It can only fill gaps: the draft above comes first, and the model adds lines only for categories the draft missed. Each line needs a quote that's in your notice word for word and names the category, or it's dropped. It never marks anything as not collected on its own. You still confirm every line.",
+  aiLocal: 'Local model (Ollama or another OpenAI-compatible server)',
+  aiModelHint: 'Type the name of a model you have pulled, like qwen3:30b. Run "ollama list" to see them.',
   aiEnable: 'Let me draft with a model',
   aiProvider: 'Provider',
   aiAnthropic: 'Anthropic (your API key)',
-  aiOpenAi: 'OpenAI-compatible (Ollama, OpenAI, local servers)',
   aiEndpoint: 'Endpoint',
   aiModel: 'Model',
   aiKey: 'API key',
@@ -68,6 +69,13 @@ export const C = {
   aiRunning: 'Waiting for the model...',
   aiNoNotice: 'Paste a notice first.',
   aiFailed: (m: string) => `The model request failed: ${m}`,
+  aiResult: (added: number, suggested: number, dropped: number) => `The model added ${added} ${added === 1 ? 'line' : 'lines'}, suggested ${suggested}, and had ${dropped} dropped.`,
+  aiDroppedSummary: (n: number) => `${n} ${n === 1 ? 'line was' : 'lines were'} dropped. Why`,
+  fromModel: 'From the model',
+  fromModelSuggestion: 'Model suggestion you accepted',
+  suggestionsHeading: 'The model thinks these are not collected',
+  suggestionsHelp: "The draft's own reading of the sentence agrees, but a \"not collected\" line changes findings, so none of these go in until you add them. Read the sentence first.",
+  acceptSuggestion: 'Add as not collected',
 
   // step 2
   step2: '2. Your data',
