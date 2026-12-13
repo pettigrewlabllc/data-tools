@@ -1,0 +1,62 @@
+{
+  "proposer-replay-rules-only": {
+    "model": 0,
+    "added": 0,
+    "suggestions": 0,
+    "suggestionsRight": 0,
+    "duplicates": 0,
+    "rejected": {
+      "unknown_category": 0,
+      "unknown_status": 0,
+      "quote_not_in_notice": 0,
+      "quote_lacks_category_words": 0,
+      "rules_already_cover": 0,
+      "negation_not_confirmed_by_rules": 0
+    },
+    "rawNeg": 0,
+    "rawNegInvented": 0,
+    "inventedRemoved": 0,
+    "inventedSuggested": 0,
+    "realNegSuggested": 0
+  },
+  "proposer-replay-qwen-r1": {
+    "model": 287,
+    "added": 19,
+    "suggestions": 0,
+    "suggestionsRight": 0,
+    "duplicates": 7,
+    "rejected": {
+      "unknown_category": 0,
+      "unknown_status": 0,
+      "quote_not_in_notice": 0,
+      "quote_lacks_category_words": 76,
+      "rules_already_cover": 185,
+      "negation_not_confirmed_by_rules": 0
+    },
+    "rawNeg": 60,
+    "rawNegInvented": 48,
+    "inventedRemoved": 48,
+    "inventedSuggested": 0,
+    "realNegSuggested": 0
+  },
+  "proposer-replay-qwen-r2": {
+    "model": 360,
+    "added": 15,
+    "suggestions": 0,
+    "suggestionsRight": 0,
+    "duplicates": 6,
+    "rejected": {
+      "unknown_category": 0,
+      "unknown_status": 0,
+      "quote_not_in_notice": 0,
+      "quote_lacks_category_words": 117,
+      "rules_already_cover": 221,
+      "negation_not_confirmed_by_rules": 1
+    },
+    "rawNeg": 117,
+    "rawNegInvented": 105,
+    "inventedRemoved": 105,
+    "inventedSuggested": 0,
+    "realNegSuggested": 0
+  }
+}

@@ -1,0 +1,15 @@
+Stridewell Privacy Notice
+
+What we collect
+
+Account information. When you sign up we ask for your first name, an email address and a password. You can add a profile photo, your height, weight and year of birth so we can estimate calories; these are optional.
+
+Activity and wellness data. With your permission, Stridewell reads workouts, heart rate and step counts from your phone or wearable. This is health-related information and we treat it as sensitive.
+
+Location. We do not collect your precise location unless you turn on route recording, in which case we collect GPS coordinates for the duration of the workout. If route recording is off, we only infer a general location (city or region) from your IP address so we can show local weather.
+
+Device and usage. We automatically receive certain technical data: IP address, device model, operating system version, advertising identifier (IDFA or AAID), crash logs and how you use the app.
+
+What we don't do. We don't sell your data. We will never collect your contacts or the content of your messages. We do not collect email addresses from people you invite; we only pass the invitation along.
+
+Geolocation data, where collected, is retained for 24 months.

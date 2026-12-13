@@ -1,0 +1,48 @@
+user	personal information
+user.name	name
+user.contact	contact details
+user.contact.email	email address
+user.contact.phone_number	phone number
+user.contact.address	address
+user.contact.address.street	street address
+user.contact.address.city	city
+user.contact.address.state	state or province
+user.contact.address.postal_code	ZIP or postal code
+user.contact.address.country	country
+user.contact.url	profile or website link
+user.location	location
+user.location.precise	precise location
+user.location.imprecise	approximate location
+user.device	device information
+user.device.ip_address	IP address
+user.device.device_id	device identifier
+user.device.cookie_id	cookie or tracking identifier
+user.unique_id	user or account ID
+user.vehicle_id	vehicle identifier
+user.credentials	login credentials
+user.government_id	government ID
+user.government_id.national_identification_number	national ID or social security number
+user.government_id.drivers_license_number	driver's license number
+user.government_id.passport_number	passport number
+user.financial	payment card details
+user.financial.bank_account	bank account
+user.demographic	demographic details
+user.demographic.date_of_birth	date of birth
+user.demographic.age_range	age or age range
+user.demographic.gender	gender
+user.demographic.race_ethnicity	race or ethnicity
+user.sexual_orientation	sexual orientation
+user.religious_belief	religious belief
+user.political_opinion	political opinion
+user.union_membership	trade union membership
+user.health_and_medical	health information
+user.health_and_medical.record_number	medical record number
+user.health_and_medical.insurance_id	health insurance ID
+user.biometric	biometric data
+user.genetic	genetic data
+user.image	photo or image of a person
+user.childrens	children's data
+user.workplace	work or employment details
+user.behavior	activity and browsing history
+user.content	content you create
+user.content.message	message content

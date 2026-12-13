@@ -1,0 +1,12 @@
+node_modules
+dist
+.DS_Store
+*.log
+fixtures/join-receipt/heldout-*/
+
+test-results/
+playwright-report/
+.vercel
+.env*
+.jev/
+.vercel-stage/

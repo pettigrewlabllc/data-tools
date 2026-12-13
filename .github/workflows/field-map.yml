@@ -1,0 +1,36 @@
+name: field-map
+# Runs on every PR, not only Field Map's: main requires a check named "ci", and a docs-only PR
+# would otherwise never get one and could never merge.
+on:
+  push:
+    branches: [main]
+  pull_request:
+defaults:
+  run:
+    working-directory: packages/field-map
+jobs:
+  field-map:
+    # Branch protection on main requires a check named "ci" (lab-ops scripts/apply-branch-protection.sh).
+    # Until Join Receipt's ci workflow is on main, this job is the one that answers to that name.
+    name: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: packages/field-map/package-lock.json }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pandas
+      - run: npm ci
+      - run: npm run typecheck
+      - run: FM_PYTHON=$(which python) npm test
+      - run: npm run accuracy
+      - run: git diff --exit-code fixtures/accuracy.json
+      - run: npm run accuracy -- --unseen
+      - run: git diff --exit-code fixtures/accuracy-unseen.json
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit firefox
+      - run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: field-map-playwright-report, path: packages/field-map/playwright-report, retention-days: 7 }
