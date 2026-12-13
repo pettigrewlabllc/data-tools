@@ -3,7 +3,10 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "packages/*"
+    "packages/core",
+    "packages/core-node",
+    "packages/join-receipt",
+    "packages/privacydiff"
   ],
   "scripts": {
     "test": "vitest run",
