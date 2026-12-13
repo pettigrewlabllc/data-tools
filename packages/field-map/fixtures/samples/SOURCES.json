@@ -90,5 +90,37 @@
     "licence": "PokeAPI (BSD-3 code, data fair use)",
     "note": "Unseen set; moves, game indices, cries and sprite versions dropped to keep the file small",
     "downloaded": "2026-12-13"
+  },
+  {
+    "file": "trial3-launches.json",
+    "url": "https://ll.thespacedevs.com/2.2.0/launch/previous/?limit=15&mode=normal",
+    "licence": "The Space Devs: \"The whole database is open to everyone, for free\"; free tier is rate-limited (15 requests/hour). No formal data licence found; treat terms as unclear.",
+    "note": "Envelope results (count/next/previous). Nested status, rocket.configuration, mission.orbit, pad.location; mission.agencies[] array of objects (empty in 9 of 15); program[] with nested agencies[] as a decoy; net vs window_start/window_end/last_updated look-alike timestamps; lat/long as strings.",
+    "downloaded": "2026-12-13",
+    "bytes": 97036
+  },
+  {
+    "file": "trial3-chicago-food.json",
+    "url": "https://data.cityofchicago.org/resource/4ijn-s7e5.json?$limit=25&$order=inspection_date DESC",
+    "licence": "City of Chicago Data Portal: dataset licence field reads \"See Terms of Use\" (City of Chicago data portal terms); attribution City of Chicago.",
+    "note": "Root array, Socrata. Every number is a string (ids, lat/long, zip); dba_name vs aka_name look-alikes; floating timestamps without zone; location object duplicating latitude/longitude; violations absent in 9 of 25. Businesses only, no individuals.",
+    "downloaded": "2026-12-13",
+    "bytes": 38234
+  },
+  {
+    "file": "trial3-cleveland-art.json",
+    "url": "https://openaccess-api.clevelandart.org/api/artworks/?limit=20&has_image=1&type=Painting&fields=id,accession_number,share_license_status,title,creation_date,creation_date_earliest,creation_date_latest,artists_tags,culture,technique,department,collection,type,measurements,dimensions,url,images,creators,creditline,accession_date,updated_at,current_location,is_highlight,on_loan,former_accession_numbers,sortable_date,legal_status,description,did_you_know",
+    "licence": "CC0 (Cleveland Museum of Art Open Access data; share_license_status CC0 on every record)",
+    "note": "Envelope data (plus info). Trimmed with the fields= query param (citations, exhibitions, provenance, alternate images left out) to stay under 300 KB. int id vs string accession_number; creators[] array of objects with years as strings; culture[] and artists_tags[] arrays of strings; images.web/print/full urls.",
+    "downloaded": "2026-12-13",
+    "bytes": 108134
+  },
+  {
+    "file": "trial3-f1-schedule.json",
+    "url": "https://api.jolpi.ca/ergast/f1/2024.json",
+    "licence": "Jolpica-F1: code Apache-2.0; no separate data licence stated (data descends from Ergast). Unclear.",
+    "note": "2024 calendar, 24 races, list three levels deep at MRData.RaceTable.Races. All numbers as strings; date and time split into separate fields; FirstPractice/Qualifying/Sprint/SprintQualifying date look-alikes; Sprint blocks on 6 of 24.",
+    "downloaded": "2026-12-13",
+    "bytes": 35213
   }
 ]

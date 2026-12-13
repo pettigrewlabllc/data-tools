@@ -1,0 +1,1911 @@
+{
+    "info": {
+        "total": 3964,
+        "parameters": {
+            "skip": 0,
+            "limit": 20,
+            "type": "Painting",
+            "has_image": "1",
+            "select": "accession_number,accession_number_sortable,cover_accession_number,department,gallery,classification_type,collection,department",
+            "classification_type": "Painting"
+        }
+    },
+    "data": [
+        {
+            "id": 94979,
+            "accession_number": "1915.534",
+            "share_license_status": "CC0",
+            "current_location": "204 Colonial American",
+            "title": "Nathaniel Hurd",
+            "creation_date": "c. 1765",
+            "creation_date_earliest": 1760,
+            "creation_date_latest": 1770,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "United States"
+            ],
+            "technique": "oil on canvas",
+            "department": "American Painting and Sculpture",
+            "collection": "American - Painting",
+            "type": "Painting",
+            "measurements": "Framed: 90.5 x 78 x 6.5 cm (35 5/8 x 30 11/16 x 2 9/16 in.); Unframed: 76.2 x 64.8 cm (30 x 25 1/2 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 0.905,
+                    "height_inch": 35,
+                    "height_inch_fraction": 0.625,
+                    "width": 0.78,
+                    "width_inch": 30,
+                    "width_inch_fraction": 0.6875,
+                    "depth": 0.065,
+                    "depth_inch": 2,
+                    "depth_inch_fraction": 0.5625
+                },
+                "unframed": {
+                    "height": 0.762,
+                    "height_inch": 30,
+                    "height_inch_fraction": 0.0,
+                    "width": 0.648,
+                    "width_inch": 25,
+                    "width_inch_fraction": 0.5
+                }
+            },
+            "former_accession_numbers": [
+                "350.1915"
+            ],
+            "did_you_know": "The artist Copley\u2019s in-laws were consignees for the cargo dumped during the Boston Tea Party.",
+            "description": "Hurd was a prominent silversmith and engraver in Boston, and the warm gaze and unforced smile in his portrait by Copley suggest the friendship between the two artists. Hurd's open-collared shirt, as well as the rakishly tilted turban that covers his shaved head in place of a ceremonial powdered wig, create an air of informality that is unusual for a portrait of this time.",
+            "url": "https://clevelandart.org/art/1915.534",
+            "images": {
+                "annotation": "",
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1915.534/1915.534_web.jpg",
+                    "width": "748",
+                    "height": "893",
+                    "filesize": "402404",
+                    "filename": "1915.534_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1915.534/1915.534_print.jpg",
+                    "width": "2849",
+                    "height": "3400",
+                    "filesize": "5904910",
+                    "filename": "1915.534_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1915.534/1915.534_full.tif",
+                    "width": "4609",
+                    "height": "5500",
+                    "filesize": "76080612",
+                    "filename": "1915.534_full.tif"
+                }
+            },
+            "creditline": "Gift of the John Huntington Art and Polytechnic Trust",
+            "creators": [
+                {
+                    "id": 2409,
+                    "description": "John Singleton Copley (American, born the thirteen colonies, 1738\u20131815)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": null,
+                    "name_in_original_language": null,
+                    "birth_year": "1738",
+                    "death_year": "1815",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1916-01-10T00:00:00",
+            "sortable_date": 1760,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": false,
+            "updated_at": "2026-12-08 16:47:52.554000"
+        },
+        {
+            "id": 102578,
+            "accession_number": "1921.1239",
+            "share_license_status": "CC0",
+            "current_location": "208 American Gilded Age and Realism",
+            "title": "Portrait of Dora Wheeler",
+            "creation_date": "1882\u201383",
+            "creation_date_earliest": 1882,
+            "creation_date_latest": 1883,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "United States"
+            ],
+            "technique": "oil on canvas",
+            "department": "American Painting and Sculpture",
+            "collection": "American - Painting",
+            "type": "Painting",
+            "measurements": "Framed: 180.6 x 188.6 x 11 cm (71 1/8 x 74 1/4 x 4 5/16 in.); Unframed: 159.8 x 166.4 cm (62 15/16 x 65 1/2 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 1.806,
+                    "height_inch": 71,
+                    "height_inch_fraction": 0.125,
+                    "width": 1.886,
+                    "width_inch": 74,
+                    "width_inch_fraction": 0.25,
+                    "depth": 0.11,
+                    "depth_inch": 4,
+                    "depth_inch_fraction": 0.3125
+                },
+                "unframed": {
+                    "height": 1.598,
+                    "height_inch": 62,
+                    "height_inch_fraction": 0.9375,
+                    "width": 1.664,
+                    "width_inch": 65,
+                    "width_inch_fraction": 0.5
+                }
+            },
+            "former_accession_numbers": [],
+            "did_you_know": "Chase and Wheeler worked together to raise money for constructing the Statue of Liberty's pedestal.",
+            "description": "Dora Wheeler became Chase's first student when he returned from overseas study in Munich and set up a teaching studio in New York. At the time, few American artists accepted women as private pupils. After her course of study, Wheeler joined her mother in launching a successful decorating firm, one of the first businesses in the country to be operated entirely by women. For the firm, she designed luxurious textiles, and the embroidered silk tapestry that fills the background in her portrait references her occupational interest. Chase's portrait was awarded a gold medal at an international exhibition of contemporary art in Munich in 1883, and later that year was also shown in Paris. At some later point, the painting was acquired by the sitter, who subsequently donated it to the museum.",
+            "url": "https://clevelandart.org/art/1921.1239",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1921.1239/1921.1239_web.jpg",
+                    "width": "939",
+                    "height": "893",
+                    "filesize": "175673",
+                    "filename": "1921.1239_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1921.1239/1921.1239_print.jpg",
+                    "width": "3400",
+                    "height": "3254",
+                    "filesize": "8163185",
+                    "filename": "1921.1239_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1921.1239/1921.1239_full.tif",
+                    "width": "5000",
+                    "height": "4786",
+                    "filesize": "71824808",
+                    "filename": "1921.1239_full.tif"
+                }
+            },
+            "creditline": "Gift of Mrs. Boudinot Keith in memory of  Mr. and Mrs. J. H. Wade",
+            "creators": [
+                {
+                    "id": 3071,
+                    "description": "William Merritt Chase (American, 1849\u20131916)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": null,
+                    "name_in_original_language": null,
+                    "birth_year": "1849",
+                    "death_year": "1916",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1921-11-17T00:00:00",
+            "sortable_date": 1882,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": true,
+            "updated_at": "2026-10-20 11:25:16.372000"
+        },
+        {
+            "id": 92937,
+            "accession_number": "1922.1133",
+            "share_license_status": "CC0",
+            "current_location": "208 American Gilded Age and Realism",
+            "title": "Stag at Sharkey's",
+            "creation_date": "1909",
+            "creation_date_earliest": 1909,
+            "creation_date_latest": 1909,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "United States"
+            ],
+            "technique": "oil on canvas",
+            "department": "American Painting and Sculpture",
+            "collection": "American - Painting",
+            "type": "Painting",
+            "measurements": "Framed: 110 x 140.5 x 8.5 cm (43 5/16 x 55 5/16 x 3 3/8 in.); Unframed: 92 x 122.6 cm (36 1/4 x 48 1/4 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 1.1,
+                    "height_inch": 43,
+                    "height_inch_fraction": 0.3125,
+                    "width": 1.405,
+                    "width_inch": 55,
+                    "width_inch_fraction": 0.3125,
+                    "depth": 0.085,
+                    "depth_inch": 3,
+                    "depth_inch_fraction": 0.375
+                },
+                "unframed": {
+                    "height": 0.92,
+                    "height_inch": 36,
+                    "height_inch_fraction": 0.25,
+                    "width": 1.226,
+                    "width_inch": 48,
+                    "width_inch_fraction": 0.25
+                }
+            },
+            "former_accession_numbers": [
+                "1059.1922",
+                "1133.1922"
+            ],
+            "did_you_know": "George Bellows was raised in Columbus, Ohio, and attended Ohio State University where he played baseball and basketball.",
+            "description": "Bellows was no stranger to Sharkey\u2019s Athletic Club, a raucous saloon with a backroom boxing ring, located near his studio. Founded by Tom \u201cSailor\u201d Sharkey, an ex-fighter who had also served in the US Navy, the club attracted men seeking to watch or participate in matches. Because public boxing was illegal in New York at the time, a private event had to be arranged in order for a bout to take place. Participation was usually limited to members of a particular club, but whenever an outsider competed, he was given temporary membership and known as a \u201cstag.\u201d Although boxing had its share of detractors who considered it uncouth at best or barbaric at worst, its proponents\u2014among them President Theodore Roosevelt\u2014regarded it a healthy manifestation of manliness. Around the time Bellows painted <em>Stag at Sharkey\u2019s, </em>boxing was moving from a predominantly working-class enterprise to one with greater genteel appeal. For some contemporaries, boxing was a powerful analogy for the notion that only the strongest and fittest would flourish in modern society.",
+            "url": "https://clevelandart.org/art/1922.1133",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1922.1133/1922.1133_web.jpg",
+                    "width": "1194",
+                    "height": "893",
+                    "filesize": "152341",
+                    "filename": "1922.1133_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1922.1133/1922.1133_print.jpg",
+                    "width": "3400",
+                    "height": "2542",
+                    "filesize": "1240178",
+                    "filename": "1922.1133_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1922.1133/1922.1133_full.tif",
+                    "width": "10552",
+                    "height": "7890",
+                    "filesize": "249794924",
+                    "filename": "1922.1133_full.tif"
+                }
+            },
+            "creditline": "Hinman B. Hurlbut Collection",
+            "creators": [
+                {
+                    "id": 3005,
+                    "description": "George Bellows (American, 1882\u20131925)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": "An accomplished athlete, George Bellows (1882\u20131925) was an especially appropriate artist to address the subject of sports. Born and raised in Columbus, Ohio, he played baseball and basketball as a youth, developing sufficient ability to letter in both at Ohio State University. According to some accounts, scouts for the Cincinnati Reds took notice of his shortstop talents. However, Bellows\u2019s first love, art, ultimately intervened, and after his junior year he relocated to New York to study painting. In a remarkably short period he became the leading artist of his generation, a reputation fueled through boxing subjects such as <em>Stag at Sharkey\u2019s.</em> In his later years he developed recreational passions for tennis and billiards, which he routinely played with friends. Bellows\u2019s life was cut short at the age of 42, due to complications after his appendix ruptured.",
+                    "name_in_original_language": null,
+                    "birth_year": "1882",
+                    "death_year": "1925",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1922-06-09T00:00:00",
+            "sortable_date": 1909,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": true,
+            "updated_at": "2026-10-20 11:25:15.110000"
+        },
+        {
+            "id": 151904,
+            "accession_number": "1927.1984",
+            "share_license_status": "CC0",
+            "current_location": "207 American Realism",
+            "title": "The Biglin Brothers Turning the Stake",
+            "creation_date": "1873",
+            "creation_date_earliest": 1873,
+            "creation_date_latest": 1873,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "United States"
+            ],
+            "technique": "oil on canvas",
+            "department": "American Painting and Sculpture",
+            "collection": "American - Painting",
+            "type": "Painting",
+            "measurements": "Framed: 117 x 167 x 6.5 cm (46 1/16 x 65 3/4 x 2 9/16 in.); Unframed: 101.3 x 151.4 cm (39 7/8 x 59 5/8 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 1.17,
+                    "height_inch": 46,
+                    "height_inch_fraction": 0.0625,
+                    "width": 1.67,
+                    "width_inch": 65,
+                    "width_inch_fraction": 0.75,
+                    "depth": 0.065,
+                    "depth_inch": 2,
+                    "depth_inch_fraction": 0.5625
+                },
+                "unframed": {
+                    "height": 1.013,
+                    "height_inch": 39,
+                    "height_inch_fraction": 0.875,
+                    "width": 1.514,
+                    "width_inch": 59,
+                    "width_inch_fraction": 0.625
+                }
+            },
+            "former_accession_numbers": [
+                "1955.27",
+                "1984.1927"
+            ],
+            "did_you_know": "Rowing was among the most popular spectator sports in the U.S. during the 1870s.",
+            "description": "Eakins's painting celebrates athletic teamwork while commemorating an actual event, a famous rowing race that took place on the Schuylkill River in Philadelphia during May 1872. Throngs of spectators line the riverbank and watch as Barney and John Biglin negotiate the tricky turn around a stake marking the halfway point in the contest. Their competitors, seen in the middle distance at the right, lag behind. The Biglin brothers won the race, cementing their status as the most celebrated oarsmen of the era. Trained in the United States and France, Eakins spent almost his entire artistic career in his hometown of Philadelphia. He is renowned for the unsentimental realism in his paintings, whose compositions he developed through painstakingly prepared figure and perspective drawings.",
+            "url": "https://clevelandart.org/art/1927.1984",
+            "images": {
+                "annotation": "",
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1927.1984/1927.1984_web.jpg",
+                    "width": "1263",
+                    "height": "835",
+                    "filesize": "780656",
+                    "filename": "1927.1984_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1927.1984/1927.1984_print.jpg",
+                    "width": "3400",
+                    "height": "2247",
+                    "filesize": "5271592",
+                    "filename": "1927.1984_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1927.1984/1927.1984_full.tif",
+                    "width": "7164",
+                    "height": "4735",
+                    "filesize": "101799424",
+                    "filename": "1927.1984_full.tif"
+                }
+            },
+            "creditline": "Hinman B. Hurlbut Collection",
+            "creators": [
+                {
+                    "id": 4037,
+                    "description": "Thomas Eakins (American, 1844\u20131916)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": null,
+                    "name_in_original_language": null,
+                    "birth_year": "1844",
+                    "death_year": "1916",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1927-12-20T00:00:00",
+            "sortable_date": 1873,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": true,
+            "updated_at": "2026-12-10 06:44:13.328000"
+        },
+        {
+            "id": 110180,
+            "accession_number": "1928.8",
+            "share_license_status": "CC0",
+            "current_location": "207 American Realism",
+            "title": "The Race Track (Death on a Pale Horse)",
+            "creation_date": "c. 1896\u20131908",
+            "creation_date_earliest": 1896,
+            "creation_date_latest": 1908,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "United States"
+            ],
+            "technique": "oil on canvas",
+            "department": "American Painting and Sculpture",
+            "collection": "American - Painting",
+            "type": "Painting",
+            "measurements": "Framed: 84.5 x 102 x 6.5 cm (33 1/4 x 40 3/16 x 2 9/16 in.); Unframed: 70.5 x 90 cm (27 3/4 x 35 7/16 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 0.845,
+                    "height_inch": 33,
+                    "height_inch_fraction": 0.25,
+                    "width": 1.02,
+                    "width_inch": 40,
+                    "width_inch_fraction": 0.1875,
+                    "depth": 0.065,
+                    "depth_inch": 2,
+                    "depth_inch_fraction": 0.5625
+                },
+                "unframed": {
+                    "height": 0.705,
+                    "height_inch": 27,
+                    "height_inch_fraction": 0.75,
+                    "width": 0.9,
+                    "width_inch": 35,
+                    "width_inch_fraction": 0.4375
+                }
+            },
+            "former_accession_numbers": [
+                "1931.27"
+            ],
+            "did_you_know": "Counterclockwise horse racing in the United States was not standardized until the 1920s.",
+            "description": "Ryder\u2019s subject was inspired by a horse race that took place in New York during 1888. One of the artist\u2019s friends wagered $500 on the race and then died by suicide after the horse lost. Medieval symbolism infuses the composition: death appears as a skeleton on horseback holding a scythe with which it cuts down the living, while a snake\u2014a sign of temptation and evil\u2014slithers in the foreground. An intense man, Ryder worked on the painting for several years and was deeply reluctant to part with it.",
+            "url": "https://clevelandart.org/art/1928.8",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1928.8/1928.8_web.jpg",
+                    "width": "900",
+                    "height": "711",
+                    "filesize": "190928",
+                    "filename": "1928.8_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1928.8/1928.8_print.jpg",
+                    "width": "3400",
+                    "height": "2685",
+                    "filesize": "3014421",
+                    "filename": "1928.8_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1928.8/1928.8_full.tif",
+                    "width": "14577",
+                    "height": "11511",
+                    "filesize": "503415724",
+                    "filename": "1928.8_full.tif"
+                }
+            },
+            "creditline": "Purchase from the J. H. Wade Fund",
+            "creators": [
+                {
+                    "id": 3267,
+                    "description": "Albert Pinkham Ryder (American, 1847\u20131917)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": null,
+                    "name_in_original_language": null,
+                    "birth_year": "1847",
+                    "death_year": "1917",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1928-01-06T00:00:00",
+            "sortable_date": 1896,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": true,
+            "updated_at": "2026-10-16 18:36:03.057000"
+        },
+        {
+            "id": 141639,
+            "accession_number": "1965.233",
+            "share_license_status": "CC0",
+            "current_location": "206 American Landscape",
+            "title": "Twilight in the Wilderness",
+            "creation_date": "1860",
+            "creation_date_earliest": 1860,
+            "creation_date_latest": 1860,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "United States"
+            ],
+            "technique": "oil on canvas",
+            "department": "American Painting and Sculpture",
+            "collection": "American - Painting",
+            "type": "Painting",
+            "measurements": "Unframed: 101.6 x 162.6 cm (40 x 64 in.); Framed: 124 x 185 x 13 cm (48 13/16 x 72 13/16 x 5 1/8 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 1.24,
+                    "height_inch": 48,
+                    "height_inch_fraction": 0.8125,
+                    "width": 1.85,
+                    "width_inch": 72,
+                    "width_inch_fraction": 0.8125,
+                    "depth": 0.13,
+                    "depth_inch": 5,
+                    "depth_inch_fraction": 0.125
+                },
+                "unframed": {
+                    "height": 1.016,
+                    "height_inch": 40,
+                    "height_inch_fraction": 0.0,
+                    "width": 1.626,
+                    "width_inch": 64,
+                    "width_inch_fraction": 0.0
+                }
+            },
+            "former_accession_numbers": [],
+            "did_you_know": "An image of this painting has a cameo in the Harrison Ford film <em>Clear and Present Danger</em>.",
+            "description": "In his New York studio, Church painted this spectacular view of a blazing sunset over wilderness near Mount Katahdin in Maine, which he had sketched during a visit nearly two years earlier. Although Church often extolled the grandeur of American landscape in his work, this painting appears to have additional overtones. Created on the eve of the Civil War, the painting's subject can be interpreted as symbolically evoking the coming conflagration. Church's considerable technical skills and clever showmanship contributed to his fame as the premier artist of his generation. Rather than debut this painting in an annual exhibition with works by other artists as was the custom, Church instead exhibited it by itself at a prestigious art gallery. Coaxed by advance publicity and highly favorable press reviews, several hundred spectators flocked to admire it during its seven-week run.",
+            "url": "https://clevelandart.org/art/1965.233",
+            "images": {
+                "annotation": "",
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1965.233/1965.233_web.jpg",
+                    "width": "900",
+                    "height": "562",
+                    "filesize": "254485",
+                    "filename": "1965.233_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1965.233/1965.233_print.jpg",
+                    "width": "3400",
+                    "height": "2123",
+                    "filesize": "1604230",
+                    "filename": "1965.233_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1965.233/1965.233_full.tif",
+                    "width": "7673",
+                    "height": "4791",
+                    "filesize": "110309980",
+                    "filename": "1965.233_full.tif"
+                }
+            },
+            "creditline": "Mr. and Mrs. William H. Marlatt Fund",
+            "creators": [
+                {
+                    "id": 2697,
+                    "description": "Frederic Edwin Church (American, 1826\u20131900)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": null,
+                    "name_in_original_language": null,
+                    "birth_year": "1826",
+                    "death_year": "1900",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1965-09-11T00:00:00",
+            "sortable_date": 1860,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": true,
+            "updated_at": "2026-12-10 06:43:58.942000"
+        },
+        {
+            "id": 149112,
+            "accession_number": "1977.43",
+            "share_license_status": "CC0",
+            "current_location": "226A American Modern",
+            "title": "Church Street El",
+            "creation_date": "1920",
+            "creation_date_earliest": 1920,
+            "creation_date_latest": 1920,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "United States"
+            ],
+            "technique": "oil on canvas",
+            "department": "American Painting and Sculpture",
+            "collection": "American - Painting",
+            "type": "Painting",
+            "measurements": "Framed: 60 x 67.5 x 6 cm (23 5/8 x 26 9/16 x 2 3/8 in.); Unframed: 41 x 48.5 cm (16 1/8 x 19 1/8 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 0.6,
+                    "height_inch": 23,
+                    "height_inch_fraction": 0.625,
+                    "width": 0.675,
+                    "width_inch": 26,
+                    "width_inch_fraction": 0.5625,
+                    "depth": 0.06,
+                    "depth_inch": 2,
+                    "depth_inch_fraction": 0.375
+                },
+                "unframed": {
+                    "height": 0.41,
+                    "height_inch": 16,
+                    "height_inch_fraction": 0.125,
+                    "width": 0.485,
+                    "width_inch": 19,
+                    "width_inch_fraction": 0.125
+                }
+            },
+            "former_accession_numbers": [],
+            "did_you_know": "Sheeler and his good friend, the poet William Carlos Williams, patronized speakeasies together during Prohibition.",
+            "description": "Capturing the soaring heights of New York City, this painting is a dramatic bird's-eye view of Broadway and Wall Street, showing a conglomeration of buildings at left and center, and the Church Street elevated train at right. Sheeler based his composition on an image from the short movie <em>Manhatta</em> (1920-21), which he made with the photographer Paul Strand. One of the first avant-garde American films, <em>Manhatta</em> celebrates the dynamic metropolis through a series of carefully composed shots of Lower Manhattan. As typical with Sheeler's work, the artist simplified forms and eliminated textures in <em>Church Street El</em> to concentrate on rhythmic interplay of shapes and color, and patterns of light and shadow.",
+            "url": "https://clevelandart.org/art/1977.43",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1977.43/1977.43_web.jpg",
+                    "width": "1069",
+                    "height": "893",
+                    "filesize": "602527",
+                    "filename": "1977.43_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1977.43/1977.43_print.jpg",
+                    "width": "3400",
+                    "height": "2841",
+                    "filesize": "5386734",
+                    "filename": "1977.43_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1977.43/1977.43_full.tif",
+                    "width": "4446",
+                    "height": "3715",
+                    "filesize": "49578716",
+                    "filename": "1977.43_full.tif"
+                }
+            },
+            "creditline": "Mr. and Mrs. William H. Marlatt Fund",
+            "creators": [
+                {
+                    "id": 889,
+                    "description": "Charles Sheeler (American, 1883\u20131965)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": "Charles Sheeler American, 1883-1965\r\n\r\nPhiladelphia-born Charles Sheeler was a well-known precisionist painter and photographer. After studying at the School of Industrial Art in Philadelphia (1900-3), he spent the next three years as a student of painter William Merritt Chase at the Pennsylvania Academy of Fine Arts. Around 1910 he took up photography as a way to support himself.\r\n\tSheeler began as an architectural photographer, documenting buildings for Philadelphia architects, but was soon taking pictures of paintings and other works of art. He continued to paint (in 1913 a group of his works were exhibited in the famous Armory Show in New York) and to photograph, often using his photographs as the basis for paintings. In 1917 his photographs were included in a three-person show along with Paul Strand and Morton Schamberg at Marius de Zayas's Modern Gallery in New York.\r\n\tTwo years later Sheeler moved to New York and in 1920 collaborated with Paul Strand on the avant-garde film Manhatta (originally titled New York the Magnificent). In 1923 he began working as a staff photographer for Cond\u00e9 Nast publications. Four years later he received his most important commercial commission when Ford Motor Company hired him to photograph its River Rouge plant. A powerful series of images celebrating American industry resulted and were widely published. They also served as an inspiration for a number of his paintings.\r\n\tIn 1939 a small group of Sheeler's photographs were included in a retrospective of his work organized by the Museum of Modern Art, New York. Over the next decade he worked as staff photographer for the Metropolitan Museum of Art and focused primarily on painting in his own work, especially during the late 1940s and 1950s. In 1959, after suffering a stroke, Sheeler stopped painting and photographing; he died six years later from a second stroke. M.M.",
+                    "name_in_original_language": null,
+                    "birth_year": "1883",
+                    "death_year": "1965",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1977-05-10T00:00:00",
+            "sortable_date": 1920,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": true,
+            "updated_at": "2026-12-11 12:13:30.021000"
+        },
+        {
+            "id": 135299,
+            "accession_number": "1958.31",
+            "share_license_status": "CC0",
+            "current_location": "222 Impressionism & Post-Impressionism",
+            "title": "Adeline Ravoux",
+            "creation_date": "1890",
+            "creation_date_earliest": 1890,
+            "creation_date_latest": 1890,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "Netherlands"
+            ],
+            "technique": "oil on fabric",
+            "department": "Modern European Painting and Sculpture",
+            "collection": "Mod Euro - Painting 1800-1960",
+            "type": "Painting",
+            "measurements": "Framed: 72.5 x 73.5 x 8.5 cm (28 9/16 x 28 15/16 x 3 3/8 in.); Unframed: 50.2 x 50.5 cm (19 3/4 x 19 7/8 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 0.725,
+                    "height_inch": 28,
+                    "height_inch_fraction": 0.5625,
+                    "width": 0.735,
+                    "width_inch": 28,
+                    "width_inch_fraction": 0.9375,
+                    "depth": 0.085,
+                    "depth_inch": 3,
+                    "depth_inch_fraction": 0.375
+                },
+                "unframed": {
+                    "height": 0.502,
+                    "height_inch": 19,
+                    "height_inch_fraction": 0.75,
+                    "width": 0.505,
+                    "width_inch": 19,
+                    "width_inch_fraction": 0.875
+                }
+            },
+            "former_accession_numbers": [
+                "1642.43"
+            ],
+            "did_you_know": "Adeline Ravoux, at age 13, was not pleased with her portrait and did not think the image resembled her. Today, a photograph exists of Adeline in her late seventies and the resemblance is truly remarkable.",
+            "description": "In May 1890, Vincent van Gogh arrived in Auvers, a small town north of Paris, where he rented a room at the inn of Arthur Ravoux. This portrait, completed during the last months of the artist\u2019s life, depicts Ravoux\u2019s 13-year-old daughter, Adeline. Van Gogh wrote that rather than photographic resemblance, he wanted his portraits to convey the \u201cimpassioned aspects\u201d of contemporary life through the \u201cmodern taste for color.\u201d",
+            "url": "https://clevelandart.org/art/1958.31",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1958.31/1958.31_web.jpg",
+                    "width": "900",
+                    "height": "897",
+                    "filesize": "451143",
+                    "filename": "1958.31_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1958.31/1958.31_print.jpg",
+                    "width": "3400",
+                    "height": "3389",
+                    "filesize": "6008242",
+                    "filename": "1958.31_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1958.31/1958.31_full.tif",
+                    "width": "11512",
+                    "height": "11476",
+                    "filesize": "396370084",
+                    "filename": "1958.31_full.tif"
+                }
+            },
+            "creditline": "Bequest of Leonard C. Hanna Jr.",
+            "creators": [
+                {
+                    "id": 1779,
+                    "description": "Vincent van Gogh (Dutch, 1853\u20131890)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": "The son of a clergyman, Vincent van Gogh was sent to The Hague at the age of sixteen to become an apprentice at Goupil &amp; Co., an art dealer with whom his uncle was affiliated. In August 1872 van Gogh began his extensive correspondence with his younger brother Theo, who would join the Brussels branch of the firm the following year. Vincent was transferred to the London offices in 1873 and two years later to the Paris office, but he despised the art trade and was dismissed in 1876. He then taught briefly at a boarding school in Ramsgate and Isleworth, and, back in the Netherlands, worked in a bookshop in Dordrecht before moving to Amsterdam to study theology. In little more than a year he had left the university and entered missionary school, failing again. Still intent on entering the ministry, he moved to the Borinage in Belgium and became a lay evangelist to the miners. Van Gogh finally decided to become an artist in August 1880 and started copying works by Millet (q.v.), the painter of peasant life. With his brother's financial help, he briefly joined the Academy in Brussels. The following year he returned to The Hague, where he received some artistic training from his cousin by marriage, Anton Mauve (1838-1888). There van Gogh met Sien Hoornik, a pregnant prostitute with a five-year-old daughter, with whom he lived briefly. Unable to marry her because of his family's disapproval, he moved in November 1883 from The Hague to the province of Drenthe, a popular place for artists, where he painted and drew laborers and peasants. Feeling terribly lonely, he visited his parents in December 1884 in Nuenen, and it was there that he finally decided to become a painter of peasant life. Van Gogh completed The Potato Eaters (Van Gogh Museum, Amsterdam) in April 1885 and sent it to his brother in Paris. On 25 November he moved to Antwerp, where he reveled in the work of Rubens and first came to know Japanese prints. Van Gogh traveled to Paris in March 1886 and lived with Theo. Under the influence of the impressionists, and works by Monticelli (q.v.), his palette changed to more intense and vibrant colors. He began to associate with \u00c9mile Bernard (1868-1941), Henri de Toulouse-Lautrec (1864-1901), Degas (q.v.), Gauguin (q.v.), Pissarro (q.v.), and Seurat (q.v.) and started collecting some of their paintings as well as Japanese prints. He moved to Arles in February 1888. Apart from paintings, he also made some drawings because it was a cheaper medium. Theo encouraged him to submit to the Salon des Ind\u00e9pendants. In May Vincent rented a room in the Yellow House, even though he could hardly afford to do so, and continued to send his work to his brother. In June he became intrigued with the subject of the wheat harvest and painted The Sower (Kr\u00f6ller-M\u00fcller Museum, Otterlo). On 23 October 1888, Gauguin arrived in Arles, at a time when van Gogh was having trouble with his eyesight. Gauguin encouraged him to paint from memory, which resulted in Memory of the Garden in Etten (Hermitage, St. Petersburg). The artists, however, had many disagreements, and during a dramatic quarrel on 23 December van Gogh mutilated his ear. He was taken into a hospital in Arles, and Gauguin left for Paris. Van Gogh recovered rapidly and was dismissed on 7 January 1889. In February his neighbors objected to his presence in the Yellow House, and he had to return to the hospital. In April Theo married Johanna Gesina Bonger, who would eventually safeguard most of Vincent's oeuvre. Aware of his mental problems, at the end of April van Gogh checked himself into the asylum of Saint-Paul-de-Mausole in Saint-R\u00e9my, where he was treated by Dr. Peyron. His condition was stable, and he was allowed to work in a makeshift studio. He worked in the garden (Irises, J. Paul Getty Museum, Los Angeles) and painted the fields he could see from his window. Under supervision he painted in the countryside, rendering cypresses and olive trees. Starry Night (Museum of Modern Art, New York) also stems from this period. From July through September he suffered from a severe depression that prevented him from working. He resumed his work from October through December, painting well-known Proven\u00e7al works and adapting prints after Delacroix (q.v.), Millet, and Rembrandt (1606-1669). In January 1890 he exhibited five works with Les XX in Brussels, selling one of them. After a visit to Arles at the end of February, he became ill again but continued to work. He finally left the asylum, and visited Theo in Paris on his way to Auvers, where he arrived on 20 May. He became close friends with Dr. Gachet and rented a room at the inn of the Ravoux family. He painted the village, portraits, and the surrounding wheat fields. On 27 July 1890, during an episode of depression, van Gogh shot himself in the chest and died two days later.",
+                    "name_in_original_language": null,
+                    "birth_year": "1853",
+                    "death_year": "1890",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1958-11-29T00:00:00",
+            "sortable_date": 1890,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": false,
+            "updated_at": "2026-11-11 12:58:23.116000"
+        },
+        {
+            "id": 93014,
+            "accession_number": "1917.1335",
+            "share_license_status": "CC0",
+            "current_location": "206 American Landscape",
+            "title": "View of Schroon Mountain, Essex County, New York, After a Storm",
+            "creation_date": "1838",
+            "creation_date_earliest": 1838,
+            "creation_date_latest": 1838,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "United States"
+            ],
+            "technique": "oil on canvas",
+            "department": "American Painting and Sculpture",
+            "collection": "American - Painting",
+            "type": "Painting",
+            "measurements": "Framed: 132.5 x 193.5 x 13 cm (52 3/16 x 76 3/16 x 5 1/8 in.); Unframed: 99.8 x 160.6 cm (39 5/16 x 63 1/4 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 1.325,
+                    "height_inch": 52,
+                    "height_inch_fraction": 0.1875,
+                    "width": 1.935,
+                    "width_inch": 76,
+                    "width_inch_fraction": 0.1875,
+                    "depth": 0.13,
+                    "depth_inch": 5,
+                    "depth_inch_fraction": 0.125
+                },
+                "unframed": {
+                    "height": 0.998,
+                    "height_inch": 39,
+                    "height_inch_fraction": 0.3125,
+                    "width": 1.606,
+                    "width_inch": 63,
+                    "width_inch_fraction": 0.25
+                }
+            },
+            "former_accession_numbers": [
+                "1335.1917"
+            ],
+            "did_you_know": "Nicknamed \"Schroon Mountain\" by the artist, the peak's official name is Hoffman Mountain.",
+            "description": "Championing the American wilderness, Cole declared, \"We are still in Eden,\" in his <em>Essay on American Scenery, </em>published two years before he painted this view of the Adirondacks. The artist sketched the scene in early summer, but when he created the painting in his studio, he rendered it in a dramatic blaze of fall colors. Such a choice likely had nationalistic overtones; he once proclaimed that autumn was \"one season where the American forest surpasses all the world in gorgeousness.\" <br><br>Cole included two Indigenous men in the painting\u2019s right foreground foliage. At this time, the Adirondacks remained home to many Native Americans long after most had been forcibly removed from land east of the Mississippi River. While continuing to live, hunt, and fish in the area, these Algonquian and Iroquoian peoples were compelled to significantly adapt their existence amid increasing White settlement and its attendant lumber, mining, and tourist industries.",
+            "url": "https://clevelandart.org/art/1917.1335",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1917.1335/1917.1335_web.jpg",
+                    "width": "1263",
+                    "height": "775",
+                    "filesize": "716717",
+                    "filename": "1917.1335_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1917.1335/1917.1335_print.jpg",
+                    "width": "3400",
+                    "height": "2086",
+                    "filesize": "5582485",
+                    "filename": "1917.1335_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1917.1335/1917.1335_full.tif",
+                    "width": "6280",
+                    "height": "3853",
+                    "filesize": "72628688",
+                    "filename": "1917.1335_full.tif"
+                }
+            },
+            "creditline": "Hinman B. Hurlbut Collection",
+            "creators": [
+                {
+                    "id": 2659,
+                    "description": "Thomas Cole (American, born England,1801\u20131848)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": null,
+                    "name_in_original_language": null,
+                    "birth_year": "1801",
+                    "death_year": "1848",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1917-02-14T00:00:00",
+            "sortable_date": 1838,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": false,
+            "updated_at": "2026-10-20 11:25:15.140000"
+        },
+        {
+            "id": 135382,
+            "accession_number": "1958.39",
+            "share_license_status": "CC0",
+            "current_location": "222 Impressionism & Post-Impressionism",
+            "title": "The Red Kerchief",
+            "creation_date": "c. 1868\u201373",
+            "creation_date_earliest": 1868,
+            "creation_date_latest": 1873,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "France"
+            ],
+            "technique": "oil on fabric",
+            "department": "Modern European Painting and Sculpture",
+            "collection": "Mod Euro - Painting 1800-1960",
+            "type": "Painting",
+            "measurements": "Framed: 128.3 x 105.7 x 14.6 cm (50 1/2 x 41 5/8 x 5 3/4 in.); Unframed: 99 x 79.8 cm (39 x 31 7/16 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 1.283,
+                    "height_inch": 50,
+                    "height_inch_fraction": 0.5,
+                    "width": 1.057,
+                    "width_inch": 41,
+                    "width_inch_fraction": 0.625,
+                    "depth": 0.146,
+                    "depth_inch": 5,
+                    "depth_inch_fraction": 0.75
+                },
+                "unframed": {
+                    "height": 0.99,
+                    "height_inch": 39,
+                    "height_inch_fraction": 0.0,
+                    "width": 0.798,
+                    "width_inch": 31,
+                    "width_inch_fraction": 0.4375
+                }
+            },
+            "former_accession_numbers": [],
+            "did_you_know": "Madame Monet\u2019s red cape draws the viewer\u2019s attention beyond the glass of the French doors capturing her glance, a brief moment frozen in time. This painting was very special to Monet and he kept it with him for his entire life.",
+            "description": "This painting depicts Monet's first wife, Camille, outside on a snowy day passing by the French doors of their home at Argenteuil. Her face is rendered in a radically bold Impressionist technique of mere daubs of paint quickly applied, just as the snow and trees are defined by broad, broken strokes of pure white and green.",
+            "url": "https://clevelandart.org/art/1958.39",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1958.39/1958.39_web.jpg",
+                    "width": "723",
+                    "height": "900",
+                    "filesize": "242663",
+                    "filename": "1958.39_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1958.39/1958.39_print.jpg",
+                    "width": "2732",
+                    "height": "3400",
+                    "filesize": "3767988",
+                    "filename": "1958.39_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1958.39/1958.39_full.tif",
+                    "width": "11652",
+                    "height": "14500",
+                    "filesize": "506893484",
+                    "filename": "1958.39_full.tif"
+                }
+            },
+            "creditline": "Bequest of Leonard C. Hanna Jr.",
+            "creators": [
+                {
+                    "id": 1844,
+                    "description": "Claude Monet (French, 1840\u20131926)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": "Claude Monet spent his youth in Le Havre in Normandy, where his father worked as a wholesale grocer. By the age of sixteen, he had exhibited some of his caricatures in an art supply store, leading to his acquaintance with Boudin (q.v.). It was Boudin who first encouraged him to paint out of doors. In 1859 Monet traveled to Paris, where he saw Boudin's salon debut and met Constant Troyon (1810-1865). A year later he joined the Acad\u00e9mie Suisse, where he was introduced to Pissarro (q.v.), but his studies were interrupted in 1861 when he was drafted for a seven-year stint in the military. His family would pay for his release from military duties only if he gave up painting. Finding this unacceptable, Monet served for one year in Algeria before an early return to France to convalesce after a severe illness. In 1862 he met Jongkind (q.v.), another important influence on the young painter's development. Monet's father then allowed him to pursue his art career in Paris, where he entered the studio of the Swiss painter Charles Gleyre (1806-1874). He studied with Gleyre until 1864 and befriended Fr\u00e9d\u00e9ric Bazille (1841-1870), Renoir (q.v.), and Sisley (q.v.), with whom he painted in the forest of Fontainebleau (D\u00e9jeuner sur l'herbe, 1865, two fragments in Mus\u00e9e d'Orsay, Paris). Monet first exhibited at the Salon of 1865 and would do so again in 1866, 1868, and 1880. In 1868 he shared a studio with Bazille and Renoir but was soon forced to leave Paris to escape his creditors. He took his mistress, Camille Doncieux, and their son, Jean, to F\u00e9camp, then \u00c9tretat, and finally Saint-Michel. There Renoir provided hospitality, and the two also painted at the boating and bathing center of La Grenouill\u00e8re on the Seine. In 1870 Monet married Camille and, to escape the Franco-Prussian War, left for London, where he remained for nine months and met Durand-Ruel, his first dealer. In the summer of 1871 he visited the Netherlands and then settled in Argenteuil, to the west of Paris. He converted a boat into a studio, as Daubigny (q.v.) had done before him, allowing him to explore different viewpoints for his landscapes. He assisted in the organization of the First Impressionist Exhibition in 1874, partly because Durand-Ruel's worsened business situation had prevented the dealer from buying his art. The following year he participated in the H\u00f4tel Drouot sale with Morisot (q.v.), Renoir, and Sisley. In 1878 Monet and his wife moved to V\u00e9theuil with the Hosched\u00e9s, who had previously commissioned some works. Camille died the following year, and, while Ernest Hosched\u00e9 spent most of his time in Paris trying to settle his precarious financial situation, Monet stayed behind with Ernest's wife, Alice. In 1881 he moved with her and her children to Poissy and within two years was living at Giverny, where he would remain for the rest of his life. He painted some of his famous scenes-the haystack and poplar series, for example- in 1890-91. Ernest Hosched\u00e9 died in 1891, and Monet married Alice the following year. At Giverny, Monet explored the themes of his garden and water lilies. He continued to travel, going to Norway in 1895, making three trips to London from 1899 through 1901, and taking Alice to Venice in 1908. The final years of his life were mainly spent working on his Great Decorations, large paintings of a water lily pond designed for two oval rooms at the Paris Orangerie. Monet is generally considered the most typical exponent of impressionism.",
+                    "name_in_original_language": null,
+                    "birth_year": "1840",
+                    "death_year": "1926",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1958-11-29T00:00:00",
+            "sortable_date": 1868,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": true,
+            "updated_at": "2026-11-21 00:37:58.373000"
+        },
+        {
+            "id": 128391,
+            "accession_number": "1951.355",
+            "share_license_status": "CC0",
+            "current_location": "215 French, German, and Dutch",
+            "title": "Portrait of a Family Playing Music",
+            "creation_date": "1663",
+            "creation_date_earliest": 1663,
+            "creation_date_latest": 1663,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "Netherlands"
+            ],
+            "technique": "oil on canvas",
+            "department": "European Painting and Sculpture",
+            "collection": "P - Netherlandish-Dutch",
+            "type": "Painting",
+            "measurements": "Framed: 124.5 x 142.5 x 7 cm (49 x 56 1/8 x 2 3/4 in.); Unframed: 98.7 x 116.7 cm (38 7/8 x 45 15/16 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 1.245,
+                    "height_inch": 49,
+                    "height_inch_fraction": 0.0,
+                    "width": 1.425,
+                    "width_inch": 56,
+                    "width_inch_fraction": 0.125,
+                    "depth": 0.07,
+                    "depth_inch": 2,
+                    "depth_inch_fraction": 0.75
+                },
+                "unframed": {
+                    "height": 0.987,
+                    "height_inch": 38,
+                    "height_inch_fraction": 0.875,
+                    "width": 1.167,
+                    "width_inch": 45,
+                    "width_inch_fraction": 0.9375
+                }
+            },
+            "former_accession_numbers": [],
+            "did_you_know": "During this period, the Dutch Republic was the richest, most urbanized nation.",
+            "description": "The identity of the sitters remains unknown, although the marble floor and mantelpiece, the Transylvanian prayer rug on the table, and the silk clothes all point to the family\u2019s considerable wealth. Furthermore, the richly carved chest at the right supports Chinese vases and Japanese lacquered boxes, a reference to the flourishing Dutch trade with Asia. Music making often took place at home, and its appearance here also signifies the harmoniousness of the family.",
+            "url": "https://clevelandart.org/art/1951.355",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1951.355/1951.355_web.jpg",
+                    "width": "900",
+                    "height": "759",
+                    "filesize": "188537",
+                    "filename": "1951.355_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1951.355/1951.355_print.jpg",
+                    "width": "3400",
+                    "height": "2867",
+                    "filesize": "2369926",
+                    "filename": "1951.355_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1951.355/1951.355_full.tif",
+                    "width": "13750",
+                    "height": "11594",
+                    "filesize": "478282288",
+                    "filename": "1951.355_full.tif"
+                }
+            },
+            "creditline": "Gift of the Hanna Fund",
+            "creators": [
+                {
+                    "id": 2633,
+                    "description": "Pieter de Hooch (Dutch, 1629\u20131684)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": null,
+                    "name_in_original_language": null,
+                    "birth_year": "1629",
+                    "death_year": "1684",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1951-08-09T00:00:00",
+            "sortable_date": 1663,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": false,
+            "updated_at": "2026-05-29 06:37:49.737000"
+        },
+        {
+            "id": 140161,
+            "accession_number": "1964.160",
+            "share_license_status": "CC0",
+            "current_location": "208 American Gilded Age and Realism",
+            "title": "A Woman's Work",
+            "creation_date": "1912",
+            "creation_date_earliest": 1912,
+            "creation_date_latest": 1912,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "United States"
+            ],
+            "technique": "oil on canvas",
+            "department": "American Painting and Sculpture",
+            "collection": "American - Painting",
+            "type": "Painting",
+            "measurements": "Framed: 97.2 x 82.2 x 6.4 cm (38 1/4 x 32 3/8 x 2 1/2 in.); Unframed: 80.3 x 65.4 cm (31 5/8 x 25 3/4 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 0.972,
+                    "height_inch": 38,
+                    "height_inch_fraction": 0.25,
+                    "width": 0.822,
+                    "width_inch": 32,
+                    "width_inch_fraction": 0.375,
+                    "depth": 0.064,
+                    "depth_inch": 2,
+                    "depth_inch_fraction": 0.5
+                },
+                "unframed": {
+                    "height": 0.803,
+                    "height_inch": 31,
+                    "height_inch_fraction": 0.625,
+                    "width": 0.654,
+                    "width_inch": 25,
+                    "width_inch_fraction": 0.75
+                }
+            },
+            "former_accession_numbers": [],
+            "did_you_know": "According to John Sloan's diary, this painting was made in March 1912 at his apartment on East 22nd Street, New York.",
+            "description": "Trained as a journalist, the young Sloan explored social issues more vigorously than most of the painters of his time, portraying working-class urbanites engaged in ordinary activities. He observed this particular scene through a rear window of his Manhattan apartment. Perched on a narrow fire escape, a woman hangs fresh laundry to dry on clotheslines strung between tenements. As evidenced by the painting, the labors of American women at the turn of the 1900s were most often confined to the domestic realm.",
+            "url": "https://clevelandart.org/art/1964.160",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1964.160/1964.160_web.jpg",
+                    "width": "730",
+                    "height": "900",
+                    "filesize": "",
+                    "filename": "1964.160_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1964.160/1964.160_print.jpg",
+                    "width": "2757",
+                    "height": "3400",
+                    "filesize": "",
+                    "filename": "1964.160_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1964.160/1964.160_full.tif",
+                    "width": "5462",
+                    "height": "6736",
+                    "filesize": "",
+                    "filename": "1964.160_full.tif"
+                }
+            },
+            "creditline": "Gift of Amelia Elizabeth White",
+            "creators": [
+                {
+                    "id": 3285,
+                    "description": "John Sloan (American, 1871\u20131951)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": null,
+                    "name_in_original_language": null,
+                    "birth_year": "1871",
+                    "death_year": "1951",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1964-10-30T00:00:00",
+            "sortable_date": 1912,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": false,
+            "updated_at": "2026-12-10 06:43:56.722000"
+        },
+        {
+            "id": 125104,
+            "accession_number": "1946.83",
+            "share_license_status": "CC0",
+            "current_location": "222 Impressionism & Post-Impressionism",
+            "title": "Frieze of Dancers",
+            "creation_date": "c. 1895",
+            "creation_date_earliest": 1890,
+            "creation_date_latest": 1900,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "France"
+            ],
+            "technique": "oil on fabric",
+            "department": "Modern European Painting and Sculpture",
+            "collection": "Mod Euro - Painting 1800-1960",
+            "type": "Painting",
+            "measurements": "Framed: 103 x 233.5 x 7 cm (40 9/16 x 91 15/16 x 2 3/4 in.); Unframed: 70 x 200.5 cm (27 9/16 x 78 15/16 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 1.03,
+                    "height_inch": 40,
+                    "height_inch_fraction": 0.5625,
+                    "width": 2.335,
+                    "width_inch": 91,
+                    "width_inch_fraction": 0.9375,
+                    "depth": 0.07,
+                    "depth_inch": 2,
+                    "depth_inch_fraction": 0.75
+                },
+                "unframed": {
+                    "height": 0.7,
+                    "height_inch": 27,
+                    "height_inch_fraction": 0.5625,
+                    "width": 2.005,
+                    "width_inch": 78,
+                    "width_inch_fraction": 0.9375
+                }
+            },
+            "former_accession_numbers": [],
+            "did_you_know": "The ballet is a subject Degas returned to again and again over the course of his career. Rather than public performances, he often depicted dancers behind the curtain, practicing, waiting, or, as in this painting, lacing up their shoes.",
+            "description": "This painting may depict a single dancer seen from four different viewpoints. The young woman is placed in an undefined setting, surrounded by mere wisps of color, applied so spontaneously that the paint ran and dripped. Degas even added the circles in the foreground with his thumb. Such audacity, while acceptable in a small sketch, must have shocked the artist's contemporaries when presented on a six-foot canvas. Equally radical is the idea of combining multiple views of a single figure. Degas's unusual presentation may have been inspired by the photographs of Eadweard Muybridge (1830-1904)",
+            "url": "https://clevelandart.org/art/1946.83",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1946.83/1946.83_web.jpg",
+                    "width": "900",
+                    "height": "314",
+                    "filesize": "96599",
+                    "filename": "1946.83_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1946.83/1946.83_print.jpg",
+                    "width": "3400",
+                    "height": "1187",
+                    "filesize": "1203087",
+                    "filename": "1946.83_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1946.83/1946.83_full.tif",
+                    "width": "32683",
+                    "height": "11412",
+                    "filesize": "1118962804",
+                    "filename": "1946.83_full.tif"
+                }
+            },
+            "creditline": "Gift of the Hanna Fund",
+            "creators": [
+                {
+                    "id": 1759,
+                    "description": "Edgar Degas (French, 1834\u20131917)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": "Son of a Parisian banker, Edgar Degas enrolled in law school in 1853 following his father's wishes. But he had already shown an interest in art and had also registered to copy at the Louvre. In 1855 he entered the \u00c9cole des Beaux-Arts and became a student of Louis Lamothe (1822-1869), a former pupil of Ingres (q.v.). One year later Degas made the traditional journey to Italy, remaining there for three years. He visited family members in Naples and Florence and attended life classes at the Villa Medici in Rome. A visit to Normandy in 1861 may have introduced him to the racetrack. In Paris he continued to study at the Louvre, where he met Manet (q.v.) in 1862. Apart from his continuous interest in portraiture and history painting, Degas began to pay attention to subjects of modern life. Between 1865 and 1870, he exhibited at the Salon. At the time of the Franco-Prussian War, he enlisted in the artillery, but because of his poor eyesight he served (with Manet) in the infantry. After the war he traveled first to London and, in 1872-73, visited his uncle and brothers who had a cotton business in New Orleans. Degas participated in the first impressionist exhibition of 1874. He continued to exhibit with these artists until 1886 but never completely considered himself a member of the group, preferring to call himself a realist or naturalist. While many of the impressionists painted en plein air, Degas worked with models in his studio and, later in his career, from his imagination. In addition to painting, he experimented often with monotypes, engraving, pastels, sculpture, and photography. He traveled extensively-London, Naples, Spain, Morocco, and Switzerland-but continued to draw his subject matter from modern-day Paris. Other recurring themes would be the female nude and the ballet dancer. After the impressionist exhibition of 1886, Degas no longer participated in group shows. Instead he sold his works to private dealers such as Durand-Ruel and Ambroise Vollard. In the 1890s he began his own art collection, which, besides many works on paper, included paintings by such artists as Ingres, C\u00e9zanne (q.v.), Delacroix (q.v.), Gauguin (q.v.), and van Gogh (q.v.). His own art at the time became characterized by broader strokes of paint, charcoal, and pastel and the use of more vibrant colors, partly because of problems with his vision. His failing eyesight and poor health caused him to abandon his pursuit of art during the last years of his life.",
+                    "name_in_original_language": null,
+                    "birth_year": "1834",
+                    "death_year": "1917",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1946-02-07T00:00:00",
+            "sortable_date": 1890,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": false,
+            "updated_at": "2026-12-09 12:04:34.240000"
+        },
+        {
+            "id": 138464,
+            "accession_number": "1962.37",
+            "share_license_status": "CC0",
+            "current_location": "201 Neoclassical Painting & Sculpture",
+            "title": "Cupid and Psyche",
+            "creation_date": "1817",
+            "creation_date_earliest": 1817,
+            "creation_date_latest": 1817,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "France"
+            ],
+            "technique": "oil on canvas",
+            "department": "Modern European Painting and Sculpture",
+            "collection": "Mod Euro - Painting 1800-1960",
+            "type": "Painting",
+            "measurements": "Framed: 221 x 282 x 10 cm (87 x 111 x 3 15/16 in.); Unframed: 184.2 x 241.6 cm (72 1/2 x 95 1/8 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 2.21,
+                    "height_inch": 87,
+                    "height_inch_fraction": 0.0,
+                    "width": 2.82,
+                    "width_inch": 111,
+                    "width_inch_fraction": 0.0,
+                    "depth": 0.1,
+                    "depth_inch": 3,
+                    "depth_inch_fraction": 0.9375
+                },
+                "unframed": {
+                    "height": 1.842,
+                    "height_inch": 72,
+                    "height_inch_fraction": 0.5,
+                    "width": 2.416,
+                    "width_inch": 95,
+                    "width_inch_fraction": 0.125
+                }
+            },
+            "former_accession_numbers": [],
+            "did_you_know": "Jacques-Louis David included two butterflies in this painting: one above the slumbering Psyche and the other on the base of the couple's bed frame.",
+            "description": "David used the story of Cupid and Psyche to explore the conflict between idealized love and physical reality. Cupid, lover of the beautiful mortal Psyche, visited her nightly on the condition that she not know his identity. Cupid was usually depicted as an ideal adolescent, but here David presents him as an ungainly teenager smirking at his sexual conquest. David took inspiration from a number of ancient texts, including an obscure, recently published Greek poem by Moschus that describes Cupid as a mean-spirited brat with flashing eyes and curly hair.",
+            "url": "https://clevelandart.org/art/1962.37",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1962.37/1962.37_web.jpg",
+                    "width": "1180",
+                    "height": "893",
+                    "filesize": "695293",
+                    "filename": "1962.37_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1962.37/1962.37_print.jpg",
+                    "width": "3400",
+                    "height": "2574",
+                    "filesize": "5203435",
+                    "filename": "1962.37_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1962.37/1962.37_full.tif",
+                    "width": "5000",
+                    "height": "3785",
+                    "filesize": "56804216",
+                    "filename": "1962.37_full.tif"
+                }
+            },
+            "creditline": "Leonard C. Hanna Jr. Fund",
+            "creators": [
+                {
+                    "id": 1643,
+                    "description": "Jacques-Louis David (French, 1748\u20131825)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": "The founder and leading painter of the neoclassical movement in France, Jacques-Louis David was born in Paris to a prosperous family of artists and archi-tects. In 1766 he entered the Acad\u00e9mie Royale as the pupil of Joseph-Marie Vien (1716-1809). After several failed attempts, David won the Prix de Rome in 1774. The following year he left for Italy, where he studied antique art and envisioned replacing the frivolity of the rococo with an art of grandeur, simplicity, and moral virtue. After returning to Paris in 1780, he established his reputa-tion with three spectacular successes at the Salon: The Oath of the Horatii (1785, Mus\u00e9e du Louvre, Paris), The Death of Socrates (1787, Metropolitan Museum of Art, New York), and The Lictors Bring-ing Brutus the Bodies of His Sons (1789, Mus\u00e9e du Louvre, Paris). Widely interpreted as moral parables for contemporary political events, these archetypes of neoclassical aesthetics set the standard for academic painting of the next century. In the 1790s David joined the radical Jacobin Club and played an active role in the French Revolution. He allied himself with Robespierre, served a short term as president of the Convention, and voted for the execution of Louis XVI. He also placed his artistic talents at the service of the Revolution by creating paintings that glorified its martyrs and by organizing public festivals that celebrated the new political order. As the most prominent artist in the revolutionary ranks, he led the attack against the Acad\u00e9mie Royale that culminated in its abolish-ment in 1793. When the excesses of the Reign of Terror precipitated the fall of Robespierre in 1794, David was imprison-ed but spared execution. Authorities released him the following year due to ill health. Around 1798 David developed a new alliance with the brilliant young general of the Directory, Napol\u00e9on Bonaparte. David's painting The Intervention of the Sabine Women (1799, Mus\u00e9e du Louvre, Paris) coalesced perfectly with Napoleonic propaganda urging national reconciliation. After the coup d'\u00e9tat of 1799, Napol\u00e9on was named first consul and began supplying David with important commissions. Upon Napol\u00e9on's coronation in 1804, David was appointed first painter to the emperor. David's monumental painting The Coronation of Napol\u00e9on, or Le Sacre (1805-7, Mus\u00e9e du Louvre, Paris), introduced a less spartan, more colorful and emotive style. However, as seen in his life-size portrait Napol\u00e9on in His Study (1812, National Gallery of Art, Washington, D.C.), David increasingly searched to balance this new heroic-romanticism with an exacting realism. In 1816, following Napol\u00e9on's defeat at Waterloo and the restoration of the monarchy, David went into exile in Belgium. He spent the last nine years of his life in Brussels, painting mostly mythological subjects and portraits. David died of a stroke in 1825 and was denied burial in France.",
+                    "name_in_original_language": null,
+                    "birth_year": "1748",
+                    "death_year": "1825",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1962-02-17T00:00:00",
+            "sortable_date": 1817,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": true,
+            "updated_at": "2026-11-07 15:30:02.936000"
+        },
+        {
+            "id": 127571,
+            "accession_number": "1950.250",
+            "share_license_status": "CC0",
+            "current_location": "118 Italian Renaissance",
+            "title": "Portrait of a Man, Possibly Girolamo Rosati",
+            "creation_date": "1533\u201334",
+            "creation_date_earliest": 1533,
+            "creation_date_latest": 1534,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "Italy"
+            ],
+            "technique": "oil on canvas",
+            "department": "European Painting and Sculpture",
+            "collection": "P - Italian 16th & 17th Century",
+            "type": "Painting",
+            "measurements": "Framed: 135.9 x 128 x 8.6 cm (53 1/2 x 50 3/8 x 3 3/8 in.); Unframed: 108.2 x 100.5 cm (42 5/8 x 39 9/16 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 1.359,
+                    "height_inch": 53,
+                    "height_inch_fraction": 0.5,
+                    "width": 1.28,
+                    "width_inch": 50,
+                    "width_inch_fraction": 0.375,
+                    "depth": 0.086,
+                    "depth_inch": 3,
+                    "depth_inch_fraction": 0.375
+                },
+                "unframed": {
+                    "height": 1.082,
+                    "height_inch": 42,
+                    "height_inch_fraction": 0.625,
+                    "width": 1.005,
+                    "width_inch": 39,
+                    "width_inch_fraction": 0.5625
+                }
+            },
+            "former_accession_numbers": [],
+            "did_you_know": "This fashionable man broadcasts his wealth by wearing a fur-lined velvet and satin outfit with expensive gold jewelry.",
+            "description": "The gesture of the elegantly dressed man is a mystery. Is he rising from his chair to address someone or is he pointing to something outside the frame? His right hand rests on a piece of paper (a letter?), while on the table are clover\u2014a symbol of abundance, good fortune, and happy marriage\u2014and jasmine, associated with purity and love, further emphasized by the roses on the trellis. There may have been a companion portrait of the sitter\u2019s bride, to whom he acknowledges his devotion. Another recent interpretation identifies the sitter as Girolamo Rosati, a high official in Fermo, on Italy\u2019s east coast. The paper may be a design for one of his important architectural projects, to which he may be pointing in the distance. The interrupted moment is a naturalistic touch characteristic of Lotto, quite distinct from the formality of the other Italian Renaissance portraits in the museum's collection. Though this portrait clearly articulates the man\u2019s status, Lotto emphasizes his individuality and interiority as much as a socially constructed identity.",
+            "url": "https://clevelandart.org/art/1950.250",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1950.250/1950.250_web.jpg",
+                    "width": "824",
+                    "height": "893",
+                    "filesize": "534682",
+                    "filename": "1950.250_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1950.250/1950.250_print.jpg",
+                    "width": "3139",
+                    "height": "3400",
+                    "filesize": "8148748",
+                    "filename": "1950.250_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1950.250/1950.250_full.tif",
+                    "width": "4838",
+                    "height": "5239",
+                    "filesize": "76068296",
+                    "filename": "1950.250_full.tif"
+                }
+            },
+            "creditline": "Gift of the Hanna Fund",
+            "creators": [
+                {
+                    "id": 2209,
+                    "description": "Lorenzo Lotto (Italian, 1480\u20131556)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": null,
+                    "name_in_original_language": null,
+                    "birth_year": "1480",
+                    "death_year": "1556",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1950-06-29T00:00:00",
+            "sortable_date": 1533,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": true,
+            "updated_at": "2026-08-20 18:29:32.372000"
+        },
+        {
+            "id": 109245,
+            "accession_number": "1927.393",
+            "share_license_status": "CC0",
+            "current_location": "204 Colonial American",
+            "title": "Elizabeth Shewell West and Her Son, Raphael",
+            "creation_date": "c. 1770",
+            "creation_date_earliest": 1765,
+            "creation_date_latest": 1775,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "United States"
+            ],
+            "technique": "oil on canvas",
+            "department": "American Painting and Sculpture",
+            "collection": "American - Painting",
+            "type": "Painting",
+            "measurements": "Framed: 88 x 87.5 x 9 cm (34 5/8 x 34 7/16 x 3 9/16 in.); Unframed: 66.5 x 66.3 cm (26 3/16 x 26 1/8 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 0.88,
+                    "height_inch": 34,
+                    "height_inch_fraction": 0.625,
+                    "width": 0.875,
+                    "width_inch": 34,
+                    "width_inch_fraction": 0.4375,
+                    "depth": 0.09,
+                    "depth_inch": 3,
+                    "depth_inch_fraction": 0.5625
+                },
+                "unframed": {
+                    "height": 0.665,
+                    "height_inch": 26,
+                    "height_inch_fraction": 0.1875,
+                    "width": 0.663,
+                    "width_inch": 26,
+                    "width_inch_fraction": 0.125
+                }
+            },
+            "former_accession_numbers": [],
+            "did_you_know": "Born in colonial America, West eventually became a court painter to George III of England.",
+            "description": "West was the first American artist to study in Italy, where he spent three years before permanently settling in London. He so admired the artistic ideals of the Italian Renaissance master Raphael that he named his eldest son after him, and he imitated Raphael\u2019s celebrated Madonna of the Chair when composing this tender double portrait of his wife and child.",
+            "url": "https://clevelandart.org/art/1927.393",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1927.393/1927.393_web.jpg",
+                    "width": "890",
+                    "height": "893",
+                    "filesize": "515554",
+                    "filename": "1927.393_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1927.393/1927.393_print.jpg",
+                    "width": "3387",
+                    "height": "3400",
+                    "filesize": "6602921",
+                    "filename": "1927.393_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1927.393/1927.393_full.tif",
+                    "width": "3626",
+                    "height": "3640",
+                    "filesize": "39621584",
+                    "filename": "1927.393_full.tif"
+                }
+            },
+            "creditline": "The Charles W. Harkness Gift",
+            "creators": [
+                {
+                    "id": 2553,
+                    "description": "Benjamin West (American, born the thirteen colonies, 1738\u20131820)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": null,
+                    "name_in_original_language": null,
+                    "birth_year": "1738",
+                    "death_year": "1820",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1927-12-20T00:00:00",
+            "sortable_date": 1765,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": true,
+            "updated_at": "2026-12-08 16:47:48.893000"
+        },
+        {
+            "id": 160885,
+            "accession_number": "1999.173",
+            "share_license_status": "CC0",
+            "current_location": "213 Dutch Painting",
+            "title": "Portrait of Tieleman Roosterman",
+            "creation_date": "1634",
+            "creation_date_earliest": 1634,
+            "creation_date_latest": 1634,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "Netherlands"
+            ],
+            "technique": "oil on canvas",
+            "department": "European Painting and Sculpture",
+            "collection": "P - Netherlandish-Dutch",
+            "type": "Painting",
+            "measurements": "Framed: 139 x 109 x 5.5 cm (54 3/4 x 42 15/16 x 2 3/16 in.); Unframed: 117 x 87 cm (46 1/16 x 34 1/4 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 1.39,
+                    "height_inch": 54,
+                    "height_inch_fraction": 0.75,
+                    "width": 1.09,
+                    "width_inch": 42,
+                    "width_inch_fraction": 0.9375,
+                    "depth": 0.055,
+                    "depth_inch": 2,
+                    "depth_inch_fraction": 0.1875
+                },
+                "unframed": {
+                    "height": 1.17,
+                    "height_inch": 46,
+                    "height_inch_fraction": 0.0625,
+                    "width": 0.87,
+                    "width_inch": 34,
+                    "width_inch_fraction": 0.25
+                }
+            },
+            "former_accession_numbers": [],
+            "did_you_know": "Roosterman may have ordered this portrait--and one of his wife--to commemorate their wedding in 1631.",
+            "description": "An extremely wealthy linen and silk merchant in Haarlem, Tieleman Roosterman was 36 years old when Frans Hals painted his portrait. Unlike many Dutch painters of the period, Hals favored strong, visible brushstrokes that convey the vitality of his sitters. Roosterman strikes a confident pose, his costume sober but luxurious: his sleeves are decorated with braid and buttons, and ribbon rosettes encircle the waist of his doublet. The rich black of his suit is offset by the broad linen collar and lace-edged cuffs\u2014fashionable details befitting a successful cloth merchant.",
+            "url": "https://clevelandart.org/art/1999.173",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1999.173/1999.173_web.jpg",
+                    "width": "664",
+                    "height": "893",
+                    "filesize": "53872",
+                    "filename": "1999.173_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1999.173/1999.173_print.jpg",
+                    "width": "2529",
+                    "height": "3400",
+                    "filesize": "857877",
+                    "filename": "1999.173_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1999.173/1999.173_full.tif",
+                    "width": "11364",
+                    "height": "15277",
+                    "filesize": "520848048",
+                    "filename": "1999.173_full.tif"
+                }
+            },
+            "creditline": "Leonard C. Hanna Jr. Fund",
+            "creators": [
+                {
+                    "id": 2614,
+                    "description": "Frans Hals (Dutch, c. 1581\u20131666)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": "c. 1581/85-1666",
+                    "name_in_original_language": null,
+                    "birth_year": "1581",
+                    "death_year": "1666",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1999-08-31T00:00:00",
+            "sortable_date": 1634,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": true,
+            "updated_at": "2026-05-29 08:21:48.853000"
+        },
+        {
+            "id": 140408,
+            "accession_number": "1964.351",
+            "share_license_status": "CC0",
+            "current_location": "205 Federal American",
+            "title": "Peregrine Falcons (Duck Hawks)",
+            "creation_date": "c. 1827",
+            "creation_date_earliest": 1822,
+            "creation_date_latest": 1832,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "United States"
+            ],
+            "technique": "oil on canvas",
+            "department": "American Painting and Sculpture",
+            "collection": "American - Painting",
+            "type": "Painting",
+            "measurements": "Framed: 74.9 x 101 x 10.2 cm (29 1/2 x 39 3/4 x 4 in.); Unframed: 64.5 x 91.5 cm (25 3/8 x 36 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 0.749,
+                    "height_inch": 29,
+                    "height_inch_fraction": 0.5,
+                    "width": 1.01,
+                    "width_inch": 39,
+                    "width_inch_fraction": 0.75,
+                    "depth": 0.102,
+                    "depth_inch": 4,
+                    "depth_inch_fraction": 0.0
+                },
+                "unframed": {
+                    "height": 0.645,
+                    "height_inch": 25,
+                    "height_inch_fraction": 0.375,
+                    "width": 0.915,
+                    "width_inch": 36,
+                    "width_inch_fraction": 0.0
+                }
+            },
+            "former_accession_numbers": [],
+            "did_you_know": "Clocked at speeds more than 240 mph, peregrine falcons are the world's fastest animals.",
+            "description": "A vigorous portrayal of two peregrine falcons with their fresh duck prey, John James Audubon's painting relates to his groundbreaking <em>Birds of America</em> publication that sought to depict every species of native North American bird posed in action with elements of their habitats. Based on his artistic and scientific successes, Audubon became the premier naturalist in the United States. After his death, he continued to be associated with bird and nature conservation, and several organizations devoted to such causes were named in his honor. However, in recent years, as Audubon's slaveholding and looting of Indigenous graves has become more widely acknowledged, an increasing number of these groups are changing their names.",
+            "url": "https://clevelandart.org/art/1964.351",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1964.351/1964.351_web.jpg",
+                    "width": "1263",
+                    "height": "892",
+                    "filesize": "892020",
+                    "filename": "1964.351_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1964.351/1964.351_print.jpg",
+                    "width": "3400",
+                    "height": "2400",
+                    "filesize": "6321024",
+                    "filename": "1964.351_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1964.351/1964.351_full.tif",
+                    "width": "5000",
+                    "height": "3529",
+                    "filesize": "52961248",
+                    "filename": "1964.351_full.tif"
+                }
+            },
+            "creditline": "Gift of the American Foundation for the Maud E. and Warren H. Corning Botanical Collection",
+            "creators": [
+                {
+                    "id": 2694,
+                    "description": "John James Audubon (American, born Haiti, 1785\u20131851)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": null,
+                    "name_in_original_language": null,
+                    "birth_year": "1785",
+                    "death_year": "1851",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1964-10-31T00:00:00",
+            "sortable_date": 1822,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": false,
+            "updated_at": "2026-10-08 11:20:11.400000"
+        },
+        {
+            "id": 117032,
+            "accession_number": "1937.577",
+            "share_license_status": "CC0",
+            "current_location": "217 Italian Baroque",
+            "title": "The Sacrifice of Isaac",
+            "creation_date": "c. 1527",
+            "creation_date_earliest": 1522,
+            "creation_date_latest": 1532,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "Italy, Florence"
+            ],
+            "technique": "oil on wood",
+            "department": "European Painting and Sculpture",
+            "collection": "P - Italian 16th & 17th Century",
+            "type": "Painting",
+            "measurements": "Framed: 208 x 171 x 12.5 cm (81 7/8 x 67 5/16 x 4 15/16 in.); Unframed: 178 x 138 cm (70 1/16 x 54 5/16 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 2.08,
+                    "height_inch": 81,
+                    "height_inch_fraction": 0.875,
+                    "width": 1.71,
+                    "width_inch": 67,
+                    "width_inch_fraction": 0.3125,
+                    "depth": 0.125,
+                    "depth_inch": 4,
+                    "depth_inch_fraction": 0.9375
+                },
+                "unframed": {
+                    "height": 1.78,
+                    "height_inch": 70,
+                    "height_inch_fraction": 0.0625,
+                    "width": 1.38,
+                    "width_inch": 54,
+                    "width_inch_fraction": 0.3125
+                }
+            },
+            "former_accession_numbers": [
+                "2787.36"
+            ],
+            "did_you_know": "The angel has two visible sets of legs, showing the artist\u2019s revision of the composition.",
+            "description": "In this dramatic test of faith from the Old Testament book of Genesis, Abraham agrees to slay his son Isaac on God\u2019s command. As Abraham raises the knife, an angel suddenly appears to halt the sacrifice. This work gains its power from the complex expressions of father and son, combining grief, strength, resignation, fear, and realization in their faces and bodies, the latter inspired by ancient sculpture and Michelangelo. Andrea del Sarto never finished this painting, and it lays bare his working methods. He transferred the design to the panel from a drawing, reinforcing the chalk with painted lines\u2014best seen in the donkey at the far right. He then worked over the whole panel at once with thin, brushy veils of color, letting him alter the composition while painting\u2014especially evident in the angel, Isaac\u2019s body, and Abraham\u2019s head.",
+            "url": "https://clevelandart.org/art/1937.577",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1937.577/1937.577_web.jpg",
+                    "width": "697",
+                    "height": "900",
+                    "filesize": "306442",
+                    "filename": "1937.577_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1937.577/1937.577_print.jpg",
+                    "width": "2633",
+                    "height": "3400",
+                    "filesize": "2768419",
+                    "filename": "1937.577_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1937.577/1937.577_full.tif",
+                    "width": "9939",
+                    "height": "12836",
+                    "filesize": "382761404",
+                    "filename": "1937.577_full.tif"
+                }
+            },
+            "creditline": "Delia E. Holden and L. E. Holden Funds",
+            "creators": [
+                {
+                    "id": 2291,
+                    "description": "Andrea del Sarto (Italian, 1486\u20131530)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": null,
+                    "name_in_original_language": null,
+                    "birth_year": "1486",
+                    "death_year": "1530",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1937-12-20T00:00:00",
+            "sortable_date": 1522,
+            "on_loan": false,
+            "has_conservation_images": true,
+            "is_highlight": true,
+            "updated_at": "2026-10-13 11:16:14.813000"
+        },
+        {
+            "id": 135428,
+            "accession_number": "1958.425",
+            "share_license_status": "CC0",
+            "current_location": "114 Late Northern Renaissance",
+            "title": "Hunting near Hartenfels Castle",
+            "creation_date": "1540",
+            "creation_date_earliest": 1540,
+            "creation_date_latest": 1540,
+            "artists_tags": [
+                "male"
+            ],
+            "culture": [
+                "Germany"
+            ],
+            "technique": "oil, originally on wood, transferred to masonite",
+            "department": "European Painting and Sculpture",
+            "collection": "P - German before 1800",
+            "type": "Painting",
+            "measurements": "Framed: 133 x 185.5 x 7.3 cm (52 3/8 x 73 1/16 x 2 7/8 in.); Unframed: 116.8 x 170.2 cm (46 x 67 in.)",
+            "dimensions": {
+                "framed": {
+                    "height": 1.33,
+                    "height_inch": 52,
+                    "height_inch_fraction": 0.375,
+                    "width": 1.855,
+                    "width_inch": 73,
+                    "width_inch_fraction": 0.0625,
+                    "depth": 0.073,
+                    "depth_inch": 2,
+                    "depth_inch_fraction": 0.875
+                },
+                "unframed": {
+                    "height": 1.168,
+                    "height_inch": 46,
+                    "height_inch_fraction": 0.0,
+                    "width": 1.702,
+                    "width_inch": 67,
+                    "width_inch_fraction": 0.0
+                }
+            },
+            "former_accession_numbers": [],
+            "did_you_know": "Humans, dogs, and deer make up most of the creatures in this busy scene\u2014but not all of them! Look closely at the background to spot a bear and three boars.",
+            "description": "The Protestant rulers of Saxony commissioned this animated hunt scene, set near their residence seen in the background, Hartenfels Castle (in eastern Germany). John Frederick the Magnanimous, in the bottom left corner, wears dark green hunting attire; he spans his crossbow and waits for his courtiers and dogs to chase a stag across the river. His wife, the Electress Sibylle, stands at right, poised to take the first ceremonial shot. The prince electors of Saxony were passionate practitioners of hunting with dogs\u2014elaborate, highly rehearsed occasions, coordinated by the use of signals from hunting horns. Cranach dated this work and his signature is the winged snake at lower right. 1577 in the right corner is an inventory number.",
+            "url": "https://clevelandart.org/art/1958.425",
+            "images": {
+                "annotation": null,
+                "web": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1958.425/1958.425_web.jpg",
+                    "width": "1263",
+                    "height": "866",
+                    "filesize": "1094651",
+                    "filename": "1958.425_web.jpg"
+                },
+                "print": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1958.425/1958.425_print.jpg",
+                    "width": "3400",
+                    "height": "2332",
+                    "filesize": "7869098",
+                    "filename": "1958.425_print.jpg"
+                },
+                "full": {
+                    "url": "https://openaccess-cdn.clevelandart.org/1958.425/1958.425_full.tif",
+                    "width": "5000",
+                    "height": "3430",
+                    "filesize": "51477396",
+                    "filename": "1958.425_full.tif"
+                }
+            },
+            "creditline": "John L. Severance Fund",
+            "creators": [
+                {
+                    "id": 2647,
+                    "description": "Lucas Cranach the Elder (German, 1472\u20131553)",
+                    "extent": null,
+                    "qualifier": null,
+                    "role": "artist",
+                    "biography": null,
+                    "name_in_original_language": null,
+                    "birth_year": "1472",
+                    "death_year": "1553",
+                    "use_in_caption": true,
+                    "include_extent": false,
+                    "weight": 1
+                }
+            ],
+            "legal_status": "accessioned",
+            "accession_date": "1958-11-29T00:00:00",
+            "sortable_date": 1540,
+            "on_loan": false,
+            "has_conservation_images": false,
+            "is_highlight": true,
+            "updated_at": "2026-11-05 22:02:40.793000"
+        }
+    ]
+}
