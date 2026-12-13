@@ -23,6 +23,8 @@ jobs:
       - run: FM_PYTHON=$(which python) npm test
       - run: npm run accuracy
       - run: git diff --exit-code fixtures/accuracy.json
+      - run: npm run accuracy -- --unseen
+      - run: git diff --exit-code fixtures/accuracy-unseen.json
       - run: npm run build
       - run: npx playwright install --with-deps chromium webkit firefox
       - run: npx playwright test
