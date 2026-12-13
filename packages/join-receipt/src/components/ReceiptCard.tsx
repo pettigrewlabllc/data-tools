@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  describePattern, describeCollision, describeCastFailure, scoreColumns, buildPayload, buildRequest, redact, draftFixes, promptHash, SCORE_LABEL, AGG_FNS, CROSSWALK_KINDS, MAX_EXTRA_KEYS,
+  describePattern, describeCollision, describeCastFailure, describeEmptyKeys, describeHeadline, scoreColumns, buildPayload, buildRequest, redact, draftFixes, promptHash, SCORE_LABEL, AGG_FNS, CROSSWALK_KINDS, MAX_EXTRA_KEYS,
   type PairResult, type ScorePart, type Plan, type Receipt, type Draft, type TableProfile, type Transform, type KeyRef, type KeyPair, type Aggregate, type AggFn, type Db,
 } from '@data-tools/core';
 import type { AiState } from './AiPanel';
@@ -159,6 +159,7 @@ function ReceiptBody({ r, plan, lfile, rfile, rawRight, unmatched, onRollUp }: {
   const how = plan.join.how === 'left' ? 'left join' : 'inner join';
   return (
     <div className="paper">
+      <p className="headline">{describeHeadline(r, plan.join.left.column, lfile, rfile)}</p>
       <dl>
         <div><dt>Matched</dt><dd>{fmt(r.matchedLeft)} of {fmt(r.leftRows)} {lfile} {r.leftRows === 1 ? 'row' : 'rows'} ({pct(r.matchRateAfter)})</dd></div>
         <div>
@@ -166,6 +167,7 @@ function ReceiptBody({ r, plan, lfile, rfile, rawRight, unmatched, onRollUp }: {
           <dd>
             {fmt(r.unmatchedLeft)} {lfile} {r.unmatchedLeft === 1 ? 'row' : 'rows'}
             {r.patternsLeft.map((p, i) => <p key={i} className="pattern">{describePattern(p)}</p>)}
+            {r.unmatchedLeft > 0 && r.emptyKeysLeft > 0 && <p className="pattern">{describeEmptyKeys(r.emptyKeysLeft, r.unmatchedLeft, lfile, plan.join.left.column)}</p>}
             {r.unmatchedLeft > 0 && unmatched?.left.length ? <p className="muted small">For example: {unmatched.left.slice(0, 4).map((v, i) => <span key={v}>{i ? ", " : ""}<code>{v}</code></span>)}</p> : null}
           </dd>
         </div>
@@ -174,6 +176,7 @@ function ReceiptBody({ r, plan, lfile, rfile, rawRight, unmatched, onRollUp }: {
           <dd>
             {fmt(r.unmatchedRight)} of {fmt(r.rightRows)} {rfile} {r.rightRows === 1 ? 'row' : 'rows'} found nothing to join to
             {r.patternsRight.map((p, i) => <p key={i} className="pattern">{describePattern(p)}</p>)}
+            {r.unmatchedRight > 0 && r.emptyKeysRight > 0 && <p className="pattern">{describeEmptyKeys(r.emptyKeysRight, r.unmatchedRight, rfile, plan.join.right.column)}</p>}
             {r.unmatchedRight > 0 && unmatched?.right.length ? <p className="muted small">For example: {unmatched.right.slice(0, 4).map((v, i) => <span key={v}>{i ? ", " : ""}<code>{v}</code></span>)}</p> : null}
           </dd>
         </div>

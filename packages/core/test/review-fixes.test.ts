@@ -54,3 +54,27 @@ describe('found in the 2026-12-13 adversarial review', () => {
     expect(describeEmptyKeys(40, 100, 'left.csv', 'customer_id')).toBe('40 of the 100 have no customer_id at all, so they had nothing to match on.');
   });
 });
+
+describe('the receipt headline', () => {
+  const base = { leftRows: 216, matchedLeft: 208, unmatchedLeft: 8, matchRateBefore: 177 / 216, normalisations: 'zero-padding to 5', emptyKeysLeft: 0, unmatchedRight: 0, patternsRight: [],
+    patternsLeft: [{ column: 'state', value: 'AK', unmatchedCount: 8, unmatchedTotal: 8, overallShare: 0.04, lift: 25 }] } as never;
+  it('tells the sample story from numbers already on the receipt', async () => {
+    const { describeHeadline } = await import('../src');
+    expect(describeHeadline(base, 'fips', 'counties.csv')).toBe('Without cleanup, 177 of 216 counties.csv rows match. After zero-padding to 5, 208 do. The other 8 all have state = AK.');
+  });
+  it('reads right at every shape it can take', async () => {
+    const { describeHeadline } = await import('../src');
+    const h = (x: object) => describeHeadline({ ...(base as object), ...x } as never, 'customer_id', 'orders.csv');
+    expect(h({ matchRateBefore: null, normalisations: '', unmatchedLeft: 0, matchedLeft: 216, patternsLeft: [] })).toBe('All 216 orders.csv rows match.');
+    expect(h({ matchRateBefore: null, normalisations: '', leftRows: 1, matchedLeft: 1, unmatchedLeft: 0, patternsLeft: [] })).toBe('The one orders.csv row matches.');
+    expect(h({ matchRateBefore: null, normalisations: '', leftRows: 500, matchedLeft: 400, unmatchedLeft: 100, emptyKeysLeft: 100, patternsLeft: [] })).toBe('400 of 500 orders.csv rows match. The other 100 have no customer_id at all.');
+    expect(h({ matchRateBefore: null, normalisations: '', leftRows: 3195, matchedLeft: 3143, unmatchedLeft: 52, patternsLeft: [{ column: 'COUNTY', value: '000', unmatchedCount: 51, unmatchedTotal: 52, overallShare: 0.02, lift: 40 }] })).toBe('3,143 of 3,195 orders.csv rows match. 51 of the 52 that don\'t match have COUNTY = 000.');
+    expect(h({ matchRateBefore: null, normalisations: '', matchedLeft: 200, unmatchedLeft: 16, patternsLeft: [] })).toBe('200 of 216 orders.csv rows match.');
+    const pr = { column: 'State FIPS Code', value: '72', unmatchedCount: 78, unmatchedTotal: 78, overallShare: 0.02, lift: 40 };
+    const both = { ...(base as object), matchRateBefore: null, normalisations: '', leftRows: 3195, matchedLeft: 3143, unmatchedLeft: 52, unmatchedRight: 78, patternsRight: [pr],
+      patternsLeft: [{ column: 'COUNTY', value: '000', unmatchedCount: 51, unmatchedTotal: 52, overallShare: 0.02, lift: 40 }] } as never;
+    expect(describeHeadline(both, 'COUNTY', 'pop.csv', 'jobs.xlsx')).toBe("3,143 of 3,195 pop.csv rows match. 51 of the 52 that don't match have COUNTY = 000. All 78 jobs.xlsx rows left over have State FIPS Code = 72.");
+    expect(describeHeadline({ ...(both as object), patternsRight: [{ ...pr, unmatchedCount: 50 }] } as never, 'COUNTY', 'pop.csv', 'jobs.xlsx')).toContain('50 of the 78 jobs.xlsx rows left over have State FIPS Code = 72.');
+    expect(describeHeadline({ ...(both as object), patternsRight: [{ ...pr, unmatchedCount: 20 }] } as never, 'COUNTY', 'pop.csv', 'jobs.xlsx')).not.toContain('left over');
+  });
+});

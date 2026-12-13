@@ -209,3 +209,20 @@ test('contract.yml downloads beside mapping.yml, as ODCS 3.2.0 with the join as 
   await page.getByRole('tab', { name: 'contract.yml' }).click();
   await expect(page.locator('.code pre')).toContainText('kind: DataContract');
 });
+
+test('each receipt opens with the story in one line, and float IDs join to integer IDs', async ({ page }) => {
+  await page.goto('/?sample=1');
+  await settled(page, 3);
+  const ak = card(page, 'counties.csv.fips = unemployment_2024.csv.county_fips');
+  await expect(ak.locator('.headline')).toHaveText('Without cleanup, 177 of 216 counties.csv rows match. After zero-padding to 5, 208 do. The other 8 all have state = AK.');
+
+  await page.goto('/');
+  const left = 'id,amount\n' + Array.from({ length: 60 }, (_, i) => `${5000 + i * 7}.0,${i}`).join('\n') + '\n';
+  const right = 'cust_id,name\n' + Array.from({ length: 50 }, (_, i) => `${5000 + i * 7},n${i}`).join('\n') + '\n';
+  await page.locator('input[type=file]').setInputFiles([
+    { name: 'payments.csv', mimeType: 'text/csv', buffer: Buffer.from(left) },
+    { name: 'customers.csv', mimeType: 'text/csv', buffer: Buffer.from(right) },
+  ]);
+  const c = page.locator('.card.receipt').first();
+  await expect(c.locator('.headline')).toHaveText('Without cleanup, 0 of 60 payments.csv rows match. After reading as integer, 50 do.', { timeout: 60_000 });
+});

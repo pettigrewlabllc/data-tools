@@ -207,6 +207,42 @@ export function describePattern(pt: Pattern): string {
   return `${who} have ${pt.column} = ${pt.value} (${pt.value} is ${pct(pt.overallShare)} of the file).`;
 }
 
+/**
+ * The receipt in one or two plain sentences, built only from numbers already on it:
+ * "Without cleanup, 177 of 216 counties.csv rows match. After zero-padding to 5, 208 do. The other 8 all have state = AK."
+ */
+export function describeHeadline(r: Receipt, keyColumn: string, file: string, rightFile?: string): string {
+  const f = (x: number) => Math.round(x).toLocaleString('en-US');
+  const rows = `${file} ${r.leftRows === 1 ? 'row' : 'rows'}`;
+  const parts: string[] = [];
+  if (r.matchRateBefore != null && r.normalisations) {
+    const before = Math.round(r.matchRateBefore * r.leftRows);
+    parts.push(`Without cleanup, ${f(before)} of ${f(r.leftRows)} ${rows} match.`);
+    parts.push(`After ${r.normalisations}, ${f(r.matchedLeft)} ${r.matchedLeft === 1 ? 'does' : 'do'}.`);
+  } else if (r.unmatchedLeft === 0) {
+    parts.push(r.leftRows === 1 ? `The one ${file} row matches.` : `All ${f(r.leftRows)} ${rows} match.`);
+  } else {
+    parts.push(`${f(r.matchedLeft)} of ${f(r.leftRows)} ${rows} match.`);
+  }
+  const u = r.unmatchedLeft;
+  if (u > 0) {
+    const all = r.patternsLeft.find((p) => p.unmatchedCount === u);
+    const most = r.patternsLeft[0];
+    const other = 'The other';
+    if (r.emptyKeysLeft >= u / 2) parts.push(r.emptyKeysLeft >= u ? `${other} ${f(u)} have no ${keyColumn} at all.` : `${f(r.emptyKeysLeft)} of the other ${f(u)} have no ${keyColumn} at all.`);
+    else if (all) parts.push(`${other} ${f(u)} all have ${all.column} = ${all.value}.`);
+    else if (most) parts.push(`${f(most.unmatchedCount)} of the ${f(u)} that don't match have ${most.column} = ${most.value}.`);
+  }
+  // The other file's leftovers, when one value explains most of them (Puerto Rico in a file the other side lacks).
+  const ru = r.unmatchedRight, rp = r.patternsRight[0];
+  if (rightFile && ru > 0 && rp && rp.unmatchedCount * 2 >= ru) {
+    parts.push(rp.unmatchedCount === ru
+      ? `All ${f(ru)} ${rightFile} rows left over have ${rp.column} = ${rp.value}.`
+      : `${f(rp.unmatchedCount)} of the ${f(ru)} ${rightFile} rows left over have ${rp.column} = ${rp.value}.`);
+  }
+  return parts.join(' ');
+}
+
 /** "All 100 have no customer_id at all, so they had nothing to match on." Follows the unmatched count. */
 export function describeEmptyKeys(empty: number, unmatched: number, _file: string, column: string): string {
   const who = empty >= unmatched ? `All ${unmatched}` : `${empty} of the ${unmatched}`;
