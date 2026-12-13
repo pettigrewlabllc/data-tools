@@ -6,6 +6,7 @@ import { renderChangedRows, renderMovedNumbers, renderTerminal } from './report/
 import { VERSION } from './version.js';
 import { exitCode, type FailOn } from './exit-code.js';
 import { runDemo } from './demo.js';
+import { cleanUpOnInterrupt } from './cleanup.js';
 
 const HELP = `determinism-profiler ${VERSION}
 
@@ -42,6 +43,7 @@ Nothing about your data leaves your machine. The report and traces hold hashes a
 `;
 
 async function main(): Promise<number> {
+  cleanUpOnInterrupt();
   let args;
   try {
     args = parseArgs({

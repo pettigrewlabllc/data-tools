@@ -65,25 +65,33 @@ On real public data it found a genre list that came back in a different order on
 
 ## Try it
 
-See it work in a few seconds, with no Python and no data of your own. It runs a small SQL analysis with a tie in a ranking, shows you the step to fix, makes the fix and runs it again:
+It isn't on npm yet, so install it from this repo. You need Node 22 or newer.
 
 ```bash
-npx determinism-profiler --demo
+git clone https://github.com/pettigrewlabllc/data-tools.git
+cd data-tools/packages/determinism-profiler
+npm install && npm run build && npm link
+```
+
+`npm link` puts `determinism-profiler` on your PATH. Then see it work in a few seconds, with no Python and no data of your own. It runs a small SQL analysis with a tie in a ranking, shows you the step to fix, makes the fix and runs it again:
+
+```bash
+determinism-profiler --demo
 ```
 
 Then point it at your own:
 
 ```bash
-npx determinism-profiler analysis.ipynb
-npx determinism-profiler sql/
-npx determinism-profiler my_dbt_project/
+determinism-profiler analysis.ipynb
+determinism-profiler sql/
+determinism-profiler my_dbt_project/
 ```
 
 Or run it on the notebook above. It's in this repo, so run these from the repo root:
 
 ```bash
-npx determinism-profiler fixtures/determinism-profiler/nb-sample/analysis.ipynb
-npx determinism-profiler fixtures/determinism-profiler/sql-ties
+determinism-profiler fixtures/determinism-profiler/nb-sample/analysis.ipynb
+determinism-profiler fixtures/determinism-profiler/sql-ties
 ```
 
 ![The HTML report for the dbt fixture](../../docs/screens/report-1280-light.png)
@@ -201,12 +209,12 @@ It runs against real public data, written the way people write analyses ([`real/
 
 Real data also showed the limit of three runs. Chinook's "best customer per country" ranks on total spent, and some countries have customers who spent exactly the same. Three runs catch that tie some of the time, not every time. Same with averages over the 3 million taxi rows, which DuckDB adds in parallel: the last digits move on some runs. That's why tie warnings stay on the report as "worth a look" even when the runs matched.
 
-Then there are 26 fixtures in [`fixtures/determinism-profiler`](../../fixtures/determinism-profiler), each with the answer it should give. They include every bug two outside reviews found: a model fit a cell after it was built, a pivot, a `%%time` cell, a file handed between cells through a path in a variable, schema-named tables, and steps that crash on every run. `npm run accuracy` runs them all three times and writes [`accuracy.json`](../../fixtures/determinism-profiler/accuracy.json); CI fails if the numbers change.
+Then there are 35 fixtures in [`fixtures/determinism-profiler`](../../fixtures/determinism-profiler), each with the answer it should give. They include every bug two rounds of outside review found. A model fit a cell after it was built, a seed taken from the clock, a grid search and a text vectorizer that should read as the same, data in a folder next to the notebook's, a sqlite hand-off, a pivot, a `%%time` cell, schema-named tables, a SQL PIVOT, and steps that crash on every run. `npm run accuracy` runs them all three times and writes [`accuracy.json`](../../fixtures/determinism-profiler/accuracy.json); CI fails if the numbers change.
 
 | | |
 |---|---|
-| Planted causes found and confirmed | 26 of 26 |
-| Fixtures where the blame landed on the right step | 26 of 26 |
+| Planted causes found and confirmed | 34 of 34 |
+| Fixtures where the blame landed on the right step | 35 of 35 |
 | Causes reported on the clean fixtures | 0 |
 
 A test plants made-up values in the data, in SQL and code literals, in a failing `CAST`, in a cell that raises on one and in a pivot that turns them into column names, then checks that none of them shows up in anything the profiler writes.
@@ -214,7 +222,8 @@ A test plants made-up values in the data, in SQL and code literals, in a failing
 ## Limits in this version
 
 - A notebook cell that changes a variable it never names (a function that mutates a global) isn't seen. Calling a notebook function that reads a variable is handled.
-- Images and widgets in cell output aren't compared.
+- Images and widgets in cell output aren't compared. Log files a notebook writes aren't either: a log records the run, it isn't a result. A `.gz` file is compared by what's inside it, and a PDF or SVG without its creation date.
+- Files are followed anywhere inside the project (its git root), and sqlite databases through `sqlite3.connect`. A file outside the project, or a database reached some other way, shows up as a source instead of a link.
 - dbt views are re-run when read, so a random view's fingerprint can differ from what the next model saw. Tables are exact.
 - Tables, views, query results and dbt models are fingerprinted inside DuckDB, so size isn't the problem: three runs over a million rows take half a second. Notebook DataFrames are hashed with pandas in your kernel.
 

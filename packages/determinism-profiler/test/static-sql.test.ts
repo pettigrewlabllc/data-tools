@@ -74,3 +74,13 @@ describe('random() that only shuffles', () => {
     expect(causes('select * from p order by random()')).toEqual(['random@1']);
   });
 });
+
+describe('round 2: picks with ties, PIVOT reads', () => {
+  it('arg_max and mode pick one of tied rows', () => {
+    expect(causes('select user_id, arg_max(order_id, items), mode(event) from e group by 1')).toEqual(['ties@1', 'ties@1']);
+  });
+  it('PIVOT reads its source table', () => {
+    const [st] = splitStatements('create table wide as pivot staging.joined on region using sum(amount) group by segment');
+    expect(referencesOf(st).tables).toEqual(['staging.joined']);
+  });
+});
