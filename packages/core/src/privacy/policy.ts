@@ -10,7 +10,9 @@ export interface Sentence {
 }
 /** `conflicting`: the notice has a sentence that says it collects the category and another that says it does not. */
 export type Status = 'disclosed' | 'vague' | 'not_collected' | 'conflicting';
-export type LineSource = 'notice' | 'ai' | 'fides' | 'dpv' | 'ticked';
+/** `model`: a line a model proposed that passed the checks in ai.ts. `model-suggestion`: a "not collected" line a model
+ * proposed that the person accepted by hand. `ai` is the older name for `model`, kept so old policy files still open. */
+export type LineSource = 'notice' | 'model' | 'model-suggestion' | 'ai' | 'fides' | 'dpv' | 'ticked';
 export interface PolicyLine {
   category: string; status: Status; sentence?: string; quote?: string; source?: LineSource;
   /** For a conflicting line: the sentence that says the opposite of `quote`. */
@@ -90,9 +92,10 @@ export function isHeading(text: string): boolean {
 // ---------- the drafter ----------
 
 const L = (s: string) => new RegExp(s, 'i');
-interface Phrase { cat: string; re: RegExp; /** Tracking technology: "we do not use cookies" counts as a statement that it is not collected. */ tracking?: boolean; /** A broader category that goes quiet when this one matched in the same clause. */ suppresses?: string[] }
+export interface Phrase { cat: string; re: RegExp; /** Tracking technology: "we do not use cookies" counts as a statement that it is not collected. */ tracking?: boolean; /** A broader category that goes quiet when this one matched in the same clause. */ suppresses?: string[] }
 
-const PHRASES: Phrase[] = [
+/** The drafter's phrase table: which words name which category. Exported so the model checks use the same words. */
+export const PHRASES: readonly Phrase[] = [
   { cat: 'user.name', re: L(String.raw`(?<!\b(?:file|domain|user|company|product|brand|business|device|display|screen|host) )\b(?:your |full |first |last |legal )?names?\b(?! of (?:the|our|this))`) },
   { cat: 'user.contact.email', re: L(String.raw`\be-?mail(?: address(?:es)?)?\b`) },
   // "phone" alone only in a list ("name, phone and email"), never "from your phone or wearable".
@@ -144,7 +147,7 @@ const PHRASES: Phrase[] = [
 ];
 
 /** Words that make a whole sentence stand for several categories at once: vague on purpose. */
-const UMBRELLAS: { re: RegExp; cats: string[] }[] = [
+export const UMBRELLAS: readonly { re: RegExp; cats: string[] }[] = [
   { re: L(String.raw`\bonline identifiers?\b`), cats: ['user.device', 'user.unique_id'] },
   { re: L(String.raw`(?<!device |advertising |mobile |hardware |unique |online |tracking )\b(?:personal )?identifiers\b|\bidentifying information\b|\binformation that identifies you\b`), cats: ['user.name', 'user.contact', 'user.unique_id', 'user.device'] },
   // Having an account means an account ID and a login, even when the notice does not name them.
@@ -207,6 +210,23 @@ export const PURPOSES: { id: string; re: RegExp }[] = [
   { id: 'personalisation', re: L(String.raw`\bpersonali[sz]\w+\b|\btailor\b`) },
 ];
 
+/** How the drafter cuts a sentence into clauses: a table row stays whole; prose splits at "but", "however", ";" and the like. */
+const clausesOf = (body: string, kind?: Sentence['kind']) => (kind === 'row' ? [body] : body.split(/\b(?:but|however|although|while|whereas)\b|;/i));
+
+/**
+ * The clauses of a sentence the drafter reads as "we do not collect": the same test draftPolicy uses, so a model's
+ * not_collected line can be checked against it without a second copy of the pattern.
+ */
+export function negatedClauses(s: Pick<Sentence, 'text' | 'kind'>): string[] {
+  const body = s.text.replace(DNT, 'DNT');
+  const rowNo = s.kind === 'row' && ROW_NO.test(body);
+  const conditional = NEGATION.test(body) && UNLESS.test(body);
+  return clausesOf(body, s.kind).filter((c) => rowNo || (!conditional && NEGATION.test(c)));
+}
+
+/** The drafter's hedge test ("may collect", "from time to time we receive"). */
+export const isHedged = (text: string) => HEDGE.test(text);
+
 const clip = (s: string) => (s.length > 320 ? s.slice(0, 317) + '...' : s);
 const RANK: Record<string, number> = { disclosed: 2, vague: 1 };
 
@@ -236,7 +256,7 @@ export function draftPolicy(text: string): Policy {
     for (const p of PURPOSES) if (p.re.test(body) && !purposes.has(p.id)) purposes.set(p.id, { purpose: p.id, sentence: s.id });
     const rowNo = s.kind === 'row' && ROW_NO.test(body);
     const conditional = NEGATION.test(body) && UNLESS.test(body);
-    const clauses = s.kind === 'row' ? [body] : body.split(/\b(?:but|however|although|while|whereas)\b|;/i);
+    const clauses = clausesOf(body, s.kind);
     for (const clause of clauses) {
       const negated = rowNo || (!conditional && NEGATION.test(clause));
       const negateUse = !negated && !conditional && NEGATE_USE.test(clause);

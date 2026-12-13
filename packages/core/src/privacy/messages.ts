@@ -157,8 +157,15 @@ export const M = {
   noSubsets: 'No set of up to 3 columns makes half of them unique.',
 
   // ai
-  aiRejectedQuote: (cat: string) => `A model line for ${cat} was dropped because its quote is not in your notice.`,
-  aiRejectedCategory: (cat: string) => `A model line was dropped because "${cat}" is not a category this tool knows.`,
+  /** Why a model line was dropped, keyed by the reason code in ai.ts. `cat` is a label when the category is known. */
+  aiRejected: {
+    unknown_category: (cat: string) => `"${cat}" isn't a category this tool knows.`,
+    unknown_status: (cat: string) => `The model gave ${cat} a status this tool doesn't use.`,
+    quote_not_in_notice: (cat: string) => `The quote for ${cat} isn't in your notice word for word.`,
+    quote_lacks_category_words: (cat: string) => `The quote for ${cat} never names it.`,
+    rules_already_cover: (cat: string) => `The draft already has a line for ${cat}, so the model's line was ignored.`,
+    negation_not_confirmed_by_rules: (cat: string) => `The model said ${cat} isn't collected, but the sentence doesn't say that plainly.`,
+  },
 
   // errors
   notAPolicy: "This isn't a policy.yml from PrivacyDiff.",
