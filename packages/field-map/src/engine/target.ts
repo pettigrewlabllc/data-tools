@@ -6,7 +6,7 @@ import type { Path, Scalar } from './grammar';
 import type { Json } from './json';
 import { parseJson } from './json';
 
-export type TargetKind = 'schema' | 'example' | 'columns';
+export type TargetKind = 'schema' | 'example' | 'columns' | 'typescript';
 export type TargetType = 'string' | 'integer' | 'number' | 'boolean';
 
 export interface TargetField {
@@ -35,6 +35,8 @@ export interface Target {
   schema?: Record<string, unknown>;
   draft: '2020-12' | '07' | null;
   fields: TargetField[];
+  /** Fields left out, each with the reason (a list inside a list, in v1). */
+  skipped?: { id: string; reason: string }[];
 }
 
 type S = Record<string, unknown>;
@@ -100,13 +102,13 @@ const rules = (n: S): Partial<TargetField> => {
   return out;
 };
 
-function flatten(root: S, node: S, context: Path | null, path: Path, required: boolean, out: TargetField[], depth: number) {
+function flatten(root: S, node: S, context: Path | null, path: Path, required: boolean, out: TargetField[], depth: number, skipped: { id: string; reason: string }[] = []) {
   const n = norm(root, node);
   const { type, nullable } = readType(n);
   const id = (context ? `${context.join('.')}[]` + (path.length ? '.' : '') : '') + path.join('.');
   if (type === 'object' || (!type && isObj(n.properties))) {
     const req = new Set((n.required as string[]) ?? []);
-    for (const [k, child] of Object.entries((n.properties as S) ?? {})) flatten(root, child as S, context, [...path, k], req.has(k), out, depth + 1);
+    for (const [k, child] of Object.entries((n.properties as S) ?? {})) flatten(root, child as S, context, [...path, k], req.has(k), out, depth + 1, skipped);
     return;
   }
   if (type === 'array') {
@@ -115,10 +117,10 @@ function flatten(root: S, node: S, context: Path | null, path: Path, required: b
     if (it.type === 'object' && context === null) {
       out.push({ id: `${id}[]`, context, path, kind: 'object_array', nullable, required, ...rules(n) });
       const req = new Set((items.required as string[]) ?? []);
-      for (const [k, child] of Object.entries((items.properties as S) ?? {})) flatten(root, child as S, path, [k], req.has(k), out, depth + 1);
+      for (const [k, child] of Object.entries((items.properties as S) ?? {})) flatten(root, child as S, path, [k], req.has(k), out, depth + 1, skipped);
       return;
     }
-    if (it.type === 'object') throw new Error(`"${id}" is an array inside an array; v1 maps one level of nesting`);
+    if (it.type === 'object') { skipped.push({ id: `${id}[]`, reason: 'a list inside a list; v1 maps one level of nesting' }); return; }
     out.push({ id: `${id}[]`, context, path, kind: 'scalar_array', itemType: it.type as TargetType | undefined, nullable, required, ...rules(items) });
     return;
   }
@@ -138,12 +140,20 @@ export function targetFromSchema(text: string): Target {
   };
   const remote = findRemote(schema);
   if (remote) throw new Error(`the schema refers to "${remote}", which is outside this file; only local $ref (starting with #) is read, and nothing is fetched`);
+  if (schema.openapi || schema.swagger) throw new Error('this is an OpenAPI document, not the schema of one record. Paste the schema for the record you want (one entry under components.schemas)');
   const $schema = String(schema.$schema ?? '');
   const draft = /draft-07|draft-06|draft-04/.test($schema) ? '07' : '2020-12';
+  // A schema for a list of records: map one record, validate each.
+  let record: S = schema;
+  if (readType(norm(schema, schema)).type === 'array' && isObj(schema.items)) {
+    const { items, type: _t, ...rest } = schema;
+    record = { ...rest, ...norm(schema, items as S) };
+  }
   const fields: TargetField[] = [];
-  flatten(schema, schema, null, [], true, fields, 0);
+  const skipped: { id: string; reason: string }[] = [];
+  flatten(schema, record, null, [], true, fields, 0, skipped);
   if (fields.length === 0) throw new Error('the schema has no properties to map');
-  return { kind: 'schema', schema, draft, fields };
+  return { kind: 'schema', schema: record, draft, fields, skipped };
 }
 
 export interface Loosen { intAsNumber?: boolean; nullable?: boolean; optional?: boolean }
@@ -181,6 +191,7 @@ export function targetFromExample(text: string, loosen: Loosen = {}): Target {
 
 /** Column names, one per line or comma-separated. Dots nest (`customer.email`); `items[].sku` is a line item. */
 export function targetFromColumns(text: string): Target {
+  if (looksLikeTypeScript(text)) throw new Error('this looks like a TypeScript type. Choose "TypeScript type" above and it will be read as one');
   const names = text.split(/[\n,]/).map((s) => s.trim()).filter(Boolean);
   if (names.length === 0) throw new Error('no column names');
   const fields: TargetField[] = [];
@@ -196,4 +207,58 @@ export function targetFromColumns(text: string): Target {
     } else fields.push({ id: n, context: null, path: n.split('.'), kind: 'scalar', nullable: true, required: false });
   }
   return { kind: 'columns', draft: null, fields };
+}
+
+/** True when the text reads as a TypeScript type or interface rather than JSON. */
+export const looksLikeTypeScript = (text: string) => /^\s*(export\s+)?(interface\s+\w+|type\s+\w+\s*=)/m.test(text);
+
+/**
+ * A TypeScript interface or object type, as an integration developer already has it. Reads primitives,
+ * `T[]` and `Array<T>`, optional `?`, `| null`, string-literal unions (as an enum), `Date` (as date-time) and
+ * inline object types. Anything else becomes an untyped field rather than an error.
+ */
+export function targetFromTypeScript(text: string): Target {
+  const src = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  const decls = new Map<string, string>();
+  const re = /(?:export\s+)?(?:interface\s+(\w+)(?:\s+extends\s+[\w,\s]+)?\s*|type\s+(\w+)\s*=\s*)\{/g;
+  let m: RegExpExecArray | null;
+  const bodyAt = (i: number) => { let d = 0; for (let j = i; j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}' && --d === 0) return src.slice(i + 1, j); } throw new Error("the type's braces don't balance"); };
+  while ((m = re.exec(src))) decls.set(m[1] ?? m[2], bodyAt(re.lastIndex - 1));
+  if (decls.size === 0) throw new Error('no interface or object type found');
+  const first = [...decls.keys()][0];
+  const splitTop = (body: string, sep: RegExp) => { const out: string[] = []; let d = 0, cur = ''; for (const c of body) { if ('{<(['.includes(c)) d++; if ('}>)]'.includes(c)) d--; if (d === 0 && sep.test(c)) { if (cur.trim()) out.push(cur.trim()); cur = ''; } else cur += c; } if (cur.trim()) out.push(cur.trim()); return out; };
+  const typeOf = (t: string, seen: string[]): S => {
+    t = t.trim();
+    const parts = splitTop(t, /\|/);
+    if (parts.length > 1) {
+      const nonNull = parts.filter((x) => x !== 'null' && x !== 'undefined');
+      if (nonNull.every((x) => /^(['"]).*\1$/.test(x))) return { type: nonNull.length < parts.length ? ['string', 'null'] : 'string', enum: nonNull.map((x) => x.slice(1, -1)) };
+      const inner = typeOf(nonNull.join(' | '), seen);
+      return nonNull.length < parts.length && typeof inner.type === 'string' ? { ...inner, type: [inner.type, 'null'] } : inner;
+    }
+    if (t.endsWith('[]')) return { type: 'array', items: typeOf(t.slice(0, -2).replace(/^\((.*)\)$/, '$1'), seen) };
+    const arr = /^(?:Readonly)?Array<(.+)>$/.exec(t);
+    if (arr) return { type: 'array', items: typeOf(arr[1], seen) };
+    if (t.startsWith('{')) return objectOf(t.slice(1, -1), seen);
+    if (t === 'string') return { type: 'string' };
+    if (t === 'number' || t === 'bigint') return { type: 'number' };
+    if (t === 'boolean') return { type: 'boolean' };
+    if (t === 'Date') return { type: 'string', format: 'date-time' };
+    if (/^(['"]).*\1$/.test(t)) return { type: 'string', enum: [t.slice(1, -1)] };
+    if (decls.has(t) && !seen.includes(t)) return objectOf(decls.get(t)!, [...seen, t]);
+    return {};
+  };
+  const objectOf = (body: string, seen: string[]): S => {
+    const props: S = {};
+    const required: string[] = [];
+    for (const member of splitTop(body, /[;,\n]/)) {
+      const mm = /^(?:readonly\s+)?["']?([\w$-]+)["']?(\?)?\s*:\s*([\s\S]+)$/.exec(member);
+      if (!mm) continue;
+      props[mm[1]] = typeOf(mm[3], seen);
+      if (!mm[2]) required.push(mm[1]);
+    }
+    return { type: 'object', properties: props, required };
+  };
+  const schema = { $schema: 'https://json-schema.org/draft/2020-12/schema', ...objectOf(decls.get(first)!, [first]) };
+  return { ...targetFromSchema(JSON.stringify(schema)), kind: 'typescript' };
 }

@@ -31,7 +31,7 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const URL_RE = /^https?:\/\/[^\s]+$/i;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-export const ISO_TS = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/;
+export const ISO_TS = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})?$/;
 export const US_DATE = /^\d{1,2}\/\d{1,2}\/\d{4}$/;
 const NUMERIC_TEXT = /^\s*-?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*$/;
 const INT_TEXT = /^-?\d+$/;
@@ -80,7 +80,7 @@ export function classifyValues(c: ClassifyInput): { format: FormatClass; epoch?:
   if (ints) {
     const units = vs.map(epochUnit);
     const u = units[0];
-    const timeName = hint('time', 'date', 'created', 'updated', 'modified', '_at', 'ts', 'epoch', 'when');
+    const timeName = hint('time', 'date', 'created', 'updated', 'modified', '_at', 'epoch', 'when', 'start', 'end', 'period', 'expires', 'expiry', 'due', 'until', 'since', 'born', 'birth') || /(^|_)ts($|_)/.test(name);
     if (u && units.every((x) => x === u) && (timeName || u !== 's')) return { format: 'epoch', epoch: u };
   }
   if (hint('zip', 'postal') && most((s) => /^\d{5}(-\d{4})?$/.test(s))) return { format: 'zip5' };

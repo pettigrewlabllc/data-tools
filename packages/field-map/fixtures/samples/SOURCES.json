@@ -62,5 +62,33 @@
     "url": "fixtures/synthetic.ts",
     "licence": "MIT (generated for this repo)",
     "note": "Synthetic: generated, not from a real API"
+  },
+  {
+    "file": "unseen-github-issues.json",
+    "url": "https://api.github.com/repos/facebook/react/issues?per_page=20",
+    "licence": "GitHub API metadata; issue bodies removed",
+    "note": "Unseen set: first run by a cold reviewer before any scorer change (2026-12-13)",
+    "downloaded": "2026-12-13"
+  },
+  {
+    "file": "unseen-hn-search.json",
+    "url": "https://hn.algolia.com/api/v1/search (20 stories)",
+    "licence": "Hacker News via Algolia public API",
+    "note": "Unseen set; includes _highlightResult search copies",
+    "downloaded": "2026-12-13"
+  },
+  {
+    "file": "unseen-openlibrary-search.json",
+    "url": "https://openlibrary.org/search.json (20 docs)",
+    "licence": "Open Library (Internet Archive) open data",
+    "note": "Unseen set",
+    "downloaded": "2026-12-13"
+  },
+  {
+    "file": "unseen-pokeapi.ndjson",
+    "url": "https://pokeapi.co/api/v2/pokemon/{1,4,7,25,...} (6)",
+    "licence": "PokeAPI (BSD-3 code, data fair use)",
+    "note": "Unseen set; moves, game indices, cries and sprite versions dropped to keep the file small",
+    "downloaded": "2026-12-13"
   }
 ]

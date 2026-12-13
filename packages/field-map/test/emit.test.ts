@@ -19,6 +19,8 @@ const RECORDS: Json[] = [
   { id: 8, items: { sku: 'C', qty: 1 }, ts: '1731600000', n: '12.5', b: 0, price: 5, when: '2026-11-14 10:00:00.5+02:00', first: null, last: 'Lovelace', tags: [], code: 'ZZ', flag: 1, f: 1e-7 },
   { id: 9, n: ' -3 ', b: 'nope', price: null, when: '2026-11-14T25:00:00Z', items: [], c: null, tags: 'solo', flag: 'true', f: 123456789.123456789 },
   { id: null, n: 1e21, ts: 4102444800000, items: [{ sku: null }], f: 2.5e-5 },
+  { id: 10, when: '2026-11-14T10:00+0200', us: '13/04/2025', d2: '2026-11-14 10:00', first: 'X' },
+  { id: 11, when: '2026-11-14T10:00:00-0530', us: '4/13/2025', d2: '2026-11-14T10:00Z' },
 ];
 
 const MAPPINGS: FieldMapping[] = [
@@ -33,6 +35,8 @@ const MAPPINGS: FieldMapping[] = [
   f('when', { op: 'path', path: p('when') }, [{ op: 'parse_date', from: 'iso', out: 'date-time' }]),
   f('bad', { op: 'path', path: p('d2') }, [{ op: 'parse_date', from: 'iso', out: 'date' }]),
   f('usd', { op: 'path', path: p('us') }, [{ op: 'parse_date', from: 'us_date', out: 'date' }]),
+  f('dmy', { op: 'path', path: p('us') }, [{ op: 'parse_date', from: 'dmy_date', out: 'date' }]),
+  f('d2t', { op: 'path', path: p('d2') }, [{ op: 'parse_date', from: 'iso', out: 'date-time' }]),
   f('name', { op: 'concat', paths: [p('first'), p('last')], sep: ' ' }),
   f('either', { op: 'coalesce', paths: [p('last'), p('first')] }, [{ op: 'upper' }]),
   f('dollars', { op: 'path', path: p('price') }, [{ op: 'scale', power: -2 }]),
@@ -60,7 +64,7 @@ const MAPPINGS: FieldMapping[] = [
 
 describe('JSONata emitter', () => {
   it('meets the grammar semantics', async () => {
-    const [a, b, c, d] = await runAll(compileJsonata(MAPPINGS), RECORDS) as Record<string, Json>[];
+    const [a, b, c, d, ...rest] = await runAll(compileJsonata(MAPPINGS), RECORDS) as Record<string, Json>[];
     expect(a).toMatchObject({ id: '7', big: '12345678901234567890', contact: { email: 'a@x.com' }, at: '2024-11-14T16:00:00.000Z', at_ms: '2024-11-14T16:00:00.123Z', at_us: '2024-11-14T16:00:00.123Z', at_ns: '2024-11-14',
       when: '2026-11-14T10:00:00.000Z', usd: '2026-01-04', name: 'Ada', dollars: 19.99, b: true, flag: true, state: 'California', tags: ['q'], skus: ['A', 'B'], nitems: 2, qty_b: 'x', first_sku: 'A', last_sku: 'B', f_str: '0.1',
       lines: [{ sku: 'a', qty: 2, price: 0.1 }, { sku: 'b', price: 0.2 }] });
@@ -77,6 +81,12 @@ describe('JSONata emitter', () => {
     expect(d.at).toBeUndefined(); // an epoch in ms read as seconds lands past year 9999: missing
     expect(d.lines).toEqual([]);
     expect(d.f_str).toBe('0.000025');
+    const [e, g] = rest as Record<string, Json>[];
+    // Timestamps without seconds, and offsets without a colon, read the same as their full forms.
+    expect(e).toMatchObject({ when: '2026-11-14T08:00:00.000Z', dmy: '2025-04-13', d2t: '2026-11-14T10:00:00.000Z' });
+    expect(e.usd).toBeUndefined(); // 13/04 can't be month first
+    expect(g).toMatchObject({ when: '2026-11-14T15:30:00.000Z', usd: '2025-04-13', d2t: '2026-11-14T10:00:00.000Z' });
+    expect(g.dmy).toBeUndefined();
   });
 
   it('gives byte-identical text for the same mapping', () => {

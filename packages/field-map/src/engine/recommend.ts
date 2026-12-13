@@ -4,11 +4,11 @@
  * Every candidate is compiled to JSONata and run on the samples before it is scored or shown.
  */
 import { compileJsonata } from './emit-jsonata';
-import { epochSeconds, FORMAT_LABEL, type FormatClass } from './formats';
+import { epochSeconds, epochUnit, FORMAT_LABEL, type FormatClass } from './formats';
 import type { FieldMapping, Path, Scalar, Source, Transform } from './grammar';
 import { showPath } from './grammar';
 import type { Json } from './json';
-import { hasToken, nameSimilarity, tokens } from './names';
+import { GENERIC_LEAF, hasToken, nameSimilarity, tokens } from './names';
 import type { PathProfile, SourceProfile } from './profile';
 import { share } from './profile';
 import { hasRules, valueChecker } from './rules';
@@ -36,9 +36,16 @@ export interface Candidate {
   /** Records (or items) where the mapped value passes the target's rules, when it has any. */
   ruleFit?: { pass: number; of: number };
   flags: string[];
+  /** Records (or items) where the mapping produced a value at all. */
+  filled?: { present: number; of: number };
+  nameSim?: number;
+  /** Values have the format the field declares or its name suggests. */
+  strong?: boolean;
+  /** Share of produced values that pass the target's rules. */
+  ruleShare?: number;
 }
 
-export type QuestionKind = 'close_call' | 'low_score' | 'unit' | 'epoch' | 'big_integer' | 'thin';
+export type QuestionKind = 'close_call' | 'low_score' | 'unit' | 'epoch' | 'big_integer' | 'thin' | 'weak' | 'empty' | 'rules' | 'date_order';
 
 export interface QuestionOption { label: string; candidate: Candidate; samples: string[] }
 export interface Question { kind: QuestionKind; text: string; options: QuestionOption[] }
@@ -52,6 +59,8 @@ export interface FieldRec {
   /** The proposal when confident. Never set for a question or no source: nothing under the bar is pre-selected. */
   chosen: Candidate | null;
   question?: Question;
+  /** For a question: the option the scorer would pick, shown as the best guess. Never pre-approved. */
+  suggested?: Candidate;
   note?: string;
   /** For fields inside a target array: the source array they were scored under. */
   sourceContext?: string;
@@ -90,11 +99,24 @@ function proposeTransforms(f: TargetField, p: PathProfile): { transforms: Transf
       ts.push({ op: 'parse_date', from: `epoch_${p.epoch}` as const, out });
       flags.push(`read as epoch ${p.epoch === 's' ? 'seconds' : p.epoch === 'ms' ? 'milliseconds' : p.epoch === 'us' ? 'microseconds' : 'nanoseconds'}`);
     } else if (p.format === 'timestamp' || p.format === 'date') {
-      const us = p.values.some((v) => typeof v === 'string' && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v));
-      ts.push({ op: 'parse_date', from: us ? 'us_date' : 'iso', out });
+      const slashed = p.values.filter((v): v is string => typeof v === 'string' && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(v));
+      if (slashed.length) {
+        const parts = slashed.map((v) => v.split('/').map(Number));
+        const dayFirst = parts.some(([a]) => a > 12), monthFirst = parts.some(([, b]) => b > 12);
+        ts.push({ op: 'parse_date', from: dayFirst && !monthFirst ? 'dmy_date' : 'us_date', out });
+        if (!dayFirst && !monthFirst) flags.push('day or month first?');
+      } else ts.push({ op: 'parse_date', from: 'iso', out });
+    } else if (dateTarget(f) && p.allInt) {
+      // A number whose size reads as a time since 1970, with nothing in its name saying so. It gets asked about.
+      const units = p.values.map(epochUnit);
+      if (units[0] && units.every((x) => x === units[0])) {
+        ts.push({ op: 'parse_date', from: `epoch_${units[0]}` as const, out });
+        flags.push(`read as epoch ${units[0]}, from the values alone`);
+      }
     }
     return { transforms: ts, flags };
   }
+  if (p.bigInt) flags.push('IDs past 2^53: read them with a big-int-safe JSON parser');
   if (want === 'string' && !strings && (nums || (p.types.boolean ?? 0) > 0)) ts.push({ op: 'cast', to: 'string' });
   else if (want === 'integer' && strings && ['integer', 'year', 'integer_id'].includes(p.format) && !p.bigInt) ts.push({ op: 'cast', to: 'integer' });
   else if (want === 'number' && strings && (p.format === 'integer' || p.format === 'number')) ts.push({ op: 'cast', to: 'number' });
@@ -127,10 +149,11 @@ function typePart(f: TargetField, p: PathProfile | undefined, ts: Transform[], s
   const cast = ts.some((x) => x.op === 'cast' || x.op === 'parse_date');
   let s = 0, why = '';
   if (dateTarget(f)) {
-    s = ['timestamp', 'date', 'epoch'].includes(p.format) ? 1 : 0;
+    s = ['timestamp', 'date', 'epoch'].includes(p.format) ? 1 : ts.some((x) => x.op === 'parse_date') ? 0.7 : 0;
     why = s ? `${FORMAT_LABEL[p.format]} into a ${f.format}` : `${FORMAT_LABEL[p.format]} isn't a date or time`;
   } else if (want === 'string') {
-    s = strs >= 0.9 ? 1 : p.format === 'integer_id' ? 0.85 : num >= 0.9 ? 0.55 : bools >= 0.9 ? 0.3 : strs;
+    const idName = hasToken(f.path, 'id', 'ids', 'key', 'number', 'no', 'code', 'ref', 'reference');
+    s = strs >= 0.9 ? 1 : p.format === 'integer_id' && idName ? 0.85 : num >= 0.9 ? (idName ? 0.55 : 0.3) : bools >= 0.9 ? 0.3 : strs;
     why = strs >= 0.9 ? 'text into text' : `${p.format === 'integer_id' ? 'a number ID' : 'numbers'} as text`;
   } else if (want === 'integer') {
     s = ints >= 0.9 ? 1 : ['integer', 'year', 'integer_id'].includes(p.format) && strs >= 0.9 ? 0.75 : num >= 0.9 ? 0.25 : 0;
@@ -147,36 +170,71 @@ function typePart(f: TargetField, p: PathProfile | undefined, ts: Transform[], s
   return { name: 'type', points: Math.round(20 * s), of: 20, why };
 }
 
-function evidencePart(f: TargetField, p: PathProfile | undefined, sourceOp: Source['op']): ScorePart & { strong?: boolean } {
-  if (!p) return { name: 'evidence', points: 12, of: 20, why: sourceOp === 'count' ? 'counts the items' : 'built from several fields' };
+const IMAGE_WORDS = ['image', 'img', 'sprite', 'avatar', 'photo', 'picture', 'thumbnail', 'thumb', 'icon', 'logo', 'cover', 'banner'];
+const IMAGE_URL = /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)|avatar|\/images?\//i;
+const API_URL = /\/\/api\.|\/api\/|\/v\d+(\.\d+)?\/|\.json(\?|$)/i;
+const HEX_COLOUR = /^#?[0-9a-f]{6}$/i;
+
+interface Evidence extends ScorePart { strong: boolean; against: boolean; declared: boolean }
+
+/**
+ * What the values look like against what the field needs. A format the target declares (format: email, uri,
+ * date-time) is a rule: values that aren't one can't fill it. A format the name only suggests (a field called
+ * `state` or `created`) is a hint: values that match it count for the source, values that don't count for
+ * nothing, never against it. Before 2026-12-13 hints counted against too, and `state` (open/closed) came out
+ * as "nothing fits" because it wasn't a US state.
+ */
+function evidencePart(f: TargetField, p: PathProfile | undefined, sourceOp: Source['op']): Evidence {
+  if (!p) return { name: 'evidence', points: 12, of: 20, why: sourceOp === 'count' ? 'counts the items' : 'built from several fields', strong: false, against: false, declared: false };
   const pres = presence(p);
-  const want: FormatClass[] | null =
-    f.format === 'email' || hasToken(f.path, 'email') ? ['email'] :
-    f.format === 'uri' || f.format === 'url' || hasToken(f.path, 'url', 'link', 'href', 'website') ? ['url'] :
+  const declared: FormatClass[] | null =
+    f.format === 'email' ? ['email'] :
+    f.format === 'uri' || f.format === 'url' || f.format === 'iri' ? ['url'] :
     f.format === 'uuid' ? ['uuid'] :
-    dateTarget(f) || isTimeName(f.path) ? ['date', 'timestamp', 'epoch'] :
+    dateTarget(f) ? ['date', 'timestamp', 'epoch'] : null;
+  const hinted: FormatClass[] | null = declared ? null :
+    hasToken(f.path, 'email') ? ['email'] :
+    hasToken(f.path, 'url', 'link', 'href', 'website', ...IMAGE_WORDS) ? ['url'] :
+    isTimeName(f.path) ? ['date', 'timestamp', 'epoch'] :
     hasToken(f.path, 'zip', 'postal', 'postcode') ? ['zip5'] :
     hasToken(f.path, 'country') ? ['iso2', 'iso3', 'country_name'] :
-    hasToken(f.path, 'state') && !hasToken(f.path, 'status') ? ['us_state_abbr', 'us_state_name', 'us_state_fips'] :
-    null;
-  let fit = 0.5, why = FORMAT_LABEL[p.format];
-  if (want) {
-    fit = want.includes(p.format) ? 1 : 0.05;
-    why = want.includes(p.format) ? `values look like ${FORMAT_LABEL[p.format]}` : `values look like ${FORMAT_LABEL[p.format]}, not ${FORMAT_LABEL[want[0]]}`;
-  } else if (hasToken(f.path, 'id', 'key', 'uuid', 'identifier', 'sku')) {
+    hasToken(f.path, 'state') && !hasToken(f.path, 'status') ? ['us_state_abbr', 'us_state_name', 'us_state_fips'] : null;
+  let fit = 0.5, why = `values look like ${FORMAT_LABEL[p.format]}`, strong = false, against = false;
+  const want = declared ?? hinted;
+  if (want && want.includes(p.format)) { fit = 1; strong = true; }
+  else if (declared) { fit = 0.05; against = true; why = `values look like ${FORMAT_LABEL[p.format]}, not ${FORMAT_LABEL[declared[0]]}`; }
+  else if (hasToken(f.path, 'id', 'key', 'uuid', 'identifier', 'sku')) {
     fit = ['integer_id', 'text_id', 'uuid', 'integer'].includes(p.format) ? 1 : p.format === 'free_text' ? 0.05 : 0.4;
-    why = `values look like ${FORMAT_LABEL[p.format]}`;
   } else if (f.enum) {
     const vals = p.values.map((v) => String(v).toLowerCase().trim());
     const en = f.enum.map((v) => String(v).toLowerCase());
     const hit = vals.length ? vals.filter((v) => en.includes(v)).length / vals.length : 0;
     fit = hit >= 0.9 ? 1 : 0.2 + 0.6 * hit;
+    strong = hit >= 0.9;
     why = `${Math.round(hit * 100)}% of values are in the target's list`;
   } else if (p.format === 'free_text' && !hasToken(f.path, 'description', 'desc', 'summary', 'body', 'text', 'note', 'notes', 'comment', 'title', 'message', 'bio', 'place', 'address')) {
     fit = 0.35;
   }
+  const strs = p.values.filter((v): v is string => typeof v === 'string');
+  const shareOf = (re: RegExp) => (strs.length ? strs.filter((v) => re.test(v)).length / strs.length : 0);
+  // A web page, an image and an API endpoint are all URLs, and they aren't interchangeable.
+  if (p.format === 'url' && want?.includes('url')) {
+    if (hasToken(f.path, ...IMAGE_WORDS)) {
+      if (shareOf(IMAGE_URL) >= 0.8) { fit = 1; strong = true; why = 'values are image links'; }
+      else { fit = 0.05; strong = false; against = true; why = 'links, but not to images'; }
+    } else if (!hasToken(f.path, 'api', 'endpoint', 'resource', 'self') && shareOf(API_URL) >= 0.8) {
+      fit = 0.3; strong = false; why = 'values are API links, not pages';
+    } else if (!hasToken(f.path, 'api', 'endpoint', 'resource', 'self') && shareOf(IMAGE_URL) >= 0.8) {
+      fit = 0.4; strong = false; why = 'values are image links';
+    }
+  }
+  // Text fields rarely mean a link or a colour code, even when the names line up.
+  if (!want && (f.type === 'string' || f.itemType === 'string' || (!f.type && !f.itemType))) {
+    if (p.format === 'url') { fit = Math.min(fit, 0.25); why = 'values are links'; }
+    else if (shareOf(HEX_COLOUR) >= 0.9 && !hasToken(f.path, 'color', 'colour', 'hex')) { fit = 0.15; why = 'values are colour codes'; }
+  }
   const pts = Math.round(20 * fit * (0.4 + 0.6 * pres));
-  return { name: 'evidence', points: pts, of: 20, why: pres < 1 ? `${why}; present in ${share(p.present, p.total)}` : why, strong: !!want && fit === 1 };
+  return { name: 'evidence', points: pts, of: 20, why: pres < 1 ? `${why}; present in ${share(p.present, p.total)}` : why, strong, against, declared: !!declared };
 }
 
 function namePart(sim: number, why: string): ScorePart {
@@ -191,9 +249,11 @@ function draftsFor(f: TargetField, profile: SourceProfile, srcContext: Path | nu
   const drafts: Draft[] = [];
   const leafPath = f.path;
   if (f.kind === 'scalar') {
+    // `stats[].value`: a generic leaf is named by the list it sits in.
+    const named = f.context && GENERIC_LEAF.has(leafPath[leafPath.length - 1].toLowerCase()) ? [...f.context, ...leafPath] : null;
     for (const p of pool) {
       if (p.kind !== 'scalar') continue;
-      const sim = nameSimilarity(leafPath, p.path);
+      const sim = Math.max(nameSimilarity(leafPath, p.path), named ? 0.9 * nameSimilarity(named, p.path) : 0);
       const { transforms, flags } = proposeTransforms(f, p);
       drafts.push({ source: { op: 'path', path: p.path }, transforms, sourceId: p.id, name: sim, nameWhy: `${showPath(f.path)} and ${showPath(p.path)}`, flags, profile: p });
     }
@@ -263,11 +323,12 @@ async function evaluate(f: TargetField, drafts: Draft[], items: Json[], withRule
     const parts: ScorePart[] = [namePart(d.name, d.nameWhy)];
     const tp = typePart(f, d.profile, d.transforms, d.source.op);
     if (tp) parts.push(tp);
-    const ev = evidencePart(f, d.profile, d.source.op);
-    const strong = ev.strong;
-    delete ev.strong;
+    const { strong: evStrong, against, declared, ...ev } = evidencePart(f, d.profile, d.source.op);
+    // A format the name only hints at backs a source only when the names have something in common too.
+    const strong = evStrong && (declared || d.name >= 0.4);
     parts.push(ev);
     let ruleFit: Candidate['ruleFit'];
+    let ruleShare: number | undefined;
     if (check) {
       const relevant = vals.filter((v, j) => v !== undefined || f.required || !items[j]);
       let pass = 0;
@@ -279,6 +340,7 @@ async function evaluate(f: TargetField, drafts: Draft[], items: Json[], withRule
       const passPresent = vals.filter((v) => v !== undefined && (f.kind === 'scalar_array' ? Array.isArray(v) && v.every((x) => check(x)) : check(v))).length;
       const s = present === 0 ? 0 : f.required ? pass / Math.max(1, vals.length) : (passPresent / present) * (0.5 + (0.5 * present) / Math.max(1, vals.length));
       parts.push({ name: 'rules', points: Math.round(20 * s), of: 20, why: `${share(pass, vals.length)} pass the target's rules${relevant.length < vals.length ? '' : ''}` });
+      ruleShare = present ? passPresent / present : 0;
     }
     const got = parts.reduce((n, p) => n + p.points, 0), of = parts.reduce((n, p) => n + p.of, 0);
     let score = Math.round((100 * got) / of);
@@ -286,7 +348,10 @@ async function evaluate(f: TargetField, drafts: Draft[], items: Json[], withRule
     // email-shaped column for an email field). Type and rule fit alone match any text column.
     if (d.name < 0.25 && !strong) score = Math.min(score, NO_SOURCE - 5);
     // A field that needs a format (email, URL, date) can't come from values that clearly aren't one.
-    if (ev.points <= 1 && /not /.test(ev.why) && d.profile) score = Math.min(score, NO_SOURCE - 5);
+    if (against) score = Math.min(score, NO_SOURCE - 5);
+    // Search engines echo fields back with markup (`_highlightResult.title.value`). They're copies, not sources.
+    const noise = [...pathsOf(d.source)].some((p) => p.some((k) => /^_?(highlight|snippet)/i.test(k)));
+    if (noise) score = Math.max(0, score - 25);
     const examples: Candidate['examples'] = [];
     for (let j = 0; j < items.length && examples.length < 5; j++) {
       const before = d.source.op === 'path' ? getPath(items[j], d.source.path) : d.source.op === 'values' || d.source.op === 'count' || d.source.op === 'pick' ? getPath(items[j], d.source.array) : undefined;
@@ -294,8 +359,18 @@ async function evaluate(f: TargetField, drafts: Draft[], items: Json[], withRule
       examples.push({ before: d.source.op === 'concat' || d.source.op === 'coalesce' ? d.source.paths.map((p) => show(getPath(items[j], p))).join(' | ') : show(before), after: show(vals[j]) });
     }
     const reason = parts.slice().sort((a, b) => b.points / b.of - a.points / a.of)[0].why;
-    return { mapping: { target: f.path, source: d.source, transforms: d.transforms }, sourceId: d.sourceId, score, parts, reason, examples, ruleFit, flags: d.flags };
+    const filled = { present: vals.filter((v) => v !== undefined && !(Array.isArray(v) && v.length === 0)).length, of: vals.length };
+    // A source that's empty on every sample can't be told apart from anything, so it isn't a contender.
+    if (filled.present === 0) score = Math.max(0, score - 30);
+    return { mapping: { target: f.path, source: d.source, transforms: d.transforms }, sourceId: d.sourceId, score, parts, reason, examples, ruleFit, flags: noise ? [...d.flags, 'a search-highlight copy'] : d.flags, filled, nameSim: d.name, strong, ruleShare };
   }).sort((a, b) => b.score - a.score || a.sourceId.localeCompare(b.sourceId));
+}
+
+function* pathsOf(s: Source): Generator<Path> {
+  if (s.op === 'path') yield s.path;
+  else if (s.op === 'coalesce' || s.op === 'concat') yield* s.paths;
+  else if (s.op === 'values' || s.op === 'pick') yield [...s.array, ...s.field];
+  else if (s.op === 'count' || s.op === 'nested') yield s.array;
 }
 
 function getPath(v: Json | undefined, p: Path): Json | undefined {
@@ -308,51 +383,112 @@ const optionSamples = (c: Candidate) => c.examples.map((e) => e.after).slice(0, 
 
 // ---------- questions (F6)
 
-function questionFor(f: TargetField, cands: Candidate[], profile: SourceProfile, items: Json[]): { status: Status; question?: Question; note?: string; chosen: Candidate | null } {
-  const top = cands[0];
+const UNITS: Record<string, { family: string; pow: number; name: string }> = {
+  m: { family: 'length', pow: 0, name: 'metres' }, metre: { family: 'length', pow: 0, name: 'metres' }, metres: { family: 'length', pow: 0, name: 'metres' }, meter: { family: 'length', pow: 0, name: 'metres' }, meters: { family: 'length', pow: 0, name: 'metres' },
+  cm: { family: 'length', pow: -2, name: 'centimetres' }, mm: { family: 'length', pow: -3, name: 'millimetres' }, km: { family: 'length', pow: 3, name: 'kilometres' }, dm: { family: 'length', pow: -1, name: 'decimetres' },
+  kg: { family: 'mass', pow: 0, name: 'kilograms' }, kilograms: { family: 'mass', pow: 0, name: 'kilograms' }, g: { family: 'mass', pow: -3, name: 'grams' }, grams: { family: 'mass', pow: -3, name: 'grams' }, hg: { family: 'mass', pow: -1, name: 'hectograms' },
+  s: { family: 'time', pow: 0, name: 'seconds' }, sec: { family: 'time', pow: 0, name: 'seconds' }, secs: { family: 'time', pow: 0, name: 'seconds' }, seconds: { family: 'time', pow: 0, name: 'seconds' }, ms: { family: 'time', pow: -3, name: 'milliseconds' }, millis: { family: 'time', pow: -3, name: 'milliseconds' },
+  pct: { family: 'ratio', pow: -2, name: 'percent' }, percent: { family: 'ratio', pow: -2, name: 'percent' }, percentage: { family: 'ratio', pow: -2, name: 'percent' },
+};
+const unitOf = (p: Path) => { const t = p.flatMap(tokens); for (let i = t.length - 1; i >= 0; i--) if (UNITS[t[i]]) return UNITS[t[i]]; return null; };
+
+/** A target named in a unit (`height_m`, `duration_ms`) and a source that isn't: ask, or convert when both names say. */
+function unitCheck(f: TargetField, top: Candidate, p: PathProfile | undefined): { auto?: Candidate; question?: Question } {
+  const tu = unitOf(f.path);
+  if (!tu || !p || top.mapping.transforms.some((t) => t.op === 'scale' || t.op === 'parse_date') || isCentsName(p.path)) return {};
+  const nums = p.values.filter((v): v is number => typeof v === 'number');
+  if (!nums.length || nums.length < p.values.length * 0.9) return {};
+  const su = unitOf(p.path);
+  const scaled = (pow: number): Candidate => ({ ...top, mapping: { ...top.mapping, transforms: [...top.mapping.transforms, { op: 'scale', power: pow }] }, flags: [...top.flags, `${pow < 0 ? '÷' : '×'} ${10 ** Math.abs(pow)}`] });
+  if (su && su.family === tu.family) {
+    const pow = su.pow - tu.pow;
+    return pow === 0 ? {} : { auto: { ...scaled(pow), flags: [...top.flags, `${su.name} to ${tu.name}, from the names`] } };
+  }
+  const show = (pow: number) => nums.slice(0, 5).map((n) => String(Number((n * 10 ** pow).toPrecision(12))));
+  const pows = tu.family === 'ratio' ? [0, 2, -2] : [0, -1, -2, -3];
+  return { question: { kind: 'unit', text: `Is ${p.id} already in ${tu.name}? ${f.id} says ${tu.name}, and nothing says what unit ${p.id} uses.`,
+    options: pows.map((pw) => ({ label: pw === 0 ? `Already ${tu.name} (as is)` : `${pw < 0 ? 'Divide' : 'Multiply'} by ${10 ** Math.abs(pw)}`, candidate: pw === 0 ? top : scaled(pw), samples: show(pw) })) } };
+}
+
+const optionsFrom = (cands: Candidate[], n = 3): QuestionOption[] => cands.slice(0, n).map((c) => ({ label: c.sourceId, candidate: c, samples: optionSamples(c) }));
+const hasRealRules = (f: TargetField) => !!(f.enum || f.format || f.pattern || f.minimum !== undefined || f.maximum !== undefined);
+
+function questionFor(f: TargetField, cands: Candidate[], profile: SourceProfile, items: Json[]): { status: Status; question?: Question; suggested?: Candidate; note?: string; chosen: Candidate | null } {
+  let top = cands[0];
   if (!top || top.score < NO_SOURCE) return { status: 'no_source', chosen: null, note: `Nothing in the samples fits ${f.id}.` };
   const p = profile.paths.find((x) => x.id === top.sourceId);
+  const ask = (kind: QuestionKind, text: string, options = optionsFrom(cands), suggested: Candidate | undefined = top) =>
+    ({ status: 'question' as Status, chosen: null, suggested, question: { kind, text, options } });
 
-  // Thin samples (F9): fewer than 3 distinct records, or every value the same.
-  if (profile.thin || (p && p.present > 1 && p.distinct === 1 && top.mapping.source.op === 'path')) {
-    top.score = Math.min(top.score, T - 1);
-    const why = profile.thin ? `There are only ${profile.records} distinct records` : `Every value of ${p!.id} is the same`;
-    return { status: 'question', chosen: null, question: { kind: 'thin', text: `${why}, so this can't be confirmed from the samples. Use ${top.sourceId} for ${f.id}?`, options: cands.slice(0, 3).map((c) => ({ label: c.sourceId, candidate: c, samples: optionSamples(c) })) } };
+  // Thin samples (F9): fewer than 3 distinct records, or every value the same. The best guess is offered, not taken.
+  const second0 = cands[1];
+  const clear = !second0 || top.score - second0.score >= G || ((top.nameSim ?? 0) >= 0.95 && (second0.nameSim ?? 0) < 0.95);
+  if (profile.thin || (p && p.present > 1 && p.distinct === 1 && top.mapping.source.op === 'path' && !(clear && (top.nameSim ?? 0) >= 0.7))) {
+    const why = profile.thin ? `With ${profile.records === 1 ? 'one record' : `only ${profile.records} records`}, this can't be confirmed from the values` : `Every value of ${p!.id} is the same, so the values can't confirm it`;
+    return ask('thin', `${why}. Best guess for ${f.id}: ${top.sourceId}.`);
   }
   // Big integers into a number: precision would be lost.
   if (p?.bigInt && (f.type === 'integer' || f.type === 'number')) {
     const asText: Candidate = { ...top, mapping: { ...top.mapping, transforms: [{ op: 'cast', to: 'string' }] }, flags: [...top.flags, 'kept as text'] };
-    return { status: 'question', chosen: null, question: { kind: 'big_integer', text: `${p.id} holds integers too big for JavaScript to keep exactly (above 2^53). ${f.id} wants a number. Keep them as text instead?`, options: [{ label: 'Keep as text (exact)', candidate: asText, samples: p.values.slice(0, 5).map(String) }] } };
+    return ask('big_integer', `${p.id} holds integers too big for JavaScript to keep exactly (above 2^53). ${f.id} wants a number. Keep them as text instead?`, [{ label: 'Keep as text (exact)', candidate: asText, samples: p.values.slice(0, 5).map(String) }], asText);
   }
   // Close calls and low scores.
   const second = cands[1];
-  if (top.score < T || (second && top.score - second.score < G)) {
-    const close = second && top.score - second.score < G;
-    const opts = cands.slice(0, close ? Math.min(3, cands.filter((c) => top.score - c.score < G).length) : 3);
+  // An exact name match isn't a close call with a near one (`name` against `species.name`).
+  const exactWins = (top.nameSim ?? 0) >= 0.95 && second && (second.nameSim ?? 0) < 0.95;
+  if (top.score < T || (second && top.score - second.score < G && !exactWins)) {
+    const close = second && top.score - second.score < G && !exactWins;
+    const opts = optionsFrom(cands, close ? Math.min(3, cands.filter((c) => top.score - c.score < G).length) : 3);
+    const names = opts.map((o) => o.label);
     const text = close
-      ? `Which one is ${f.id}? ${opts.length > 2 ? opts.slice(0, -1).map((o) => o.sourceId).join(', ') + ' and ' + opts[opts.length - 1].sourceId : opts.map((o) => o.sourceId).join(' and ')} score within ${G} points of each other.`
+      ? `Which one is ${f.id}? ${names.length > 2 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names.join(' and ')} score within ${G} points of each other.`
       : `The best match for ${f.id} scores ${top.score}, under ${T}. Is it one of these?`;
-    return { status: 'question', chosen: null, question: { kind: close ? 'close_call' : 'low_score', text, options: opts.map((c) => ({ label: c.sourceId, candidate: c, samples: optionSamples(c) })) } };
+    return ask(close ? 'close_call' : 'low_score', text, opts);
+  }
+  // A mapping that produces nothing, or values that fail the target's own rules, isn't confident whatever it scores.
+  if (top.filled && top.filled.present === 0) return ask('empty', `${top.sourceId} gives nothing on your samples, so ${f.id} can't be checked. Use it anyway, or pick another?`);
+  if (top.ruleShare !== undefined && top.ruleShare < 0.8 && top.filled && top.filled.present > 0) {
+    return ask('rules', `Only ${Math.round(top.ruleShare * top.filled.present)} of ${top.filled.present} values from ${top.sourceId} pass the rules for ${f.id}. Use it anyway, or pick another?`);
+  }
+  // One partial name match and nothing in the values to back it up: a guess, so ask.
+  if ((top.nameSim ?? 1) < 0.7 && !top.strong && !(hasRealRules(f) && (top.ruleShare ?? 0) >= 0.95)) {
+    return ask('weak', `${top.sourceId} is the closest match for ${f.id}, but only part of the name matches and the values don't confirm it.`);
   }
   // Units: cents or dollars can't be told from values (F5).
   if ((f.type === 'number' || (!f.type && isMoneyName(f.path))) && isMoneyName(f.path) && p && p.allInt && !top.mapping.transforms.some((t) => t.op === 'scale') && !isCentsName(f.path)) {
-    const dollars = top;
     const cents: Candidate = { ...top, mapping: { ...top.mapping, transforms: [...top.mapping.transforms, { op: 'scale', power: -2 }] }, flags: [...top.flags, 'cents to dollars'] };
     const vals = p.values.filter((v) => typeof v === 'number' || typeof v === 'string').slice(0, 5);
-    return { status: 'question', chosen: null, question: { kind: 'unit', text: `Is ${p.id} in dollars or cents? Every value is a whole number, so the values can't tell.`, options: [
-      { label: 'Dollars (as is)', candidate: dollars, samples: vals.map((v) => String(v)) },
+    return ask('unit', `Is ${p.id} in dollars or cents? Every value is a whole number, so the values can't tell.`, [
+      { label: 'Dollars (as is)', candidate: top, samples: vals.map((v) => String(v)) },
       { label: 'Cents (divide by 100)', candidate: cents, samples: vals.map((v) => String(Number(v) / 100)) },
-    ] } };
+    ], top);
   }
-  // Epochs: a reading outside 1990–2040.
+  // Other units the target's name gives (`height_m`, `weight_kg`, `duration_ms`).
+  const u = unitCheck(f, top, p);
+  if (u.question) return ask('unit', u.question.text, u.question.options, undefined);
+  if (u.auto) top = u.auto;
+  // Dates written with slashes where the day and month can't be told apart.
+  if (top.flags.includes('day or month first?')) {
+    const alt = (from: 'us_date' | 'dmy_date'): Candidate => ({ ...top, mapping: { ...top.mapping, transforms: top.mapping.transforms.map((t) => (t.op === 'parse_date' ? { ...t, from } : t)) } });
+    const vals = p ? p.values.slice(0, 5).map(String) : [];
+    return ask('date_order', `Are the dates in ${top.sourceId} month first (US) or day first? Every value would read either way.`, [
+      { label: 'Month first (4/1/2026 is April 1)', candidate: alt('us_date'), samples: vals },
+      { label: 'Day first (4/1/2026 is 4 January)', candidate: alt('dmy_date'), samples: vals },
+    ], undefined);
+  }
+  // Epochs: a reading outside 1990–2040, or a number read as a time from its size alone.
   const pd = top.mapping.transforms.find((t) => t.op === 'parse_date');
   if (pd && pd.op === 'parse_date' && pd.from.startsWith('epoch') && p) {
     const unit = pd.from.slice(6) as 's' | 'ms' | 'us' | 'ns';
     const years = p.values.map((v) => new Date(epochSeconds(v, unit) * 1000).getUTCFullYear());
-    if (years.some((y) => y < 1990 || y > 2040)) {
+    const guessed = top.flags.some((x) => x.includes('from the values alone'));
+    if (guessed || years.some((y) => y < 1990 || y > 2040)) {
       const units = ['s', 'ms', 'us', 'ns'] as const;
-      const opts = units.map((u) => ({ label: u === 's' ? 'Seconds' : u === 'ms' ? 'Milliseconds' : u === 'us' ? 'Microseconds' : 'Nanoseconds', candidate: { ...top, mapping: { ...top.mapping, transforms: top.mapping.transforms.map((t) => (t === pd ? { ...pd, from: `epoch_${u}` as const } : t)) } }, samples: p.values.slice(0, 5).map((v) => new Date(epochSeconds(v, u) * 1000).toISOString()) }));
-      return { status: 'question', chosen: null, question: { kind: 'epoch', text: `Is ${p.id} in seconds or milliseconds? Some readings land before 1990 or after 2040, which usually means the unit is wrong.`, options: opts } };
+      const opts = units.map((un) => ({ label: un === 's' ? 'Seconds' : un === 'ms' ? 'Milliseconds' : un === 'us' ? 'Microseconds' : 'Nanoseconds', candidate: { ...top, mapping: { ...top.mapping, transforms: top.mapping.transforms.map((t) => (t === pd ? { ...pd, from: `epoch_${un}` as const } : t)) } }, samples: p.values.slice(0, 5).map((v) => { const d = new Date(epochSeconds(v, un) * 1000); return Number.isNaN(d.getTime()) ? 'not a date' : d.toISOString(); }) }));
+      const text = guessed
+        ? `Is ${p.id} a time? Its name doesn't say so, but its values read as ${unit === 's' ? 'seconds' : unit} since 1970 (${new Date(epochSeconds(p.values[0], unit) * 1000).toISOString().slice(0, 10)} for the first one).`
+        : `Is ${p.id} in seconds or milliseconds? Some readings land before 1990 or after 2040, which usually means the unit is wrong.`;
+      return ask('epoch', text, opts, opts.find((o) => o.candidate.mapping.transforms.some((t) => t.op === 'parse_date' && t.from === pd.from))?.candidate);
     }
   }
   void items;
@@ -444,7 +580,8 @@ export async function scoreProposal(target: Target, f: TargetField, mapping: Fie
   const firstPath: Path | null = s.op === 'path' ? s.path : s.op === 'coalesce' || s.op === 'concat' ? s.paths[0] : s.op === 'values' ? [...s.array, ...s.field] : s.op === 'pick' ? [...s.array, ...s.field] : s.op === 'count' || s.op === 'nested' ? s.array : null;
   const pf = s.op === 'path' ? profile.paths.find((p) => JSON.stringify(p.path) === JSON.stringify(s.path) && JSON.stringify(p.context) === JSON.stringify(srcCtx)) : undefined;
   const id = s.op === 'path' ? (pf?.id ?? showPath(s.path)) : s.op === 'concat' ? s.paths.map(showPath).join(' + ') : s.op === 'coalesce' ? s.paths.map(showPath).join(' or ') : s.op === 'count' ? `count(${showPath(s.array)}[])` : s.op === 'constant' ? `constant ${JSON.stringify(s.value)}` : s.op === 'values' ? `${showPath(s.array)}[]${s.field.length ? '.' + showPath(s.field) : ''}` : s.op === 'pick' ? `${showPath(s.array)}[${typeof s.which === 'string' ? s.which : `${showPath(s.which.key)}=${JSON.stringify(s.which.equals)}`}].${showPath(s.field)}` : `${showPath(s.array)}[]`;
-  const draft: Draft = { source: s, transforms: mapping.transforms, sourceId: id, name: firstPath ? nameSimilarity(f.path, firstPath) : 0.5, nameWhy: firstPath ? `${showPath(f.path)} and ${showPath(firstPath)}` : 'a fixed value', flags, profile: pf };
+  const transforms = mapping.transforms.length === 0 && pf && s.op === 'path' ? proposeTransforms(f, pf).transforms : mapping.transforms;
+  const draft: Draft = { source: s, transforms, sourceId: id, name: firstPath ? nameSimilarity(f.path, firstPath) : 0.5, nameWhy: firstPath ? `${showPath(f.path)} and ${showPath(firstPath)}` : 'a fixed value', flags, profile: pf };
   const items = srcCtx ? records.flatMap((r) => { const v = getPath(r, srcCtx); return Array.isArray(v) ? v : v && typeof v === 'object' ? [v] : []; }) : records;
   const [c] = await evaluate(f, [draft], items.slice(0, SCORE_RECORDS), target.kind !== 'columns');
   return c;

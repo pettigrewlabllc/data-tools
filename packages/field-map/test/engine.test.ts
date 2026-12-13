@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadFiles, loadText, parseJson } from '../src/engine/json';
 import { profileRecords } from '../src/engine/profile';
-import { targetFromColumns, targetFromExample, targetFromSchema } from '../src/engine/target';
+import { targetFromColumns, targetFromExample, targetFromSchema, targetFromTypeScript } from '../src/engine/target';
 import { recommend, T } from '../src/engine/recommend';
 import { validateMapping as checkGrammar } from '../src/engine/grammar';
 import { compileJsonata } from '../src/engine/emit-jsonata';
@@ -149,5 +149,60 @@ describe('model drafts', () => {
     expect(res.accepted.map((a) => [a.target, a.candidate.sourceId])).toEqual([['price', 'sale_price']]);
     expect(res.rejected.map((r) => r.target)).toEqual(['email', 'nope', 'price']);
     expect(res.accepted[0].candidate.score).toBeGreaterThan(0);
+  });
+});
+
+describe('real-API shapes (from the 2026-12-13 cold trial)', () => {
+  const issues = Array.from({ length: 12 }, (_, i) => ({
+    url: `https://api.example.com/repos/a/b/issues/${i}`, html_url: `https://example.com/a/b/issues/${i}`, state: i % 3 ? 'open' : 'closed',
+    user: { login: `u${i}`, avatar_url: `https://avatars.example.com/u/${i}?v=4`, url: `https://api.example.com/users/u${i}` },
+    species: { url: `https://api.example.com/v2/species/${i}/` }, sprites: { front_default: `https://img.example.com/${i}.png` },
+    height: 4 + i, labels: [{ id: 100 + i, name: `bug${i % 3}`, color: 'd73a4a' }],
+  }));
+  it('maps a field named state with open/closed values, not "nothing fits"', async () => {
+    const r = await rec(issues, { state: { type: 'string', enum: ['open', 'closed'] } });
+    expect(r.fields[0]).toMatchObject({ status: 'confident', chosen: { sourceId: 'state' } });
+  });
+  it('picks the web page over the API link for a url, and never an API link for an image', async () => {
+    const r = await rec(issues, { url: { type: 'string', format: 'uri' }, sprite_url: { type: 'string', format: 'uri' } });
+    // It may ask (a field named exactly `url` is a real contender), but the page link ranks first.
+    expect(r.fields[0].candidates[0].sourceId).toBe('html_url');
+    expect(r.fields[1].chosen?.sourceId ?? r.fields[1].candidates[0].sourceId).toBe('sprites.front_default');
+  });
+  it('asks about a unit the target name gives and the source name doesn\'t', async () => {
+    const r = await rec(issues, { height_m: { type: 'number' } });
+    expect(r.fields[0].question?.kind).toBe('unit');
+  });
+  it('converts when both names give the unit', async () => {
+    const r = await rec(issues.map((x) => ({ height_cm: x.height })), { height_m: { type: 'number' } });
+    expect(r.fields[0].chosen?.mapping.transforms).toEqual([{ op: 'scale', power: -2 }]);
+  });
+  it('takes label names for a list of labels, not colours or ids', async () => {
+    const r = await rec(issues, { labels: { type: 'array', items: { type: 'string' } } });
+    expect((r.fields[0].chosen ?? r.fields[0].candidates[0]).sourceId).toBe('labels[].name');
+  });
+  it('offers best guesses for one response instead of a wall of open questions', async () => {
+    const r = await rec(issues.slice(0, 1), { state: { type: 'string' } });
+    expect(r.fields[0]).toMatchObject({ status: 'question', question: { kind: 'thin' }, suggested: { sourceId: 'state' } });
+  });
+});
+
+describe('target shapes', () => {
+  it('reads a TypeScript interface', () => {
+    const t = targetFromTypeScript(`export interface Issue {\n  id: number;\n  title?: string;\n  state: 'open' | 'closed';\n  labels: string[];\n  closed_at: Date | null;\n  author: { login: string };\n}`);
+    expect(t.fields.map((f) => [f.id, f.type ?? f.itemType, f.required])).toEqual([['id', 'number', true], ['title', 'string', false], ['state', 'string', true], ['labels[]', 'string', true], ['closed_at', 'string', true], ['author.login', 'string', true]]);
+    expect(t.fields.find((f) => f.id === 'state')!.enum).toEqual(['open', 'closed']);
+  });
+  it('maps one record of a list schema, skips a list inside a list, and names an OpenAPI document', () => {
+    const t = targetFromSchema(JSON.stringify({ type: 'array', items: { type: 'object', properties: { a: { type: 'string' }, grid: { type: 'array', items: { type: 'object', properties: { rows: { type: 'array', items: { type: 'object', properties: { x: { type: 'string' } } } } } } } } } }));
+    expect(t.fields.map((f) => f.id)).toEqual(['a', 'grid[]']);
+    expect(t.skipped).toEqual([{ id: 'grid[].rows[]', reason: expect.stringMatching(/list inside a list/) }]);
+    expect(() => targetFromSchema('{"openapi":"3.1.0","paths":{}}')).toThrow(/OpenAPI document/);
+    expect(() => targetFromColumns('interface A { id: string }')).toThrow(/TypeScript type/);
+  });
+  it('finds records in JSON:API and nested envelopes, and reads responses pasted back to back', () => {
+    expect(loadText('a', '{"data":[{"id":"1"},{"id":"2"}],"included":[{"id":"9"}]}').records).toHaveLength(2);
+    expect(loadText('b', '{"result":{"orders":[{"a":1},{"a":2}]}}').recordRoot).toEqual(['result', 'orders']);
+    expect(loadText('c', '{\n  "a": 1\n}\n{\n  "a": 2\n}\n').records).toHaveLength(2);
   });
 });

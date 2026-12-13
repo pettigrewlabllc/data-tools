@@ -19,7 +19,7 @@ export interface Task {
   recordRoot?: string[];
   /** The target as a JSON Schema. The example-record and column-list kinds are derived from it. */
   schema: Record<string, unknown>;
-  labels: Record<string, string | null>;
+  labels: Record<string, string | string[] | null>;
   /** Kinds this task is run under. Default: all three. */
   kinds?: ('schema' | 'example' | 'columns')[];
 }

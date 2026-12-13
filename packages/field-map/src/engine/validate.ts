@@ -22,7 +22,7 @@ function ajvFor(t: Target) {
   return getAjv();
 }
 
-export interface FieldValidation { field: string; pass: number; of: number; failures: { record: number; reason: string }[] }
+export interface FieldValidation { field: string; pass: number; of: number; filled: number; failures: { record: number; reason: string }[] }
 export interface Validation { records: number; passing: number; fields: FieldValidation[]; outputs: (Json | undefined)[]; failing: { record: number; errors: string[] }[] }
 
 const fieldOf = (e: ErrorObject): string => {
@@ -43,7 +43,7 @@ export function describeError(e: ErrorObject): string {
 export async function validateMapping(target: Target, mappings: FieldMapping[], records: Json[]): Promise<Validation> {
   const outputs = await runAll(compileJsonata(mappings), records);
   const fields = new Map<string, FieldValidation>();
-  for (const f of target.fields) fields.set(f.id, { field: f.id, pass: 0, of: 0, failures: [] });
+  for (const f of target.fields) fields.set(f.id, { field: f.id, pass: 0, of: 0, filled: 0, failures: [] });
   const failing: Validation['failing'] = [];
   if (!target.schema) {
     // A column list has no rules: every record "passes", and the per-field count is how often it's filled.
@@ -51,7 +51,7 @@ export async function validateMapping(target: Target, mappings: FieldMapping[], 
       for (const f of target.fields) {
         const fv = fields.get(f.id)!;
         fv.of++;
-        if (f.context === null && f.kind !== 'object_array' && getAt(o, f.path) !== undefined) fv.pass++;
+        if (f.context === null && f.kind !== 'object_array' && getAt(o, f.path) !== undefined) { fv.pass++; fv.filled++; }
       }
     });
     return { records: records.length, passing: records.length, fields: [...fields.values()], outputs, failing };
@@ -64,6 +64,8 @@ export async function validateMapping(target: Target, mappings: FieldMapping[], 
     for (const e of errs) { const id = fieldOf(e); if (!bad.has(id)) bad.set(id, describeError(e)); }
     for (const fv of fields.values()) {
       fv.of++;
+      const tf = target.fields.find((x) => x.id === fv.field);
+      if (tf && tf.context === null && getAt(o, tf.path) !== undefined) fv.filled++;
       const reason = bad.get(fv.field) ?? [...bad.entries()].find(([k]) => k.startsWith(fv.field.replace(/\[\]$/, '')))?.[1];
       if (reason) { if (fv.failures.length < 20) fv.failures.push({ record: i, reason }); } else fv.pass++;
     }

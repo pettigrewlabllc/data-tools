@@ -129,7 +129,7 @@ def _digits(v, drop):
         return int(s[: len(s) - drop])
     return None
 
-_ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}):(\d{2})(\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})?$")
+_ISO = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d{1,9})?)?)?(Z|[+-]\d{2}:?\d{2})?$")
 
 def _iso(v):
     if not isinstance(v, str):
@@ -142,24 +142,32 @@ def _iso(v):
         day = date(int(y), int(mo), int(d))
     except ValueError:
         return None
+    s = s or "00"
     if h is not None and (int(h) > 23 or int(mi) > 59 or int(s) > 59):
         return None
     secs = (day - date(1970, 1, 1)).days * 86400 + (int(h) * 3600 + int(mi) * 60 + int(s) if h is not None else 0)
     ms = secs * 1000 + (int((frac + "000")[1:4]) if frac else 0)
     if off and off != "Z":
         sign = 1 if off[0] == "+" else -1
-        ms -= sign * (int(off[1:3]) * 60 + int(off[4:6])) * 60000
+        off = off.replace(":", "")
+        ms -= sign * (int(off[1:3]) * 60 + int(off[3:5])) * 60000
     return _ms(ms)
 
-def _usdate(v):
+def _usdate(v, day_first=False):
     m = re.match(r"^(\d{1,2})/(\d{1,2})/(\d{4})$", v) if isinstance(v, str) else None
-    return _iso("%s-%02d-%02d" % (m.group(3), int(m.group(1)), int(m.group(2)))) if m and len(m.group(1)) <= 2 else None
+    if not m:
+        return None
+    a, b = int(m.group(1)), int(m.group(2))
+    mo, d = (b, a) if day_first else (a, b)
+    return _iso("%s-%02d-%02d" % (m.group(3), mo, d))
 
 def _date(v, frm, out):
     if frm == "iso":
         r = _iso(v)
     elif frm == "us_date":
         r = _usdate(v)
+    elif frm == "dmy_date":
+        r = _usdate(v, True)
     elif frm == "epoch_s":
         n = _num(v)
         r = _ms(n * 1000) if n is not None else None

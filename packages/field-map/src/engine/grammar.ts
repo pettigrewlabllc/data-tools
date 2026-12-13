@@ -8,7 +8,7 @@
 export type Path = string[];
 export type Scalar = string | number | boolean | null;
 
-export type DateFrom = 'iso' | 'epoch_s' | 'epoch_ms' | 'epoch_us' | 'epoch_ns' | 'us_date';
+export type DateFrom = 'iso' | 'epoch_s' | 'epoch_ms' | 'epoch_us' | 'epoch_ns' | 'us_date' | 'dmy_date';
 export type CastTo = 'string' | 'integer' | 'number' | 'boolean';
 
 export type Transform =
@@ -42,7 +42,7 @@ export interface FieldMapping {
 export const MAX_OPS = 5;
 export const SOURCE_OPS = ['path', 'coalesce', 'concat', 'pick', 'values', 'count', 'constant', 'nested'] as const;
 export const TRANSFORM_OPS = ['trim', 'lower', 'upper', 'cast', 'parse_date', 'scale', 'value_map'] as const;
-export const DATE_FROM: DateFrom[] = ['iso', 'epoch_s', 'epoch_ms', 'epoch_us', 'epoch_ns', 'us_date'];
+export const DATE_FROM: DateFrom[] = ['iso', 'epoch_s', 'epoch_ms', 'epoch_us', 'epoch_ns', 'us_date', 'dmy_date'];
 export const CAST_TO: CastTo[] = ['string', 'integer', 'number', 'boolean'];
 
 export function showPath(p: Path): string {

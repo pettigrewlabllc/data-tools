@@ -3,13 +3,14 @@
 const SYNONYMS: string[][] = [
   ['email', 'mail', 'emailaddress', 'e-mail'],
   ['phone', 'tel', 'telephone', 'mobile', 'cell'],
-  ['created', 'creation', 'inserted', 'createdat', 'datecreated', 'createdon', 'added'],
+  ['created', 'creation', 'inserted', 'createdat', 'datecreated', 'createdon', 'added', 'posted', 'published'],
   ['updated', 'modified', 'changed', 'updatedat', 'lastmodified', 'updatedon'],
   ['price', 'cost', 'amount', 'rate'],
   ['total', 'amount', 'grandtotal', 'sum'],
   ['quantity', 'qty', 'count', 'units'],
+  ['count', 'num', 'number', 'total'],
   ['name', 'title', 'label', 'displayname', 'fullname'],
-  ['id', 'identifier', 'key', 'uuid', 'guid'],
+  ['id', 'identifier', 'key', 'uuid', 'guid', 'ref', 'reference'],
   ['zip', 'postal', 'postcode', 'zipcode', 'postalcode'],
   ['state', 'region', 'province'],
   ['country', 'nation', 'countrycode'],
@@ -37,16 +38,20 @@ const SYNONYMS: string[][] = [
   ['percent', 'pct', 'percentage'],
   ['precipitation', 'rain', 'rainfall'],
   ['citations', 'cited', 'citation'],
+  ['score', 'points', 'votes', 'karma', 'rating'],
+  ['likes', 'thumbsup', 'thumbs', 'upvotes', 'plusone', 'hearts'],
 ];
 
 const STOP = new Set(['the', 'of', 'a', 'is', 'data', 'attributes', 'properties', 'fields', 'info']);
 /** Unit suffixes say how a value is written, not what it is: `total_cents` is a total. */
-const UNITS = new Set(['cents', 'minor', 'pct', 'percent', 'ms', 'usd', 'eur', 'gbp', 'kg', 'km', 'mph', 'utc', 'iso']);
+const UNITS = new Set(['cents', 'minor', 'pct', 'percent', 'ms', 'usd', 'eur', 'gbp', 'kg', 'km', 'mph', 'utc', 'iso', 'f', 'c', 'fahrenheit', 'celsius', 'm', 'cm', 'mm', 'g', 'lb', 'lbs', 'sec', 'secs']);
 /** Leaves that only say "the value of the parent": localized text (`category.en`) and `x.value`. */
-const GENERIC_LEAF = new Set(['en', 'de', 'fr', 'es', 'se', 'no', 'it', 'nl', 'pt', 'ja', 'zh', 'value', 'val', 'text', 'raw', 'content', 'v']);
+export const GENERIC_LEAF = new Set(['en', 'de', 'fr', 'es', 'se', 'no', 'it', 'nl', 'pt', 'ja', 'zh', 'value', 'val', 'text', 'raw', 'content', 'v']);
 
 export function tokens(s: string): string[] {
   return s
+    .replace(/\+1/g, ' plusone ')
+    .replace(/-1/g, ' minusone ')
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
     .toLowerCase()
@@ -57,23 +62,13 @@ export function tokens(s: string): string[] {
 const flat = (s: string) => tokens(s).join('');
 const meaning = (s: string) => { const t = tokens(s); const m = t.filter((x) => !UNITS.has(x)); return m.length ? m : t; };
 /** `open_access` → "oa": a short leaf can be the other name's initials. */
-let initialsCache = new Map<string, string>();
-function initials(flatName: string): string {
-  return initialsCache.get(flatName) ?? flatName;
-}
-export function registerInitials(name: string): void {
-  const t = tokens(name);
-  if (t.length >= 2) initialsCache.set(t.join(''), t.map((x) => x[0]).join(''));
-  if (initialsCache.size > 5000) initialsCache = new Map();
-}
+const initials = (t: string[]) => (t.length >= 2 ? t.map((x) => x[0]).join('') : null);
 
 const GROUP = new Map<string, Set<number>>();
 SYNONYMS.forEach((g, i) => g.forEach((w) => { const s = GROUP.get(w) ?? new Set(); s.add(i); GROUP.set(w, s); }));
 
 function tokenSim(a: string, b: string): number {
   if (a === b) return 1;
-  if (b.length >= 2 && b.length <= 4 && a.length > b.length && initials(a) === b) return 0.8;
-  if (a.length >= 2 && a.length <= 4 && b.length > a.length && initials(b) === a) return 0.8;
   const ga = GROUP.get(a), gb = GROUP.get(b);
   if (ga && gb && [...ga].some((g) => gb.has(g))) return 0.85;
   if (a.length >= 3 && b.length >= 3 && (a.startsWith(b) || b.startsWith(a))) return 0.7;
@@ -104,11 +99,12 @@ function listSim(a: string[], b: string[]): number {
 
 /** One name, whole: `createdAt` vs `created_at` vs `created`. */
 export function leafSim(a: string, b: string): number {
-  registerInitials(a); registerInitials(b);
   const ta = meaning(a), tb = meaning(b);
   const fa = ta.join(''), fb = tb.join('');
   if (!fa || !fb) return 0;
   if (fa === fb) return 1;
+  // `is_oa` for `open_access`: a short name can be the other's initials.
+  if ((initials(ta) === fb && fb.length <= 4) || (initials(tb) === fa && fa.length <= 4)) return 0.8;
   const whole = tokenSim(fa, fb);
   // Every word of the shorter name appears in the longer one: `price` in `sale_price`, `email` in `email_address`.
   const [short, long] = ta.length <= tb.length ? [ta, tb] : [tb, ta];
