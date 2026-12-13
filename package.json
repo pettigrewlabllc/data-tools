@@ -16,7 +16,7 @@
     "accuracy:valentine": "tsx fixtures/join-receipt/valentine/run.ts",
     "accuracy:valentine:label": "tsx fixtures/join-receipt/valentine/label.ts",
     "accuracy:privacydiff": "tsx fixtures/privacydiff/accuracy.ts",
-    "eval:heldout": "tsx fixtures/privacydiff/heldout/score.ts",
+    "eval:heldout": "tsx fixtures/privacydiff/heldout/run-proposer-replay.ts > /dev/null && tsx fixtures/privacydiff/heldout/score.ts",
     "dev:privacydiff": "npm run dev -w privacydiff",
     "privacy:rules": "node scripts/gen-privacy-rules.mjs"
   },
