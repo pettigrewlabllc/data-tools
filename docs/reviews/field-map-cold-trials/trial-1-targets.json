@@ -1,0 +1,57 @@
+{
+ "github": {
+  "sample": "github.json",
+  "schema": {"type":"object","properties":{
+   "id":{"type":"integer"},"number":{"type":"integer"},"title":{"type":"string"},
+   "author_login":{"type":"string"},"author_avatar":{"type":"string","format":"uri"},
+   "state":{"type":"string","enum":["open","closed"]},
+   "labels":{"type":"array","items":{"type":"string"}},
+   "comment_count":{"type":"integer","minimum":0},"thumbs_up":{"type":"integer","minimum":0},
+   "created_at":{"type":"string","format":"date-time"},"closed_at":{"type":["string","null"],"format":"date-time"},
+   "url":{"type":"string","format":"uri"},
+   "priority":{"type":"string","enum":["low","medium","high"]}},
+   "required":["id","number","title","state"]},
+  "example": {"id":1234567,"number":42,"title":"Button flickers on hover","author_login":"octocat","author_avatar":"https://avatars.githubusercontent.com/u/583231?v=4","state":"open","labels":["bug","good first issue"],"comment_count":3,"thumbs_up":5,"created_at":"2026-01-02T03:04:05Z","closed_at":"2026-01-05T09:00:00Z","url":"https://github.com/acme/app/issues/42","priority":"high"},
+  "columns": "id\nnumber\ntitle\nauthor_login\nauthor_avatar\nstate\nlabels[]\ncomment_count\nthumbs_up\ncreated_at\nclosed_at\nurl\npriority"
+ },
+ "hn": {
+  "sample": "hn.json",
+  "schema": {"type":"object","properties":{
+   "id":{"type":"integer"},"title":{"type":"string"},"link":{"type":["string","null"],"format":"uri"},
+   "author":{"type":"string"},"score":{"type":"integer"},"comment_count":{"type":"integer"},
+   "posted_date":{"type":"string","format":"date"},
+   "child_ids":{"type":"array","items":{"type":"integer"}},
+   "tags":{"type":"array","items":{"type":"string"}},
+   "domain":{"type":"string"}},"required":["id","title"]},
+  "example": {"id":39012345,"title":"Show HN: I built a thing","link":"https://example.com/post","author":"pg","score":120,"comment_count":45,"posted_date":"2026-03-04","child_ids":[39012399,39012400],"tags":["story","show_hn"],"domain":"example.com"},
+  "columns": "id\ntitle\nlink\nauthor\nscore\ncomment_count\nposted_date\nchild_ids[]\ntags[]\ndomain"
+ },
+ "openlibrary": {
+  "sample": "openlibrary.json",
+  "schema": {"type":"object","properties":{
+   "work_id":{"type":"string"},"title":{"type":"string"},
+   "authors":{"type":"array","items":{"type":"string"}},
+   "first_published":{"type":"integer","minimum":1000,"maximum":2100},
+   "edition_count":{"type":"integer"},
+   "languages":{"type":"array","items":{"type":"string"}},
+   "has_ebook":{"type":"boolean"},
+   "cover_url":{"type":"string","format":"uri"},
+   "rating":{"type":"number","minimum":0,"maximum":5}},"required":["work_id","title"]},
+  "example": {"work_id":"/works/OL45804W","title":"Fantastic Mr Fox","authors":["Roald Dahl"],"first_published":1970,"edition_count":12,"languages":["eng"],"has_ebook":true,"cover_url":"https://covers.openlibrary.org/b/id/6498519-M.jpg","rating":4.2},
+  "columns": "work_id\ntitle\nauthors[]\nfirst_published\nedition_count\nlanguages[]\nhas_ebook\ncover_url\nrating"
+ },
+ "pokemon": {
+  "sample": "pokemon.ndjson",
+  "schema": {"type":"object","properties":{
+   "id":{"type":"integer"},"name":{"type":"string"},
+   "height_m":{"type":"number","description":"height in metres"},"weight_kg":{"type":"number","description":"weight in kilograms"},
+   "base_xp":{"type":"integer"},
+   "types":{"type":"array","items":{"type":"string"}},
+   "sprite_url":{"type":"string","format":"uri"},
+   "stats":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string"},"value":{"type":"integer"}},"required":["name","value"]}},
+   "abilities":{"type":"array","items":{"type":"string"}},
+   "is_legendary":{"type":"boolean"}},"required":["id","name"]},
+  "example": {"id":25,"name":"pikachu","height_m":0.4,"weight_kg":6.0,"base_xp":112,"types":["electric"],"sprite_url":"https://img.example.com/25.png","stats":[{"name":"hp","value":35}],"abilities":["static"],"is_legendary":false},
+  "columns": "id\nname\nheight_m\nweight_kg\nbase_xp\ntypes[]\nsprite_url\nstats[].name\nstats[].value\nabilities[]\nis_legendary"
+ }
+}
