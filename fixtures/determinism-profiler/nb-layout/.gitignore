@@ -1,0 +1,4 @@
+notebooks/work.db
+data/interim/
+notebooks/out/
+notebooks/run.log

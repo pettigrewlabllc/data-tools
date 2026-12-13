@@ -1,0 +1,18 @@
+{
+  "input": "analysis.ipynb",
+  "origins": [
+    "cell-5"
+  ],
+  "inherited": [
+    "cell-6"
+  ],
+  "inconclusive": [],
+  "findings": [
+    {
+      "at": "cell 5:1",
+      "cause": "random",
+      "status": "confirmed"
+    }
+  ],
+  "score": 66.7
+}

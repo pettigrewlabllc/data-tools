@@ -1,0 +1,34 @@
+{
+  "input": "analysis.ipynb",
+  "origins": [
+    "cell-2",
+    "cell-7"
+  ],
+  "inherited": [
+    "cell-10"
+  ],
+  "inconclusive": [],
+  "findings": [
+    {
+      "at": "cell 10:1",
+      "cause": "timestamp",
+      "status": "upstream"
+    },
+    {
+      "at": "cell 2:1",
+      "cause": "timestamp",
+      "status": "confirmed"
+    },
+    {
+      "at": "cell 2:4",
+      "cause": "timestamp",
+      "status": "confirmed"
+    },
+    {
+      "at": "cell 7:1",
+      "cause": "float_order",
+      "status": "confirmed"
+    }
+  ],
+  "score": 72.7
+}
