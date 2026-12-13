@@ -102,18 +102,31 @@ export function causeText(f: Finding): string {
 export function tryLine(f: Finding): string | undefined {
   const k = f.keyword.toLowerCase();
   const sql = f.file.endsWith('.sql');
+  // SQL keywords carry the user's own clause after a '|': "using sample|20 rows", "row_number|score desc".
+  const [head, arg = '', arg2 = ''] = f.keyword.split('|');
   switch (f.cause) {
-    case 'unseeded_sample':
-      if (sql) return 'USING SAMPLE 10% (bernoulli, 42)';
+    case 'unseeded_sample': {
+      if (sql) {
+        const n = /\d+(?:\.\d+)?/.exec(arg)?.[0] ?? '10';
+        if (/rows/i.test(arg)) return `USING SAMPLE reservoir(${n} ROWS) REPEATABLE (42)`;
+        const method = /system|bernoulli|reservoir/i.exec(arg)?.[0]?.toLowerCase() ?? 'bernoulli';
+        return head === 'tablesample' ? `TABLESAMPLE ${method}(${n}) REPEATABLE (42)` : `USING SAMPLE ${n}% (${method}, 42)`;
+      }
       if (k.includes('train_test_split')) return 'train_test_split(..., random_state=42)';
       if (/kfold|shufflesplit/.test(k)) return `${f.keyword}(..., shuffle=True, random_state=42)`;
       if (k === 'shuffle') return 'shuffle(..., random_state=42)';
+      if (k.startsWith('torch')) return 'torch.manual_seed(42) at the top of the notebook';
+      if (k === 'rvs') return '.rvs(..., random_state=42)';
+      if (k.includes('bootstrap') || k.includes('permutation_test') || k.includes('monte_carlo_test')) return `${f.keyword}(..., random_state=42)`;
+      if (k !== 'sample' && k.endsWith('.sample')) return `${f.keyword}(..., seed=42)`; // Spark and polars take seed=
       return '.sample(..., random_state=42)';
+    }
     case 'unseeded_model':
       return `${f.keyword}(..., random_state=42)`;
     case 'random':
       if (sql) return 'SELECT setseed(0.42); on the line before';
       if (k.includes('default_rng')) return 'np.random.default_rng(42)';
+      if (k.startsWith('torch')) return 'torch.manual_seed(42) at the top of the notebook';
       if (k.startsWith('np.') || k.startsWith('numpy.')) return 'np.random.seed(42) at the top of the notebook';
       if (k.startsWith('random.')) return 'random.seed(42) at the top of the notebook';
       return undefined;
@@ -123,10 +136,19 @@ export function tryLine(f: Finding): string | undefined {
       if (k.startsWith('for')) return 'for x in sorted(set(...)):';
       return 'sorted(set(...))';
     case 'ties':
-      if (sql) return k === 'limit' ? 'ORDER BY score DESC, id LIMIT 10' : 'ROW_NUMBER() OVER (PARTITION BY g ORDER BY score DESC, id)';
-      return ".sort_values(['score', 'id'], ascending=[False, True]).head(10)";
+      if (sql) {
+        if (head === 'row_number') return arg ? `ORDER BY ${arg}, <a unique column>` : 'add a unique column to the ORDER BY';
+        if (head === 'limit') return arg ? `ORDER BY ${arg}, <a unique column> LIMIT ${arg2 || 'n'}` : undefined;
+        if (/^(arg_max|arg_min|max_by|min_by|argmax|argmin)$/.test(head)) {
+          const [x, y] = arg.split(/,\s*/);
+          return x && y ? `${head}(${x}, (${y}, <a unique column>))` : undefined;
+        }
+        return undefined; // mode(): no one-line fix
+      }
+      if (k.startsWith('nlargest') || k.startsWith('nsmallest')) return `.${k.split(/\s/)[0]}(n, keep='all') keeps every tie, or sort by a tiebreaker first`;
+      return ".sort_values([<your columns>, <a unique column>])";
     case 'unordered_limit':
-      return 'ORDER BY id LIMIT 5';
+      return 'ORDER BY <a unique column> LIMIT n';
     case 'float_order':
       return sql ? 'round(sum(x), 6)' : 'round(x, 6) before you compare or save it';
     default:

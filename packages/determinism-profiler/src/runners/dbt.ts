@@ -7,6 +7,7 @@ import { parse as parseYaml } from 'yaml';
 import { bytesFingerprint, identity, type Fingerprint } from '../fingerprint.js';
 import { fingerprintInDuckDB } from '../fingerprint-sql.js';
 import { keptRun, type KeepPolicy, type KeptRun } from '../changed-rows.js';
+import { releaseDir, trackDir } from '../cleanup.js';
 import { checkStatement, splitStatements } from '../static/sql.js';
 import type { Finding, StepKind, TraceStep } from '../types.js';
 import { EnvError } from './notebook.js';
@@ -131,6 +132,7 @@ async function fingerprintRelation(conn: Awaited<ReturnType<DuckDBInstance['conn
 /** One run: dbt build --full-refresh, then fingerprint every built relation and every source. */
 export async function runDbtOnce(plan: DbtPlan, run: number, keep?: KeepPolicy): Promise<{ steps: TraceStep[]; notes: string[]; kept?: KeptRun }> {
   const tmp = mkdtempSync(join(tmpdir(), 'determinism-profiler-dbt-'));
+  trackDir(tmp);
   try {
     const target = join(tmp, `run-${run}`);
     // --full-refresh every run: otherwise runs 2..N measure incremental logic, not determinism.
@@ -229,6 +231,6 @@ export async function runDbtOnce(plan: DbtPlan, run: number, keep?: KeepPolicy):
     if (failed) notes.push(`${failed} dbt test${failed === 1 ? '' : 's'} didn't pass in run ${run}.`);
     return { steps, notes, kept };
   } finally {
-    rmSync(tmp, { recursive: true, force: true });
+    releaseDir(tmp);
   }
 }

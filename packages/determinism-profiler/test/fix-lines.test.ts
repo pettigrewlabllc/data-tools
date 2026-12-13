@@ -19,3 +19,21 @@ describe('fix lines', () => {
     expect(causeText(f('nb.ipynb', 'set_order', 'join(set'))).not.toContain('instead of list()');
   });
 });
+
+describe('fix lines echo what you wrote (round 2)', () => {
+  it('SQL samples keep their own size and method', () => {
+    expect(tryLine(f('q.sql', 'unseeded_sample', 'using sample|20 rows'))).toBe('USING SAMPLE reservoir(20 ROWS) REPEATABLE (42)');
+    expect(tryLine(f('q.sql', 'unseeded_sample', 'using sample|50 percent (bernoulli)'))).toBe('USING SAMPLE 50% (bernoulli, 42)');
+  });
+  it('ties keep their own ORDER BY and only add the tiebreaker', () => {
+    expect(tryLine(f('q.sql', 'ties', 'row_number|score desc'))).toBe('ORDER BY score desc, <a unique column>');
+    expect(tryLine(f('q.sql', 'ties', 'limit|score desc|10'))).toBe('ORDER BY score desc, <a unique column> LIMIT 10');
+    expect(tryLine(f('q.sql', 'ties', 'arg_max|order_id, items'))).toBe('arg_max(order_id, (items, <a unique column>))');
+    expect(tryLine(f('nb.ipynb', 'ties', 'nlargest'))).toContain("keep='all'");
+  });
+  it('stdlib, torch, Spark and polars get their own seed, never random_state', () => {
+    expect(tryLine(f('nb.ipynb', 'random', 'random.shuffle'))).toBe('random.seed(42) at the top of the notebook');
+    expect(tryLine(f('nb.ipynb', 'unseeded_sample', 'torch.sample'))).toBe('torch.manual_seed(42) at the top of the notebook');
+    expect(tryLine(f('nb.ipynb', 'unseeded_sample', 'spark_df.sample'))).toBe('spark_df.sample(..., seed=42)');
+  });
+});

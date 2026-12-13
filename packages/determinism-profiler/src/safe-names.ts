@@ -75,3 +75,43 @@ export function scrubColumns(traces: Trace[], allowed: Set<string>): number {
   }
   return scrubbed;
 }
+
+/**
+ * A file path with every part that came from data replaced by a hash: to_csv(f'out/{region}.csv') writes
+ * out/east.csv, and "east" is a value. A part is kept when the code or a header names it, or it's . or ..
+ */
+export function safePath(p: string, allowed: Set<string>): string {
+  return p.split('/').map((seg) => {
+    if (seg === '' || seg === '.' || seg === '..') return seg;
+    const dot = seg.lastIndexOf('.');
+    const stem = dot > 0 ? seg.slice(0, dot) : seg;
+    const ext = dot > 0 ? seg.slice(dot) : '';
+    const ok = (x: string) => allowed.has(x) || allowed.has(x.toLowerCase());
+    return ok(seg) || ok(stem) ? seg : tag(stem) + ext;
+  }).join('/');
+}
+
+/** Applies safePath to every place a trace carries a file path: source steps, file outputs, input ids. */
+export function scrubPaths(traces: Trace[], allowed: Set<string>): void {
+  const fix = (p: string) => safePath(p, allowed);
+  const fixId = (id: string) => {
+    if (id.startsWith('source:')) {
+      const [src, rest] = id.slice(7).split('#');
+      return `source:${fix(src)}${rest !== undefined ? '#' + rest : ''}`;
+    }
+    const i = id.indexOf('#file:');
+    return i >= 0 ? id.slice(0, i) + '#file:' + fix(id.slice(i + 6)) : id;
+  };
+  for (const t of traces) {
+    for (const s of t.steps) {
+      if (s.kind === 'source') {
+        s.step_id = fixId(s.step_id);
+        s.label = fix(s.label);
+        s.location = { ...s.location, file: fix(s.location.file) };
+      }
+      s.parents = s.parents.map(fixId);
+      s.input_hashes = Object.fromEntries(Object.entries(s.input_hashes).map(([k, v]) => [fixId(k), v]));
+      s.outputs = Object.fromEntries(Object.entries(s.outputs).map(([k, v]) => [k.startsWith('file:') ? 'file:' + fix(k.slice(5)) : k, v]));
+    }
+  }
+}

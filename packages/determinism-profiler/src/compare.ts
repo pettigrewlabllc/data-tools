@@ -41,7 +41,10 @@ export function compareRuns(traces: Trace[], findings: Finding[]): Pick<Report, 
     // Failing in some runs but not others (or failing differently) is itself a difference. Failing the same
     // way in every run is not "same": a step that never ran proves nothing, so it gets its own verdict.
     const errs = runs.map((r) => (r.status === 'error' ? r.error ?? 'error' : r.status === 'not_run' ? 'did not run' : ''));
-    let verdict: Verdict = !errs.every((e) => e === errs[0]) ? 'error' : errs[0] ? 'failed' : 'same';
+    // A step that fails every run but was fed different inputs each time isn't "failed the same way": its
+    // failure depends on what upstream handed it (a cast that breaks on some samples). That's a difference
+    // inherited from upstream, so it's 'error', which keeps the exit code from flipping between runs.
+    let verdict: Verdict = !errs.every((e) => e === errs[0]) ? 'error' : errs[0] ? (changed.length ? 'error' : 'failed') : 'same';
     const moved: StepResult['moved'] = [];
     if (verdict === 'same') {
       let anyHashable = outputNames.length === 0;
@@ -148,7 +151,12 @@ export function compareRuns(traces: Trace[], findings: Finding[]): Pick<Report, 
         seen.add(id);
         const p = results.get(id);
         if (p && p.verdict !== 'same') continue; // a parent that moved is its own story
-        found.push(...out.filter((f) => f.step === id && f.kind === 'definite' && (f.status === 'latent' || f.status === 'pending')));
+        // Only a cause that can carry hidden state forward explains a later change: an unseeded model (its
+        // randomness shows up when it's fit or used), or anything in a step that isn't a step of its own (a dbt
+        // ephemeral model). A clock read or a sample in a parent that matched every run can't: its value
+        // didn't move.
+        found.push(...out.filter((f) => f.step === id && f.kind === 'definite' && (f.status === 'latent' || f.status === 'pending') &&
+          (!p || f.cause === 'unseeded_model')));
         next.push(...(parentsOf.get(id) ?? []));
       }
       level = next;
@@ -161,20 +169,23 @@ export function compareRuns(traces: Trace[], findings: Finding[]): Pick<Report, 
     }
   }
 
-  // Minor differences. A clock-only origin: its only confirmed cause is the current time and what moved is a
-  // single value or printed output (start = time.time(), "took 1.2s"). Steps that moved only because of
-  // minor origins inherit the label.
+  // Minor differences: reported, but they don't fail the run under the default --fail-on. A clock-only origin
+  // reads the clock in its own code (never through a promoted cause) and only a single value or printed
+  // output moved (start = time.time(), "took 1.2s"). A step downstream is minor only if every input that
+  // moved came from a minor step AND its own change is of the same small kind. So seed = int(time.time())
+  // feeding .sample() is minor at the seed and a real change at the sample, which fails the run.
+  const scalarOnly = (r: StepResult) => r.moved.every((m) => m.output === 'display' || m.single);
   for (const r of results.values()) {
-    if (r.attribution !== 'origin') continue;
-    if (r.verdict === 'order' || r.verdict === 'float') { r.minor = r.verdict; continue; }
-    const causes = r.findings.filter((f) => f.status === 'confirmed');
-    const scalarOnly = r.moved.every((m) => m.output === 'display' || m.single);
-    if (causes.length && causes.every((f) => f.cause === 'timestamp') && scalarOnly) r.minor = 'clock';
-  }
-  for (const r of results.values()) {
-    if (r.attribution !== 'inherited' || !r.from.length) continue;
-    const origins = r.from.map((id) => results.get(id));
-    if (origins.every((o) => o?.minor)) r.minor = origins.every((o) => o?.minor === 'clock') ? 'clock' : (r.verdict === 'order' || r.verdict === 'float' ? r.verdict : undefined);
+    if (r.attribution === 'origin') {
+      if (r.verdict === 'order' || r.verdict === 'float') { r.minor = r.verdict; continue; }
+      const causes = r.findings.filter((f) => f.status === 'confirmed');
+      if (causes.length && causes.every((f) => f.cause === 'timestamp' && !f.likely_for) && scalarOnly(r)) r.minor = 'clock';
+    } else if (r.attribution === 'inherited') {
+      const producers = r.changed_inputs.map((id) => results.get(producerOf(id)));
+      if (!producers.length || !producers.every((p) => p?.minor)) continue;
+      if (r.verdict === 'order' || r.verdict === 'float') r.minor = r.verdict;
+      else if (producers.every((p) => p?.minor === 'clock') && scalarOnly(r)) r.minor = 'clock';
+    }
   }
   const all = [...results.values()];
   const steps = all.filter((r) => r.kind !== 'source');
