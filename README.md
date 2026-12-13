@@ -1,15 +1,32 @@
 # Join Receipt
 
-Before you join two tables, see what the join costs. Join Receipt profiles your files, finds the columns that connect them, and writes a receipt for each join: how many rows matched, how many dropped and what the dropped rows have in common, and whether anything would be counted twice. You approve it, and you take the fix with you as SQL, pandas and a `mapping.yml` that records every decision. It runs in your browser. Your files don't leave it.
+**Catch the join that runs fine and is still wrong.**
 
-Here's the problem it's for. A county code is `1001` in one file and `01001` in the other. The join still runs. On the sample data in this repo, a plain `pd.merge` quietly matches 177 of 216 counties and says nothing. Join Receipt finds the zero-padding, gets it to 208, and tells you the 8 left over are all Alaska, because Alaska isn't in the unemployment file at all.
+Your merge didn't throw an error. The row count looked close enough. But one file had county code `01001` and the other had `1001`, and a fifth of your rows quietly fell out. Or you joined a daily file to a yearly one, and every total tripled. Nothing warned you. Join Receipt is the check you run before you trust the result.
+
+Drop in two files. It finds the column that joins them and writes a receipt:
+
+![A receipt for joining counties.csv to unemployment_2024.csv: 208 of 216 rows matched after zero-padding the county codes, and all 8 that didn't are in Alaska](docs/screens/receipt-hero.png)
+
+- **What matched and what didn't,** in rows, on both sides, before and after any cleanup it applied.
+- **What the rows that didn't match have in common.** "All 8 unmatched rows have state = AK." It names the pattern, and you decide whether that's the reason.
+- **Whether the join counts anything twice.** If one file has several rows per key, it says by how much and offers to roll that file up first.
+- **The fix, ready to keep.** SQL, pandas code and a small decision file, so the same join runs the same way next month.
+
+Here's the sample data in this repo. A plain `pd.merge` matches 177 of 216 counties and says nothing about the rest. Join Receipt finds the missing leading zeros and gets to 208. Then it tells you the last 8 are all Alaska, because Alaska isn't in the unemployment file at all.
+
+It all runs in your browser, on DuckDB, with no account. Your files stay there unless you turn on the optional AI helper. Even then, it shows you exactly what it would send first. Free and MIT licensed.
+
+On 20 pairs of real Census and BLS files, it picked the right key every time. The misses along the way, and what we changed, are in the [accuracy section](#accuracy).
 
 ## Run it
+
+There's no hosted version yet. To run it on your own machine:
 
 ```bash
 npm install
 npm run dev          # http://localhost:3067, click "Try the sample data"
-npm test             # 48 tests against real DuckDB
+npm test             # the unit tests, against real DuckDB
 npm run accuracy     # scores the labelled join set, writes fixtures/join-receipt/accuracy.json
 npm run accuracy:real  # the same on real Census and BLS files, writes accuracy-real.json
 ```
