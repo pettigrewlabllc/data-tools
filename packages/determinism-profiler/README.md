@@ -4,6 +4,8 @@
 
 Run a notebook, a folder of SQL or a dbt project three times. It points at the one step that started the difference, files everything downstream under that step instead of flagging it too, and tells you the likely cause with a file and line. Nothing about your data leaves your machine.
 
+The short version, with the demo drawn out: [pettigrewlab.com/tools/determinism-profiler](https://www.pettigrewlab.com/tools/determinism-profiler).
+
 Here's a four-cell notebook. Cell 2 takes half the orders at random and prints nothing. Cell 4 is the table you'd look at.
 
 ```python
@@ -160,6 +162,7 @@ It also tells apart the kinds of change, because they don't all matter the same:
 | `--fail-on values` | The default. Exit 1 when rows or values change. A new row order, decimals moving in the last digits, or a value that only follows the clock (`start = time.time()`) still shows on the report, marked as such, but doesn't fail the run |
 | `--fail-on any` | Exit 1 on any difference, those included |
 | `--fail-on never` | Always exit 0 |
+| `--quiet` | Print nothing, for CI. The report files still get written, and the exit code is the same |
 | `--out DIR` | Where the report goes (default `./.determinism`) |
 | `--jupyter`, `--kernel`, `--dbt`, `--duckdb-path` | Point it at your tools when they aren't on your PATH |
 
@@ -232,7 +235,7 @@ A test plants made-up values in the data, in SQL and code literals, in a failing
 ```bash
 cd packages/determinism-profiler
 npm install
-python3.12 -m venv .venv && .venv/bin/pip install nbconvert ipykernel pandas numpy dbt-core dbt-duckdb
+python3.12 -m venv .venv && .venv/bin/pip install nbconvert ipykernel pandas numpy scipy scikit-learn matplotlib dbt-core dbt-duckdb
 npm test            # unit tests, plus notebook and dbt tests when .venv has jupyter and dbt
 npm run accuracy    # all fixtures, three runs each
 npm run build       # dist/cli.js
