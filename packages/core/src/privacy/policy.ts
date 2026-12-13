@@ -5,7 +5,7 @@ export const POLICY_VERSION = '0.1.0';
 
 export interface Sentence {
   id: string; paragraph: number; text: string;
-  /** How the unit was written. Headings never produce lines; table rows end in a YES or NO cell. Not saved in policy.yml. */
+  /** How the unit was written. Headings never produce lines; table rows end in a YES or NO cell. */
   kind?: 'heading' | 'row' | 'bullet';
 }
 /** `conflicting`: the notice has a sentence that says it collects the category and another that says it does not. */
@@ -30,6 +30,11 @@ export interface Policy {
   /** Categories the policy discloses that are sensitive under CPRA or GDPR Art. 9 (derived). */
   sensitive: string[];
   sentences: Sentence[];
+  /**
+   * Sentence ids that use a collection verb but gave no line, so a person confirming the draft knows what it skipped.
+   * Set by draftPolicy.
+   */
+  unparsed?: string[];
 }
 
 export const emptyPolicy = (): Policy => ({ tool: 'privacydiff', version: POLICY_VERSION, categories: [], purposes: [], sensitive: [], sentences: [] });
@@ -163,6 +168,8 @@ const NOT_DIRECTED = L(String.raw`\bnot (?:directed|targeted|intended|aimed) (?:
 /** "Do Not Track" is the name of a browser signal, never a statement about collection. */
 const DNT = /\bdo[- ]not[- ]track\b/gi;
 /** A table row: the last cell says whether the category is collected. */
+/** A sentence about collecting something. One of these that gives no line is worth a second look. */
+const COLLECT_VERB = L(String.raw`\b(?:collect|gather|obtain|receiv|record|stor|log|ask(?:s)? (?:for|you)|process|track|captur|read|retain|keep|access)\w*`);
 const ROW_NO = /\|\s*(?:no|n|false|not collected)\s*\.?\s*$/i;
 
 /**
@@ -221,8 +228,10 @@ export function draftPolicy(text: string): Policy {
     if (scope) { const k = `${category}|${scope.join(',')}`; if (!scoped.has(k)) scoped.set(k, line); }
     else if (!neg.has(category)) neg.set(category, { ...line, authoritative: ONLY_AS_DESCRIBED.test(s.text) });
   };
+  const unparsed: string[] = [];
   for (const s of sentences) {
     if (s.kind === 'heading') continue;
+    let produced = false;
     const body = s.text.replace(DNT, 'DNT');
     for (const p of PURPOSES) if (p.re.test(body) && !purposes.has(p.id)) purposes.set(p.id, { purpose: p.id, sentence: s.id });
     const rowNo = s.kind === 'row' && ROW_NO.test(body);
@@ -243,10 +252,12 @@ export function draftPolicy(text: string): Policy {
         if (negated || (negateUse && h.tracking)) putNeg(h.cat, s, rowNo ? undefined : negationScope(h.cat, clause, m.index, m[0]));
         else putPos(h.cat, negateUse ? 'disclosed' : hedged ? 'vague' : 'disclosed', s);
       }
+      if (any) produced = true;
       if (negated) continue;
-      for (const u of UMBRELLAS) if (u.re.test(clause)) { any = true; for (const c of u.cats) putPos(c, 'vague', s, true); }
-      if (!any && GENERIC.test(clause)) putPos('user', 'vague', s, true);
+      for (const u of UMBRELLAS) if (u.re.test(clause)) { any = produced = true; for (const c of u.cats) putPos(c, 'vague', s, true); }
+      if (!any && GENERIC.test(clause)) { produced = true; putPos('user', 'vague', s, true); }
     }
+    if (!produced && COLLECT_VERB.test(body)) unparsed.push(s.id);
   }
   const lines: PolicyLine[] = [];
   for (const category of new Set([...pos.keys(), ...neg.keys()])) {
@@ -255,7 +266,7 @@ export function draftPolicy(text: string): Policy {
     else if (n) { const { authoritative: _a, ...line } = n; lines.push(line); }
     else { const { umbrella: _u, ...line } = p!; lines.push(line); }
   }
-  return finishPolicy({ ...emptyPolicy(), categories: [...lines, ...scoped.values()], purposes: [...purposes.values()], sentences });
+  return finishPolicy({ ...emptyPolicy(), categories: [...lines, ...scoped.values()], purposes: [...purposes.values()], sentences, ...(unparsed.length ? { unparsed } : {}) });
 }
 
 /** Fill the derived fields and put the lines in a stable order. */
@@ -279,7 +290,8 @@ export function policyToYaml(p: Policy): string {
     })),
     purposes: f.purposes.map((u) => ({ purpose: u.purpose, ...(u.sentence ? { sentence: u.sentence } : {}) })),
     sensitive: f.sensitive,
-    sentences: f.sentences.map((s) => ({ id: s.id, paragraph: s.paragraph, text: s.text })),
+    sentences: f.sentences.map((s) => ({ id: s.id, paragraph: s.paragraph, text: s.text, ...(s.kind ? { kind: s.kind } : {}) })),
+    ...(f.unparsed?.length ? { unparsed: f.unparsed } : {}),
   }, { lineWidth: 0 });
 }
 
@@ -300,8 +312,12 @@ export function policyFromYaml(text: string): Policy {
     };
   });
   const purposes = ((Array.isArray(d.purposes) ? d.purposes : []) as Record<string, unknown>[]).map((u) => ({ purpose: String(u.purpose), ...(u.sentence ? { sentence: String(u.sentence) } : {}) }));
-  const sentences = ((Array.isArray(d.sentences) ? d.sentences : []) as Record<string, unknown>[]).map((s) => ({ id: String(s.id), paragraph: Number(s.paragraph ?? 1), text: String(s.text) }));
-  return finishPolicy({ tool: 'privacydiff', version: String(d.version), categories, purposes, sensitive: [], sentences });
+  const KINDS = ['heading', 'row', 'bullet'];
+  const sentences = ((Array.isArray(d.sentences) ? d.sentences : []) as Record<string, unknown>[]).map((s) => ({
+    id: String(s.id), paragraph: Number(s.paragraph ?? 1), text: String(s.text), ...(KINDS.includes(String(s.kind)) ? { kind: s.kind as Sentence['kind'] } : {}),
+  }));
+  const unparsed = Array.isArray(d.unparsed) ? d.unparsed.map(String) : undefined;
+  return finishPolicy({ tool: 'privacydiff', version: String(d.version), categories, purposes, sensitive: [], sentences, ...(unparsed ? { unparsed } : {}) });
 }
 
 // ---------- imports ----------

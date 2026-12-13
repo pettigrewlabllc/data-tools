@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   splitSentences, draftPolicy, policyToYaml, policyFromYaml, importFides, importDpv, policyFromTicked, tickGroups,
-  checkCollection, type ColumnFact, type Policy,
+  checkCollection, headlineFinding, type ColumnFact, type Policy,
 } from '../src';
 
 const fact = (table: string, column: string, category: string, confirmed = true): ColumnFact => ({ table, column, category, confidence: 0.9, confirmed });
@@ -271,5 +271,22 @@ describe('coverage and umbrellas (adversarial review)', () => {
     const p = draftPolicy('We collect your job title. We do not collect employment information. We do not collect email addresses from people you invite.');
     const back = policyFromYaml(policyToYaml(p));
     expect(back.categories).toEqual(p.categories);
+  });
+});
+
+describe('review aids (adversarial review)', () => {
+  it('marks sentences with a collection verb that gave no line', () => {
+    const p = draftPolicy('We collect your email address. We also collect your shoe size. We do not sell anything.');
+    expect(p.unparsed).toEqual(['s2']);
+  });
+  it('the headline is the most serious finding, sensitive first, then one that can be generalised', () => {
+    const p = draftPolicy('We collect your approximate location. We do not knowingly collect personal information from children under 13.');
+    const f = checkCollection([
+      fact('m', 'shoe', 'user.workplace'), fact('m', 'under_13', 'user.childrens'), fact('l', 'lat', 'user.location.precise'),
+    ], p);
+    expect(headlineFinding(f, (c) => c === 'user.location.precise')?.column).toBe('lat');
+    expect(headlineFinding(f)?.column).toBe('under_13');
+    expect(headlineFinding(f.filter((x) => x.cls !== 'contradicted'))?.column).toBe('shoe');
+    expect(headlineFinding([])).toBeUndefined();
   });
 });

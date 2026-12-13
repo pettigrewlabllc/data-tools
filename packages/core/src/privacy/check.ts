@@ -99,6 +99,24 @@ export function classifyFinding(category: string, policy: Policy, col?: { table:
   return { cls: 'not_disclosed', why: 'none' };
 }
 
+const SEVERITY: Record<FindingClass, number> = { contradicted: 0, conflicting: 1, not_disclosed: 2, vague: 3, disclosed: 4 };
+
+/**
+ * The one finding to lead with: the most serious class (contradicted, then conflicting, then not disclosed), sensitive
+ * categories first, then one a person can act on in a click (it can be generalised), then the most certain column.
+ * Provisional findings never lead. Returns undefined when nothing is worse than vague.
+ */
+export function headlineFinding(findings: Finding[], canGeneralise: (category: string) => boolean = () => false): Finding | undefined {
+  const ranked = findings
+    .map((f, i) => ({ f, i }))
+    .filter(({ f }) => !f.provisional && SEVERITY[f.cls] <= SEVERITY.not_disclosed)
+    .sort((a, b) => SEVERITY[a.f.cls] - SEVERITY[b.f.cls]
+      || Number(isSensitive(b.f.category)) - Number(isSensitive(a.f.category))
+      || Number(canGeneralise(b.f.category)) - Number(canGeneralise(a.f.category))
+      || a.i - b.i);
+  return ranked[0]?.f;
+}
+
 export function describe(category: string, c: { cls: FindingClass; why: Why; line?: PolicyLine }): string {
   const label = labelOf(category);
   const l = c.line;

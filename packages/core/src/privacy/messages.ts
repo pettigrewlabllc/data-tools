@@ -98,12 +98,15 @@ export const GENERALISE_DETAIL: Record<string, string> = {
   'user.device.ip_address': 'IPv4 address to its first three parts',
 };
 
+/** How far one unit of the last decimal place of a latitude is. */
+const DEGREE_DISTANCE = ['111 km', '11 km', '1 km', '110 m', '11 m', 'a metre', '10 cm', '1 cm'];
+
 export const M = {
   // classifier reasons
   reasonName: (token: string) => `The column name has "${token}" in it.`,
   reasonTable: (table: string) => `The table name (${table}) is about people.`,
   reasonValues: (what: string, share: number) => `${Math.round(share * 100)}% of the values look like ${what}.`,
-  reasonDecimals: (n: number, precise: boolean) => (precise ? `Values carry ${n} decimal places, which is street-level precision.` : `Values carry ${n} decimal places, which is rounded to a neighbourhood or wider.`),
+  reasonDecimals: (n: number, precise: boolean) => `Values carry ${n} decimal places, about ${DEGREE_DISTANCE[Math.min(n, 7)]}. ${precise ? "That's street-level precision." : "That's a neighbourhood or wider."}`,
   reasonBirthDates: () => 'The values are dates spread across several decades, like birth dates.',
   reasonType: (type: string) => `The column type is ${type}.`,
   reasonModifier: () => `There's a word like "opt", "count" or "status" in the name, so it may describe the data rather than hold it.`,
