@@ -22,7 +22,8 @@ Paste a few responses from an API and the shape your app needs. Field Map maps o
 
 Before you join two tables, see what the join costs: rows dropped, rows doubled, and why. A county code is `1001` in one file and `01001` in the other, the join still runs, and a plain `pd.merge` quietly loses 39 of 216 counties. Join Receipt finds the padding and tells you what's left over.
 
-- **Try it:** [join-receipt.vercel.app](https://join-receipt.vercel.app), with the sample data or your own. Your files stay in your browser unless you turn on the optional AI helper.
+- **Try it:** [join-receipt.pettigrewlab.com](https://join-receipt.pettigrewlab.com), with the sample data or your own. Your files stay in your browser unless you turn on the optional AI helper.
+- **What it fixes, and how:** [pettigrewlab.com/tools/join-receipt](https://www.pettigrewlab.com/tools/join-receipt)
 - **Code, accuracy and how it decides:** [`packages/join-receipt`](packages/join-receipt)
 
 ## Coming next
