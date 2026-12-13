@@ -47,15 +47,23 @@ interface NameRule {
   tableNot?: RegExp;
 }
 
-const PERSON_TABLE = /\b(users?|customers?|patients?|members?|people|person|employees?|contacts?|leads?|subscribers?|accounts?|profiles?|students?|clients?|applicants?|visitors?|donors?|riders?|drivers?)\b/;
+const PERSON_TABLE = /\b(users?|customers?|patients?|members?|people|person|employees?|contacts?|leads?|subscribers?|accounts?|profiles?|students?|clients?|applicants?|visitors?|donors?|riders?|drivers?|payees?|recipients?|guardians?)\b/;
 const HEALTH_TABLE = /\b(patients?|clinic|clinical|visits?|health|medical|encounters?|appointments?|claims?|prescriptions?|diagnos\w*|labs?)\b/;
 const NOT_PERSONAL = /\b(products?|items?|sku|logo|banner|icon|thumbnail|cover|hero|brands?|orders?|invoices?|shipments?|stores?|logs?)\b/;
 const OPS_TABLE = /\b(orders?|jobs?|tasks?|tickets?|stores?|products?|logs?|events?|workflows?|machines?|shipments?|invoices?)\b/;
 
+/** Words that make a column about personal data rather than the data itself. */
+const PROPERTY_WORDS = new Set(['template', 'os', 'key', 'orientation', 'description', 'desc', 'type', 'version', 'brand', 'kind', 'format', 'locale']);
+
+const POINTER_WORDS = new Set(['s3', 'path', 'url', 'uri', 'blob', 'object', 'file', 'gcs', 'bucket']);
+
 const RULES: NameRule[] = [
-  { cat: 'user.contact.email', re: /\b(e ?mail|email addr(ess)?|mail)\b/, conf: 0.92 },
-  { cat: 'user.contact.phone_number', re: /\b(phone|telephone|tel|mobile|cell|cellphone|msisdn|fax|ph (no|num|number)|contact (no|num|number))\b/, conf: 0.9 },
-  { cat: 'user.name', re: /\b(full ?name|first ?name|last ?name|fname|lname|given name|family name|surname|forename|middle name|maiden name|legal name|customer name|patient name|member name|contact name|employee name)\b/, conf: 0.9 },
+  { cat: 'user.contact.email', re: /\b(e ?mail|email addr(ess)?|eml)\b/, conf: 0.92 },
+  // "mail" alone is an email, but mail_addr, mail_city and mail_state are a postal address.
+  { cat: 'user.contact.email', re: /\bmail\b/, conf: 0.9, not: /\b(addr|address|city|state|st|zip|postal|post|street|code|country|box|stop|line|town|province)\b/ },
+  { cat: 'user.contact.phone_number', re: /\b(phone|telephone|tel|cellphone|msisdn|fax|ph|ph (no|num|number)|contact (no|num|number)|mobile (no|num|number))\b/, conf: 0.9, not: /\b(level|value|reading|lab|balance)\b/ },
+  { cat: 'user.contact.phone_number', re: /\b(mobile|cell)\b/, conf: 0.88, bareTableNot: OPS_TABLE },
+  { cat: 'user.name', re: /\b(full ?name|first ?name|last ?name|fname|lname|given name|family name|surname|forename|middle name|maiden name|legal name|customer name|patient name|member name|contact name|employee name|card ?holder name|account holder name|(first|last|full|given|family|middle|contact|cust|customer|patient|pt|member) nm)\b/, conf: 0.9 },
   { cat: 'user.name', re: /\b(name|display name|nickname|alias|nick)\b/, conf: 0.5, tableHint: PERSON_TABLE, hintBoost: 0.38,
     not: /\b(file|table|column|host|domain|service|server|cluster|queue|job|task|bucket|node|product|item|brand|company|business|org|organi[sz]ation|school|city|state|country|event|campaign|plan|team|group|role|category|type|app|device|model|city|street|path|class|sku|region|store|shop|vendor|supplier|project|tag|label|key|field|index|schema)\b/ },
   { cat: 'user.unique_id', re: /\b(user ?id|uid|customer ?id|cust ?id|member ?id|account ?id|acct ?id|person ?id|employee ?id|emp ?id|student ?id|contact ?id|profile ?id|subscriber ?id|client ?id|login|username|user name|handle|screen name)\b/, conf: 0.85,
@@ -63,51 +71,63 @@ const RULES: NameRule[] = [
   { cat: 'user.contact.address.street', re: /\b(street|addr|address|address ?(line)? ?[12]|mailing addr(ess)?|home addr(ess)?|billing addr(ess)?|shipping addr(ess)?|apt|suite|house number)\b/, conf: 0.82,
     not: /\b(e ?mail|ip|mac|wallet|web|url|ipv4|ipv6|bitcoin|eth|btc|crypto|contract)\b/ },
   { cat: 'user.contact.address.city', re: /\b(city|town|municipality|locality)\b/, conf: 0.85 },
-  { cat: 'user.contact.address.state', re: /\b(state|province|region|prefecture)\b/, conf: 0.55, bareTableNot: OPS_TABLE, not: /\b(status|machine|session|order|payment|workflow|ui|app|feature|job)\b/ },
+  { cat: 'user.contact.address.state', re: /\b(state|province|region|prefecture)\b/, conf: 0.55, bareTableNot: OPS_TABLE, not: /\b(status|machine|session|order|payment|workflow|ui|app|feature|job|geo)\b/ },
+  // A state next to an address word: bill_state, mail_state, home_st.
+  { cat: 'user.contact.address.state', re: /\b(bill|billing|ship|shipping|mail|mailing|home|addr|address|res|residence) (state|st|province)\b/, conf: 0.85 },
+  { cat: 'user.contact.address.state', re: /\bst\b/, conf: 0.45, tableHint: PERSON_TABLE, hintBoost: 0.35, requireHint: true },
   { cat: 'user.contact.address.postal_code', re: /\b(zip|zip ?code|postal ?code|post ?code|postcode|postal|pin ?code|zip ?[45])\b/, conf: 0.92 },
   { cat: 'user.contact.address.country', re: /\b(country|nation|nationality|country ?code)\b/, conf: 0.8 },
   { cat: 'user.contact.url', re: /\b(profile ?url|website|homepage|web ?site|linkedin|facebook|twitter|instagram|social (url|link|profile)|personal url)\b/, conf: 0.75 },
-  { cat: 'user.location.precise', re: /\b(lat|latitude|lng|lon|longitude|gps|geo ?(lat|lng|lon|point|hash|location|position|coordinates?)|coords?|coordinates?|geolocation|geo|current location|last location)\b/, conf: 0.82 },
-  { cat: 'user.location.precise', re: /\b(long|location|position|whereabouts|last seen at)\b/, conf: 0.5 },
+  { cat: 'user.location.precise', re: /\b(lat|latitude|lng|lon|longitude|gps|geo ?(lat|lng|lon|point|hash|location|position|coordinates?)|coords?|coordinates?|geolocation|geo|geo ?json|polyline|gpx|current location|last location)\b/, conf: 0.82,
+    not: /\b(country|region|city|state|zip|postal|metro|dma|continent|timezone|tz)\b/ },
+  { cat: 'user.location.precise', re: /\b(long|location|whereabouts|last seen at)\b/, conf: 0.5, not: /\b(description|desc|text|name|type|id)\b/ },
   { cat: 'user.location.imprecise', re: /\b(approx|approximate|coarse|rounded|metro|dma|msa|area ?code)\b/, conf: 0.78 },
+  // geo_country, geo_region, geo_city: where an IP address places someone, not where they stand.
+  { cat: 'user.location.imprecise', re: /\b(geo|ip|inferred) (country|region|city|state|metro|dma|zip|postal)\b/, conf: 0.88 },
   { cat: 'user.device.ip_address', re: /\b(ip|ip ?addr(ess)?|ipv4|ipv6|client ip|remote addr|user ip|x forwarded for|ip ?v ?[46])\b/, conf: 0.92 },
   { cat: 'user.device.device_id', re: /\b(device ?id|idfa|gaid|aaid|imei|udid|advertising id|ad id|android id|serial ?(no|number)|mac addr(ess)?|device token|push token|fcm token|installation id|install id|idfv|device serial)\b/, conf: 0.9 },
-  { cat: 'user.device.cookie_id', re: /\b(cookie|cookie ?id|visitor ?id|anonymous ?id|anon ?id|tracking ?id|distinct ?id|device fingerprint|browser fingerprint)\b/, conf: 0.82 },
+  { cat: 'user.device.cookie_id', re: /\b(cookie|cookie ?id|visitor ?id|anonymous ?id|anon ?id|tracking ?id|distinct ?id|device fingerprint|browser fingerprint|device fp|browser fp)\b/, conf: 0.82 },
+  { cat: 'user.device', re: /\b(device ?model|browser ?type)\b/, conf: 0.78 },
   { cat: 'user.device.cookie_id', re: /\b(session ?id|sid)\b/, conf: 0.62 },
   { cat: 'user.vehicle_id', re: /\b(vin|license ?plate|plate ?(no|number)|vehicle ?(id|no)|number plate|registration (no|number))\b/, conf: 0.9 },
   { cat: 'user.credentials', re: /\b(password|passwd|pwd|pass ?hash|secret|api ?key|access ?token|auth ?token|refresh ?token|security answer|pin)\b/, conf: 0.8, not: /\b(reset|expires?|expiry|age|last|changed|updated|set|strength|policy|min|max|length|rules?|attempts?|count)\b/ },
   { cat: 'user.government_id.national_identification_number', re: /\b(ssn|social security( (no|num|number))?|sin|national ?id|nin|tax ?id|tin|itin|aadhaar|national insurance|nino|cpf|curp|ni number)\b/, conf: 0.93 },
   { cat: 'user.government_id.drivers_license_number', re: /\b(driver s? ?licen[sc]e|drivers? ?licen[sc]e|dl ?(no|num|number)|driving licen[sc]e|licen[sc]e ?(no|num|number)|dln)\b/, conf: 0.92 },
   { cat: 'user.government_id.passport_number', re: /\bpassport( (no|num|number))?\b/, conf: 0.92 },
-  { cat: 'user.government_id', re: /\b(gov ?id|government ?id|state ?id|id ?card|identity document|photo ?id|id ?(no|number))\b/, conf: 0.75 },
-  { cat: 'user.financial', re: /\b(credit ?card|debit ?card|card ?(no|num|number)|cc ?(num|number|no)|pan|card ?number|payment card|card ?last ?4|cvv|cvc|ccv|card expiry|card exp)\b/, conf: 0.92 },
+  { cat: 'user.government_id', re: /\b(gov ?id|government ?id|state ?id|id ?card|identity document|photo ?id|id ?(no|number)|id ?doc(ument)?( ?(no|num|number))?)\b/, conf: 0.75 },
+  { cat: 'user.financial', re: /\b(credit ?card|debit ?card|card ?(no|num|number)|cc ?(num|number|no|exp|expiry)|pan|card ?number|payment card|card ?last ?4|cvv|cvc|ccv|card expiry|card exp)\b/, conf: 0.92 },
   { cat: 'user.financial.bank_account', re: /\b(bank ?account|iban|routing ?(no|num|number)?|aba|sort code|swift|bic|account ?(no|num|number)|acct ?(no|num|number)|checking|savings account)\b/, conf: 0.9 },
   { cat: 'user.demographic.date_of_birth', re: /\b(dob|birth ?date|date of birth|birthday|born|bday|d o b|date ?born)\b/, conf: 0.93, not: /\b(place|country|city|state|order|weight|certificate|cert|child|kid)\b/ },
   { cat: 'user.demographic.age_range', re: /\b(birth ?year|birth|yob|year of birth|birth month|age ?range|age ?group|age ?band|age ?bracket|age)\b/, conf: 0.8, not: /\b(usage|average|avg|message|stage|image|page|manage|package|storage|coverage|account age|file|cache|session|token|min|max|data|index)\b/ },
-  { cat: 'user.demographic.gender', re: /\b(gender|sex|pronouns?)\b/, conf: 0.85 },
+  { cat: 'user.demographic.gender', re: /\b(gender|gndr|sex|pronouns?)\b/, conf: 0.85 },
   { cat: 'user.demographic.race_ethnicity', re: /\b(race|ethnicity|ethnic|ethnic origin|racial|hispanic|latino|skin ?tone)\b/, conf: 0.9 },
   { cat: 'user.sexual_orientation', re: /\b(sexual orientation|lgbtq|lgbt|sex life|sexuality)\b/, conf: 0.9 },
-  { cat: 'user.sexual_orientation', re: /\borientation\b/, conf: 0.5 },
+  { cat: 'user.sexual_orientation', re: /\borientation\b/, conf: 0.5, not: /\b(screen|device|page|display|image|print|camera|portrait|landscape|text|map)\b/ },
   { cat: 'user.religious_belief', re: /\b(religion|religious|faith|denomination|creed|church|religious ?belief)\b/, conf: 0.86 },
-  { cat: 'user.political_opinion', re: /\b(political|party affiliation|party ?id|voting|voter|politics|political party)\b/, conf: 0.82 },
-  { cat: 'user.political_opinion', re: /\b(party|vote)\b/, conf: 0.5 },
+  { cat: 'user.political_opinion', re: /\b(political|party affiliation|voting|voter|politics|political party)\b/, conf: 0.82 },
+  // party_id is almost always a CRM "party" (a person or organisation), not a political party.
+  { cat: 'user.political_opinion', re: /\b(party|vote)\b/, conf: 0.5, not: /\b(id|key|type|third|count|size|role|name|number|no)\b/ },
   { cat: 'user.union_membership', re: /\b(union ?(member|status|membership)|trade union|union)\b/, conf: 0.8 },
   { cat: 'user.health_and_medical.record_number', re: /\b(mrn|medical record( (no|num|number|id))?|chart ?(no|num|number)|patient ?(no|number|id)|health record( id)?)\b/, conf: 0.9 },
-  { cat: 'user.health_and_medical.insurance_id', re: /\b(insurance|insurance ?id|policy ?(no|num|number)|beneficiary|medicare|medicaid|health plan|payer ?id|group ?(no|number))\b/, conf: 0.84, not: /\b(company|provider|carrier|type|name|plan)\b/ },
+  { cat: 'user.health_and_medical.insurance_id', re: /\b(insurance|insurance ?id|policy ?(no|num|number)|beneficiary|medicare|medicaid|health plan|payer ?id|group ?(no|number)|ins (member|id|no|num|number|group|policy)( id)?)\b/, conf: 0.88, not: /\b(company|provider|carrier|type|name|(?<!health )plan)\b/ },
   { cat: 'user.health_and_medical', re: /\b(diagnosis|diagnoses|dx|icd ?(9|10)?|medical|medication|medications|rx|prescription|allerg(y|ies)|disease|symptoms?|treatment|therapy|illness|disability|pregnan(t|cy)|hiv|blood ?(type|pressure|glucose|sugar)|clinical|lab ?results?|patient notes?|chief complaint|immunization|vaccin(e|ation)|mental health|diabetes|cancer|health ?condition|medical ?condition)\b/, conf: 0.88 },
-  { cat: 'user.health_and_medical', re: /\b(bmi|heart ?rate)\b/, conf: 0.8 },
+  { cat: 'user.health_and_medical', re: /\b(bmi|heart ?rate|(avg|max|min|resting|peak) hr|x ?ray|xray|systolic|diastolic)\b/, conf: 0.8 },
   { cat: 'user.health_and_medical', re: /\b(condition|weight|health|procedure|height|cpt|notes?)\b/, conf: 0.45, tableHint: HEALTH_TABLE, hintBoost: 0.4, requireHint: true,
     not: /\b(product|item|package|shipping|order|box|parcel|net|gross|max|min|total|battery|file|data|system|check|score)\b/ },
-  { cat: 'user.biometric', re: /\b(finger ?print|face ?(id|print|template|embedding|vector)|faceprint|voice ?print|iris|retina|retinal|biometric|palm ?print|gait|facial recognition)\b/, conf: 0.8,
+  { cat: 'user.biometric', re: /\b(finger ?print|face ?(id|print|template|embedding|vector|match|matching)|faceprint|voice ?print|iris|retina|retinal|biometric|palm ?print|gait|facial recognition)\b/, conf: 0.8,
     not: /\b(device|browser|client|canvas|hash|ssl|tls|cert|file|key|checksum)\b/ },
+  // fingerprint_hash in a people table is a hashed fingerprint template; elsewhere it is often a device or file hash.
+  { cat: 'user.biometric', re: /\bfinger ?print hash\b/, conf: 0.6, tableHint: PERSON_TABLE, hintBoost: 0.2, not: /\b(device|browser|client|canvas|ssl|tls|cert|file|checksum)\b/ },
   { cat: 'user.genetic', re: /\b(genetic|genome|dna|genotype|snp|chromosome|allele|23andme)\b/, conf: 0.9 },
   { cat: 'user.image', re: /\b(photo|photograph|selfie|avatar|profile ?(pic|picture|image|photo)|headshot|portrait|face ?image|mugshot)\b/, conf: 0.78, not: NOT_PERSONAL, tableNot: /\b(products?|items?|brands?|stores?|catalog)\b/ },
   { cat: 'user.childrens', re: /\b(under ?13|under thirteen|is ?(child|minor|kid)|child ?(age|dob|name)|coppa|parental ?(consent|email)|parent ?(email|consent)|guardian ?(email|name|consent)?|age ?under|is under)\b/, conf: 0.88, boolOk: true },
   { cat: 'user.childrens', re: /\b(child|children|minor|kid|kids)\b/, conf: 0.5, boolOk: true, not: /\b(id|node|count|process|items?|nodes?|order|task|element|table|key|path|index|depth)\b/ },
   { cat: 'user.workplace', re: /\b(employer|job ?title|occupation|profession|salary|income|wage|work ?email|position title)\b/, conf: 0.76 },
+  { cat: 'user.workplace', re: /\btitle\b/, conf: 0.45, tableHint: PERSON_TABLE, hintBoost: 0.35, requireHint: true },
   { cat: 'user.workplace', re: /\b(company|department|organi[sz]ation|org)\b/, conf: 0.42, tableHint: PERSON_TABLE, hintBoost: 0.2, not: /\b(id|count|code|key|name)\b/ },
   { cat: 'user.behavior', re: /\b(browsing ?history|search ?(history|query|queries|terms?)|click ?stream|purchase ?history|order ?history|watch ?history|viewing ?history|login ?history|visited ?pages)\b/, conf: 0.8 },
-  { cat: 'user.behavior', re: /\b(page ?views?|referrer|user ?agent|ua string|app ?usage)\b/, conf: 0.7 },
+  { cat: 'user.behavior', re: /\b(page ?views?|page ?url|referrer|app ?usage)\b/, conf: 0.76 },
+  { cat: 'user.behavior', re: /\b(user ?agent|ua|ua string)\b/, conf: 0.7 },
   { cat: 'user.content.message', re: /\b(message ?(body|text|content)|email ?body|sms ?(body|text)|chat ?(message|text)|dm ?text|body ?text|comment ?text)\b/, conf: 0.62 },
 ];
 
@@ -222,8 +242,23 @@ export function classifyPersonal(col: ColumnInput): Classification {
   if (strong || weak) {
     for (const cand of cands.values()) {
       if (cand.cat === 'user.childrens') continue;
+      // A face match score is derived from a face template: still biometric data.
+      if (cand.cat === 'user.biometric' && /\bface ?match/.test(norm)) continue;
       if (!strong && getCategory(cand.cat).gdpr9) continue;
       cand.conf *= strong ? 0.25 : 0.55;
+      cand.reasons.push(M.reasonModifier());
+    }
+  }
+  // A word left over after the match that names a property of the data, not the data: email_template_id, mobile_os,
+  // routing_key, tin_type, long_description. The column holds the template, the OS, the key, the type.
+  for (const [cat, cand] of [...cands]) {
+    const r = RULES.find((x) => x.cat === cat && x.re.test(norm));
+    const m = r?.re.exec(norm);
+    const rest = m ? tokens.filter((t) => !tokenize(m[0]).includes(t)) : [];
+    // selfie_s3_key and photo_path point at the data, so they stay personal.
+    const pointer = rest.some((t) => POINTER_WORDS.has(t)) || /\bs 3\b/.test(norm);
+    if (!pointer && rest.some((t) => PROPERTY_WORDS.has(t)) && !(cat === 'user.biometric' && /\bface ?match/.test(norm))) {
+      cand.conf *= 0.25;
       cand.reasons.push(M.reasonModifier());
     }
   }

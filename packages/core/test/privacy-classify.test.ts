@@ -82,3 +82,20 @@ describe('parseDdl', () => {
     expect(t[1].columns.map((c) => c.name)).toEqual(['x', 'y']);
   });
 });
+
+describe('classifier trims and abbreviations (adversarial review)', () => {
+  it.each([
+    ['mail_addr', 'user.contact.address.street'], ['mail_city', 'user.contact.address.city'], ['mail_state', 'user.contact.address.state'],
+    ['geo_country', 'user.location.imprecise'], ['geo_region', 'user.location.imprecise'], ['geo_lat', 'user.location.precise'],
+    ['usr_eml', 'user.contact.email'], ['eml', 'user.contact.email'], ['ph', 'user.contact.phone_number'], ['gndr', 'user.demographic.gender'],
+    ['first_nm', 'user.name'], ['device_fp', 'user.device.cookie_id'], ['face_match_score', 'user.biometric'],
+    ['id_doc_number', 'user.government_id'], ['cc_exp', 'user.financial'], ['selfie_s3_key', 'user.image'],
+  ])('%s → %s', (name, want) => expect(cat(name)).toBe(want));
+  it('fingerprint_hash is biometric in a people table', () => expect(cat('fingerprint_hash', { table: 'crm.contacts' })).toBe('user.biometric'));
+  it.each(['mobile_os', 'email_template_id', 'routing_key', 'screen_orientation', 'long_description', 'position', 'party_id', 'tin_type'])(
+    '%s is not personal', (name) => expect(cat(name)).toBeNull());
+  it('a bare cell in a log table is not a phone number', () => {
+    expect(cat('cell', { table: 'audit_log' })).toBeNull();
+    expect(cat('cell', { table: 'patients' })).toBe('user.contact.phone_number');
+  });
+});
