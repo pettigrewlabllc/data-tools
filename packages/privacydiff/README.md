@@ -52,7 +52,7 @@ The test data is synthetic and I wrote it alongside the classifier, so read thes
 - "Not disclosed" findings that were right: 18 of 18, and "contradicted" 7 of 7, on 6 synthetic notices.
 - On five notices an adversarial reviewer wrote the way companies actually write them, the first version got "contradicted" right 5 of 13 times and "not disclosed" 4 of 8. After the fixes it's 11 of 11 and 7 of 7. Those fixes were made while looking at those five notices, so they're not held out any more.
 
-That's still not much evidence. A held-out set built from real public notices is the next thing it needs.
+Then a held-out set: 166 sentences quoted from ten real companies' privacy notices, labelled before anything ran ([results](../../fixtures/privacydiff/heldout/results.md)). When it read a sentence as "we don't collect this," it was right 7 times out of 8. It gave no reading for 56 of the 166, so you confirm every line before it's used. A small local model (Jev-Style 0.8B) and a big general one (Qwen3 30B) both did worse on the "we don't collect" lines, which is why the optional model can only fill gaps.
 
 ## The rules
 
