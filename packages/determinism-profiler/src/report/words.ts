@@ -86,7 +86,52 @@ export function causeText(f: Finding): string {
   if (f.cause === 'unseeded_sample') fix = f.file.endsWith('.sql') ? 'Give it a seed: REPEATABLE (n), or (bernoulli, n) in DuckDB.' : 'Pass a seed: random_state=42 or similar.';
   if (f.cause === 'ties' && !f.file.endsWith('.sql')) fix = 'Sort by a tiebreaker column too, like an id.';
   if (f.cause === 'set_order') fix = f.file.endsWith('.sql') ? 'Put an ORDER BY inside the aggregate.' : 'Use sorted() instead of list() on the set.';
-  return `${c.name}: ${c.why} ${fix}`;
+  const t = tryLine(f);
+  // A split is a sample to the code, but not to the person who wrote it.
+  if (f.cause === 'unseeded_sample' && /train_test_split|kfold|shufflesplit/i.test(f.keyword)) {
+    return `unseeded split: Splits the data at random with no seed.${t ? ` Fix: ${t}` : ` ${fix}`}`;
+  }
+  // When there's an exact line to write, it replaces the general advice rather than sitting beside it.
+  return `${c.name}: ${c.why} ${t ? `Fix: ${t}` : fix}`;
+}
+
+/**
+ * The line to write instead, built from what the check matched (its keyword). Only where the fix is
+ * mechanical; a timestamp or an AI step needs a decision, not a line.
+ */
+export function tryLine(f: Finding): string | undefined {
+  const k = f.keyword.toLowerCase();
+  const sql = f.file.endsWith('.sql');
+  switch (f.cause) {
+    case 'unseeded_sample':
+      if (sql) return 'USING SAMPLE 10% (bernoulli, 42)';
+      if (k.includes('train_test_split')) return 'train_test_split(..., random_state=42)';
+      if (/kfold|shufflesplit/.test(k)) return `${f.keyword}(..., shuffle=True, random_state=42)`;
+      if (k === 'shuffle') return 'shuffle(..., random_state=42)';
+      return '.sample(..., random_state=42)';
+    case 'unseeded_model':
+      return `${f.keyword}(..., random_state=42)`;
+    case 'random':
+      if (sql) return 'SELECT setseed(0.42); on the line before';
+      if (k.includes('default_rng')) return 'np.random.default_rng(42)';
+      if (k.startsWith('np.') || k.startsWith('numpy.')) return 'np.random.seed(42) at the top of the notebook';
+      if (k.startsWith('random.')) return 'random.seed(42) at the top of the notebook';
+      return undefined;
+    case 'set_order':
+      if (sql) return /string_agg|array_agg|list|group_concat|listagg/.test(k) ? `${f.keyword}(x, ', ' ORDER BY x)` : `${f.keyword}(x ORDER BY id)`;
+      if (k.includes('join')) return "', '.join(sorted(set(...)))";
+      if (k.startsWith('for')) return 'for x in sorted(set(...)):';
+      return 'sorted(set(...))';
+    case 'ties':
+      if (sql) return k === 'limit' ? 'ORDER BY score DESC, id LIMIT 10' : 'ROW_NUMBER() OVER (PARTITION BY g ORDER BY score DESC, id)';
+      return ".sort_values(['score', 'id'], ascending=[False, True]).head(10)";
+    case 'unordered_limit':
+      return 'ORDER BY id LIMIT 5';
+    case 'float_order':
+      return sql ? 'round(sum(x), 6)' : 'round(x, 6) before you compare or save it';
+    default:
+      return undefined;
+  }
 }
 
 export function findingLine(f: Finding): string {
@@ -112,6 +157,21 @@ export const MINOR: Record<'order' | 'float' | 'clock', string> = {
 };
 
 export const NO_CAUSE = "No known cause found in the code. Check what it reads that isn't a file or a table (an API, the clock, a global setting).";
+
+/** Numbers that moved: shown with just enough digits that the runs don't all look the same. */
+export function spread(values: number[]): string {
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  let p = 4;
+  while (p < 17 && Number(min.toPrecision(p)) === Number(max.toPrecision(p))) p++;
+  const fmt = (v: number) => (Number.isInteger(v) ? String(v) : String(Number(v.toPrecision(p))));
+  return `${fmt(min)} to ${fmt(max)} across ${values.length} runs`;
+}
+
+export const MOVED_NUMBERS = {
+  title: 'Numbers that moved',
+  lede: 'Single values that came out different between runs, lowest to highest. Shown here only, like the rows above.',
+};
 
 /** --show-changed-rows. Terminal only: these lines carry key values, so they never reach a file. */
 export const CHANGED_ROWS = {

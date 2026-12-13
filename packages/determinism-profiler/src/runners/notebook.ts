@@ -164,8 +164,8 @@ function hiddenCell(src: string): NbCell {
 }
 
 /** Builds the instrumented copy: setup cell, then pre/user/post for every included code cell. */
-function instrument(plan: NbPlan, logPath: string): Nb {
-  const setup = HELPER.replace('__DP_DIR__', py(plan.dir)).replace('__DP_LOG__', py(logPath));
+function instrument(plan: NbPlan, logPath: string, valuesPath: string | null): Nb {
+  const setup = HELPER.replace('__DP_DIR__', py(plan.dir)).replace('__DP_LOG__', py(logPath)).replace('__DP_VALLOG__', valuesPath ? py(valuesPath) : 'None');
   const cells: NbCell[] = [hiddenCell(setup)];
   const byIndex = new Map(plan.cells.map((c) => [c.index, c]));
   plan.nb.cells.forEach((c, index) => {
@@ -220,15 +220,16 @@ const fileFp = (digest: string | null): Fingerprint =>
     ? { rows: 1, ordered: digest, unordered: digest, rounded: digest, columns: {}, order_matters: false }
     : { rows: 0, ordered: '', unordered: '', rounded: '', columns: {}, order_matters: false, skipped: 'file not there' };
 
-export interface NbRunOptions { jupyter: string; kernel?: string; timeoutSec?: number; masks?: Mask[] }
+export interface NbRunOptions { jupyter: string; kernel?: string; timeoutSec?: number; masks?: Mask[]; values?: boolean }
 
 /** One run: fresh kernel via the user's nbconvert, then read the log and the executed copy. */
-export function runNotebookOnce(plan: NbPlan, opts: NbRunOptions): { steps: TraceStep[]; notes: string[] } {
+export function runNotebookOnce(plan: NbPlan, opts: NbRunOptions): { steps: TraceStep[]; notes: string[]; values?: Map<string, number> } {
   const tmp = mkdtempSync(join(tmpdir(), 'determinism-profiler-'));
   try {
     const logPath = join(tmp, 'log.jsonl');
     const nbPath = join(tmp, 'instrumented.ipynb');
-    writeFileSync(nbPath, JSON.stringify(instrument(plan, logPath)));
+    const valuesPath = opts.values ? join(tmp, 'values.jsonl') : null;
+    writeFileSync(nbPath, JSON.stringify(instrument(plan, logPath, valuesPath)));
     const args = ['nbconvert', '--to', 'notebook', '--execute', '--allow-errors', `--ExecutePreprocessor.timeout=${opts.timeoutSec ?? 1800}`,
       '--output-dir', tmp, '--output', 'executed.ipynb', nbPath];
     if (opts.kernel) args.splice(3, 0, `--ExecutePreprocessor.kernel_name=${opts.kernel}`);
@@ -313,7 +314,16 @@ export function runNotebookOnce(plan: NbPlan, opts: NbRunOptions): { steps: Trac
         ...(Object.keys(disp.masked).length ? { masked: disp.masked } : {}),
       });
     }
-    return { steps, notes: [] };
+    // Numbers for --show-changed-rows: read here, kept in memory, deleted with tmp. Never part of a step.
+    let values: Map<string, number> | undefined;
+    if (valuesPath && existsSync(valuesPath)) {
+      values = new Map();
+      for (const l of readFileSync(valuesPath, 'utf8').split('\n').filter(Boolean)) {
+        const rec = JSON.parse(l) as { cell: number; values: Record<string, number> };
+        for (const [k, v] of Object.entries(rec.values)) values.set(`cell-${rec.cell}#${k}`, v);
+      }
+    }
+    return { steps, notes: [], values };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

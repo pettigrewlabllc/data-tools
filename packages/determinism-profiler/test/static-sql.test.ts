@@ -65,3 +65,12 @@ describe('statement shapes and references', () => {
     expect(refs.files).toEqual(['data/x.csv']);
   });
 });
+
+describe('random() that only shuffles', () => {
+  it('ORDER BY random() into a table is fine; with a LIMIT it is a random sample', () => {
+    expect(causes('create table a as select * from p order by random()')).toEqual([]);
+    expect(causes('create table a as select * from p order by random() limit 10')).toEqual(['random@1', 'ties@1']);
+    expect(causes('create table a as select *, random() as r from p')).toEqual(['random@1']);
+    expect(causes('select * from p order by random()')).toEqual(['random@1']);
+  });
+});

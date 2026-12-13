@@ -16,6 +16,7 @@ by_region.sort_values('region')                                       # cell 4, 
 Compare the outputs and you'd see cell 4 change, two cells after the cause. The profiler goes straight to cell 2:
 
 ```
+
 Determinism Profiler · analysis.ipynb · 3 runs
 1 of 4 steps gave the same answer in all 3 runs (25%). One step starts the differences.
 
@@ -23,14 +24,29 @@ Where it starts
 These steps changed even though their inputs didn't. Fix these first.
   • cell 2 (sample) · analysis.ipynb, cell 2
       sample: different values (order_id, customer, region, amount)
-      analysis.ipynb, cell 2, line 2  unseeded sample: Takes a random sample with no seed. Pass a seed: random_state=42 or similar.
+      analysis.ipynb, cell 2, line 2  unseeded sample: Takes a random sample with no seed. Fix: .sample(..., random_state=42)
 
 Moved because of an earlier step
 These changed because something upstream did. They'll settle once that's fixed.
   • cell 3 (by_region) · analysis.ipynb, cell 3
       from cell 2 (sample)
+      by_region: different row count (region, amount)
   • cell 4 · analysis.ipynb, cell 4
       from cell 2 (sample)
+      printed output: different row count
+```
+
+Make the one-line change in cell 2:
+
+```python
+sample = orders.sample(frac=0.5, random_state=42)
+```
+
+Run it again:
+
+```
+Determinism Profiler · analysis.ipynb · 3 runs
+Every step gave the same answer in all 3 runs.
 ```
 
 One fix, in one cell, and the other two settle.
@@ -49,13 +65,21 @@ On real public data it found a genre list that came back in a different order on
 
 ## Try it
 
+See it work in a few seconds, with no Python and no data of your own. It runs a small SQL analysis with a tie in a ranking, shows you the step to fix, makes the fix and runs it again:
+
+```bash
+npx determinism-profiler --demo
+```
+
+Then point it at your own:
+
 ```bash
 npx determinism-profiler analysis.ipynb
 npx determinism-profiler sql/
 npx determinism-profiler my_dbt_project/
 ```
 
-Or run it on the notebook above, which is in this repo:
+Or run it on the notebook above. It's in this repo, so run these from the repo root:
 
 ```bash
 npx determinism-profiler fixtures/determinism-profiler/nb-sample/analysis.ipynb
@@ -121,7 +145,8 @@ It also tells apart the kinds of change, because they don't all matter the same:
 | `--cells 2,4-6` | Notebook: just these cells, plus the cells they need and any setup cells (imports, seeds) |
 | `--select NAMES` | SQL: these files or tables and what they read from. dbt: passed to `dbt --select`, so `state:modified+` works; a bare model name means `+name` |
 | `--static-only` | Read the code for the usual causes and run nothing |
-| `--show-changed-rows` | SQL and dbt: for a step that changed and has a unique key column, print up to 10 key values whose rows differ. Terminal only, never in the report or traces |
+| `--demo` | A small broken analysis, profiled, fixed and profiled again. No Python needed |
+| `--show-changed-rows` | Which rows and numbers moved: up to 10 key values per changed SQL or dbt step, and how far a single number moved ("mae: 171.2 to 177.5 across 3 runs"). Terminal only, never in the report or traces |
 | `--sanitize FILE` | Notebook: more patterns to ignore in printed output, in nbval's format (`[name]`, then `regex:` and `replace:` lines) |
 | `--no-default-masks` | Notebook: compare printed timestamps, durations and progress bars too |
 | `--fail-on values` | The default. Exit 1 when rows or values change. A new row order, decimals moving in the last digits, or a value that only follows the clock (`start = time.time()`) still shows on the report, marked as such, but doesn't fail the run |
@@ -139,6 +164,8 @@ Masks only quiet a step whose inputs held still. If a cell is printing a column 
 ## Which rows changed
 
 `--show-changed-rows` answers the next question for SQL and dbt: which rows? For each step that changed and has a column that's unique in every run, it checksums ranges of that key in both runs and keeps splitting the ranges that disagree (the approach from [reladiff](https://github.com/erezsh/reladiff)'s `hashdiff_tables`), so it finds a handful of changed rows among millions without comparing them one by one. It prints up to 10 key values per step to the terminal and nowhere else. A test plants a made-up value as a key and checks it shows up on screen and in no file. With no unique column, it says so and moves on.
+
+It also shows how far a single number moved, for a notebook variable or a one-row SQL result: "mae: 171.2 to 177.5 across 3 runs" tells you whether to care in a way "different values" can't. A sum of 100,000 decimals added in a different order reads as "499996000.000157 to 499996000.000163", which is a different conversation.
 
 ## What it needs
 

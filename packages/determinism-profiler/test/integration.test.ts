@@ -110,6 +110,31 @@ describe('notebook masks (volatile printed output)', () => {
   });
 });
 
+describe('moved numbers stay on screen (D1)', () => {
+  it.skipIf(!JUPYTER)('a moved metric comes back as a range and its exact values reach no file', async () => {
+    const { report, traces, movedNumbers } = await profile(join(FIX, 'nb-model/analysis.ipynb'), { runs: 2, jupyter: JUPYTER, showChangedRows: true });
+    const mae = movedNumbers?.find((n) => n.name === 'mae');
+    expect(mae?.values.length).toBe(2);
+    const out = mkdtempSync(join(tmpdir(), 'dp-mn-'));
+    writeOutputs(out, report, traces);
+    for (const f of readdirSync(out)) {
+      const body = readFileSync(join(out, f), 'utf8');
+      for (const v of mae!.values) expect(body).not.toContain(String(v));
+    }
+  });
+});
+
+describe('--demo', () => {
+  it('shows the tie, the one-line fix, and the clean rerun, with no Python', () => {
+    const r = spawnSync(process.execPath, ['--import', 'tsx', join(PKG, 'src/cli.ts'), '--demo'], { encoding: 'utf8', cwd: PKG });
+    expect(r.status).toBe(0);
+    expect(r.stdout).toContain('03_top_per_team.sql:6  ties');
+    expect(r.stdout).toContain('ORDER BY score DESC, player_id');
+    expect(r.stdout).toContain('Run it again: Every step gave the same answer in all 3 runs.');
+    expect(r.stdout).not.toContain('Could vary');
+  });
+});
+
 describe('report (D6)', () => {
   it('terminal, Markdown and HTML carry the same content', async () => {
     const { report } = await profile(join(FIX, 'sql-ties'), { runs: 2 });

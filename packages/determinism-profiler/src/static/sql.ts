@@ -109,6 +109,22 @@ export interface SqlCheckState {
   seeded: boolean; // setseed() seen earlier in run order
 }
 
+/**
+ * random() used only to shuffle rows into a table (CREATE TABLE ... ORDER BY random(), no LIMIT): a table's
+ * row order isn't defined, so its contents can't change. With a LIMIT it's a random sample, and that counts.
+ */
+function shuffleOnly(t: Token[], k: number): boolean {
+  if (t[0]?.text !== 'create' || t.some((x) => x.text === 'limit' || x.text === 'qualify')) return false;
+  const d = t[k].depth;
+  for (let j = k - 1; j >= 0; j--) {
+    if (t[j].depth < d) return false;
+    if (t[j].depth !== d) continue;
+    if (t[j].text === 'by' && t[j - 1]?.text === 'order') return true;
+    if (t[j].text !== ',' && t[j].kind === 'word' && ['select', 'where', 'group', 'having', 'from', 'on'].includes(t[j].text)) return false;
+  }
+  return false;
+}
+
 /** Static checks over one statement. `file` and `step` tie findings to a place and a step. */
 export function checkStatement(st: Statement, file: string, step: string, state: SqlCheckState): Finding[] {
   const t = st.tokens;
@@ -124,7 +140,7 @@ export function checkStatement(st: Statement, file: string, step: string, state:
     if (w === 'setseed' && call(k)) state.seeded = true;
     else if (TIMESTAMP_CALLS.has(w) && call(k)) add('timestamp', tok, 'definite');
     else if (TIMESTAMP_WORDS.has(w)) add('timestamp', tok, 'definite');
-    else if (RANDOM_CALLS.has(w) && call(k) && !(w === 'random' && state.seeded)) add('random', tok, 'definite');
+    else if (RANDOM_CALLS.has(w) && call(k) && !(w === 'random' && state.seeded) && !shuffleOnly(t, k)) add('random', tok, 'definite');
     else if ((w === 'sample' && t[k - 1]?.text === 'using') || w === 'tablesample') {
       // Seeded forms: REPEATABLE (n), or DuckDB's "10% (bernoulli, 42)".
       let seeded = false;

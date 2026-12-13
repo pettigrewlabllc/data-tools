@@ -129,6 +129,8 @@ export const HELPER = String.raw`
 import hashlib as _dp_hashlib, json as _dp_json, os as _dp_os, re as _dp_re, time as _dp_time, types as _dp_types
 _dp_os.chdir(__DP_DIR__)
 _dp_LOG = __DP_LOG__
+# --show-changed-rows only: numbers a cell stored, written to a separate file that never becomes a trace.
+_dp_VALLOG = __DP_VALLOG__
 _dp_M128 = (1 << 128) - 1
 _dp_ADDR = _dp_re.compile(r" at 0x[0-9a-fA-F]+")
 
@@ -352,6 +354,24 @@ def _dp_audit(event, args):
 
 _dp_sys.addaudithook(_dp_audit)
 
+def _dp_values(cell, names):
+    g = globals()
+    out = {}
+    for n in names:
+        v = g.get(n)
+        try:
+            if isinstance(v, bool):
+                continue
+            if isinstance(v, (int, float)) or (type(v).__module__ == "numpy" and getattr(v, "shape", None) == ()):
+                f = float(v)
+                if f == f:
+                    out[n] = f
+        except Exception:
+            pass
+    if out:
+        with open(_dp_VALLOG, "a") as fh:
+            fh.write(_dp_json.dumps({"cell": cell, "values": out}) + "\n")
+
 def _dp_pre(cell, names, files):
     _dp_write({"cell": cell, "phase": "pre", "t": _dp_time.perf_counter(), "vars": _dp_snap(names),
                "files": {p: _dp_file(p) for p in files}})
@@ -365,6 +385,8 @@ def _dp_post(cell, names, files):
         written = {p: _dp_file(p) for p in io["w"]}
     finally:
         _dp_BUSY[0] = False
+    if _dp_VALLOG:
+        _dp_values(cell, names)
     _dp_write({"cell": cell, "phase": "post", "t": _dp_time.perf_counter(), "vars": _dp_snap(names),
                "files": {p: _dp_file(p) for p in files}, "io": {"r": io["r"], "w": written}})
 `;

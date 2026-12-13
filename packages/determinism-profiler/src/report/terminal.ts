@@ -1,5 +1,6 @@
 import type { ChangedRowsResult } from '../changed-rows.js';
-import { CHANGED_ROWS as W } from './words.js';
+import { CHANGED_ROWS as W, MOVED_NUMBERS, spread } from './words.js';
+import type { MovedNumber } from '../profile.js';
 import type { Report } from '../types.js';
 import { sections } from './sections.js';
 
@@ -41,5 +42,13 @@ export function renderChangedRows(res: ChangedRowsResult[] | 'not_supported', co
     }
     if (r.more) lines.push(`      ${W.more}`);
   }
+  return [...lines, ''].join('\n');
+}
+
+/** --show-changed-rows: single numbers that moved. Printed only, like the changed rows. */
+export function renderMovedNumbers(nums: MovedNumber[], color = false): string {
+  const c = (code: string, s: string) => (color ? `\u001b[${code}m${s}\u001b[0m` : s);
+  const lines = [c('1;35', MOVED_NUMBERS.title), c('2', MOVED_NUMBERS.lede)];
+  for (const n of nums) lines.push(`  • ${n.label} · ${n.name}: ${spread(n.values)}`);
   return [...lines, ''].join('\n');
 }
