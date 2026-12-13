@@ -45,9 +45,10 @@ The files stay in the browser tab. DuckDB-Wasm does the work there. There's an o
 The test data is synthetic and I wrote it alongside the classifier, so read these as a ceiling, not a field result.
 
 - Direct identifiers found: 1.0 with values, 0.964 from column names alone, on 354 labelled columns.
-- "Not disclosed" findings that were right: 20 of 20, on 6 synthetic notices.
+- "Not disclosed" findings that were right: 18 of 18, and "contradicted" 7 of 7, on 6 synthetic notices.
+- On five notices an adversarial reviewer wrote the way companies actually write them, the first version got "contradicted" right 5 of 13 times and "not disclosed" 4 of 8. After the fixes it's 11 of 11 and 7 of 7. Those fixes were made while looking at those five notices, so they're not held out any more.
 
-Twenty findings isn't much evidence. A held-out set built from real public notices is the next thing it needs.
+That's still not much evidence. A held-out set built from real public notices is the next thing it needs.
 
 ## The rules
 
