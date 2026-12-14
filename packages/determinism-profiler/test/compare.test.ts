@@ -127,4 +127,23 @@ describe('round 2: minor never hides a real change, promotion needs a real carri
     const t = (r: number) => trace(r, [step('pick', f('p' + r)), { ...step('cast', f('x'), { 'pick#o': 'p' + r }), status: 'error' as const, error: 'Conversion Error' }]);
     expect(compareRuns([t(1), t(2)], []).steps.find((s) => s.step_id === 'cast')!.verdict).toBe('error');
   });
+  it('the step after that cast fails the same way every run but is still inherited, not "failed" (sql-flaky)', async () => {
+    // Every sampled run broke the cast, so the report step never had a table to read: no input hash, same error.
+    const t = (r: number) => trace(r, [
+      step('pick', f('p' + r)),
+      { ...step('cast', f('x'), { 'pick#o': 'p' + r }), status: 'error' as const, error: 'Conversion Error' },
+      { ...step('report', f('x')), parents: ['cast'], outputs: {}, status: 'error' as const, error: 'Catalog Error' },
+    ]);
+    const res = compareRuns([t(1), t(2), t(3)], []);
+    const report = res.steps.find((s) => s.step_id === 'report')!;
+    expect(report.verdict).toBe('error');
+    expect(report.attribution).toBe('inherited');
+    expect(report.from).toEqual(['pick']);
+    const { exitCode } = await import('../src/exit-code.js');
+    expect(exitCode({ ...res, runs: 3 } as any, 'values')).not.toBe(2);
+  });
+  it('a step failing the same way every run under parents that held still is still "failed"', () => {
+    const t = (r: number) => trace(r, [step('load', f('l')), { ...step('bad', f('x')), parents: ['load'], outputs: {}, status: 'error' as const, error: 'Catalog Error' }]);
+    expect(compareRuns([t(1), t(2)], []).steps.find((s) => s.step_id === 'bad')!.verdict).toBe('failed');
+  });
 });

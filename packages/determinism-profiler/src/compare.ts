@@ -44,7 +44,15 @@ export function compareRuns(traces: Trace[], findings: Finding[]): Pick<Report, 
     // A step that fails every run but was fed different inputs each time isn't "failed the same way": its
     // failure depends on what upstream handed it (a cast that breaks on some samples). That's a difference
     // inherited from upstream, so it's 'error', which keeps the exit code from flipping between runs.
-    let verdict: Verdict = !errs.every((e) => e === errs[0]) ? 'error' : errs[0] ? (changed.length ? 'error' : 'failed') : 'same';
+    // The same goes one step further down: when the upstream step failed on what it was handed in every run,
+    // the step after it has no input at all, so it fails the same way each time with nothing "changed". Its
+    // failure still traces back to that upstream difference, so it's 'error' too, never 'failed' (which would
+    // flip the exit code to 2 whenever every sampled run happened to break the cast).
+    const erroredParents = errs[0] && !changed.length && errs.every((e) => e === errs[0])
+      ? s0.parents.filter((p) => results.get(p)?.verdict === 'error')
+      : [];
+    const upstream = changed.length ? changed : erroredParents;
+    let verdict: Verdict = !errs.every((e) => e === errs[0]) ? 'error' : errs[0] ? (upstream.length ? 'error' : 'failed') : 'same';
     const moved: StepResult['moved'] = [];
     if (verdict === 'same') {
       let anyHashable = outputNames.length === 0;
@@ -60,7 +68,7 @@ export function compareRuns(traces: Trace[], findings: Finding[]): Pick<Report, 
     let attribution: StepResult['attribution'] = 'none';
     const from = new Set<string>();
     if (verdict !== 'same' && verdict !== 'skipped' && verdict !== 'failed' && s0.kind !== 'source') {
-      if (changed.length === 0) attribution = 'origin';
+      if (upstream.length === 0) attribution = 'origin';
       else {
         let fromSource = false;
         // Walk back through changed inputs to the steps that started it. A producer that didn't move
@@ -75,7 +83,7 @@ export function compareRuns(traces: Trace[], findings: Finding[]): Pick<Report, 
           else if (p.from.length) { p.from.forEach((x) => from.add(x)); if (p.attribution === 'inconclusive') fromSource = true; }
           else p.changed_inputs.forEach(walk);
         };
-        changed.forEach(walk);
+        upstream.forEach(walk);
         attribution = fromSource ? 'inconclusive' : 'inherited';
       }
     }
